@@ -479,6 +479,30 @@ svg.map.clickable{cursor:crosshair}
 .legal-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
 .legal-links a{color:var(--muted)}
 .hof{margin-bottom:12px}
+.new-chip{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:.62rem;letter-spacing:.08em;background:linear-gradient(90deg,#ffb547,#ff6a4d);color:#1a0d05;vertical-align:2px}
+.stage.explore{background:#000}
+.pano{position:absolute;inset:0;z-index:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none}
+.pano.drag{cursor:grabbing}
+.pano-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pano-flat{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:#000}
+.pano-flat[hidden],.pano-cv[hidden],.pano-load[hidden]{display:none!important}
+.pano-flat img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;pointer-events:none}
+.pano-load{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35);z-index:1}
+.compass{position:absolute;right:18px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:rgba(5,13,34,.7);border:1px solid var(--line);z-index:2;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.compass i{font-style:normal;font-weight:800;font-size:.8rem;color:#ff6a4d;position:relative;top:-9px}
+.compass::after{content:"";position:absolute;width:2px;height:16px;background:linear-gradient(#ff6a4d 50%,#cfd8e6 50%);left:21px;top:14px;border-radius:2px;transform-origin:center}
+.compass{transition:none}
+.pano-help{position:absolute;left:50%;top:150px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(5,13,34,.6);font-size:.78rem;color:var(--muted);z-index:1;pointer-events:none;animation:fadeout 1s 5s both}
+@keyframes fadeout{to{opacity:0;visibility:hidden}}
+.stage.explore .maphost.minimap{position:absolute;left:auto;top:auto;right:16px;bottom:84px;width:min(340px,42vw);height:min(240px,30vh);z-index:3;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#071a3d;box-shadow:0 18px 50px rgba(0,0,0,.55);opacity:.82;transition:width .25s,height .25s,opacity .2s}
+.stage.explore .maphost.minimap:hover,.stage.explore .maphost.minimap:focus-within{width:min(620px,70vw);height:min(440px,60vh);opacity:1}
+.stage.explore .maphost.minimap.big{width:calc(100% - 32px);height:calc(100% - 180px);bottom:84px;opacity:1}
+.stage.explore .coord,.stage.explore .zoomctl{z-index:4}
+.stage.explore .zoomctl{right:22px;bottom:auto;top:auto}
+.exp-dock{display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:min(980px,100%);margin:0 auto}
+.exp-dock .exp-sp{flex:1}
+.exp-dock #guessBtn[disabled]{opacity:.55;cursor:not-allowed}
+@media (max-width:640px){.stage.explore .maphost.minimap{width:46vw;height:30vw;bottom:120px}.stage.explore .maphost.minimap:hover{width:calc(100% - 32px);height:50vh}.exp-dock .btn{flex:1 1 30%}}
 .daily{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:24px 26px;border-radius:24px;position:relative;overflow:hidden;
   background:radial-gradient(120% 140% at 0% 0%,rgba(255,181,71,.18),transparent 55%),radial-gradient(120% 140% at 100% 100%,rgba(79,216,255,.14),transparent 55%),rgba(10,22,48,.7);border:1px solid rgba(255,181,71,.35)}
 .daily::after{content:"";position:absolute;inset:-40% auto auto -20%;width:40%;height:180%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);transform:rotate(20deg);animation:dshine 6s ease-in-out infinite}
@@ -885,11 +909,11 @@ function pattern(word, reveal){
    Données de jeu
    ===================================================================== */
 const DIFF = {
-  facile:    {label:'Facile',    mult:1,   tMap:20, tType:20, areaD:{fr:300, dep:150, w:1500}, cityK:70, cityHit:50, tiers:[1],   frBorders:true,  hover:true,  max:'Diamant',
+  facile:    {label:'Facile',    mult:1,   tPhoto:150, photoK:130, photoHit:25, move:true, tMap:20, tType:20, areaD:{fr:300, dep:150, w:1500}, cityK:70, cityHit:50, tiers:[1],   frBorders:true,  hover:true,  max:'Diamant',
               lines:['20 s par question', 'Indices visibles', 'Lieux les plus connus']},
-  moyen:     {label:'Moyen',     mult:1.5, tMap:15, tType:15, areaD:{fr:180, dep:90, w:900},  cityK:45, cityHit:35, tiers:[1,2], frBorders:true,  hover:true,  max:'Grand Master',
+  moyen:     {label:'Moyen',     mult:1.5, tPhoto:110, photoK:100, photoHit:15, move:true, tMap:15, tType:15, areaD:{fr:180, dep:90, w:900},  cityK:45, cityHit:35, tiers:[1,2], frBorders:true,  hover:true,  max:'Grand Master',
               lines:['15 s par question', 'Première lettre en indice', 'Plus de lieux']},
-  difficile: {label:'Difficile', mult:2,   tMap:10, tType:12, areaD:{fr:100, dep:50, w:500},  cityK:28, cityHit:20, tiers:[2,3], frBorders:false, hover:false, max:'Légende',
+  difficile: {label:'Difficile', mult:2,   tPhoto:75,  photoK:80,  photoHit:8,  move:false, tMap:10, tType:12, areaD:{fr:100, dep:50, w:500},  cityK:28, cityHit:20, tiers:[2,3], frBorders:false, hover:false, max:'Légende',
               lines:['10 s par question', 'Aucun indice, frontières intérieures masquées', 'Lieux pointus']}
 };
 const RANKS = [
@@ -906,6 +930,7 @@ const rankIdx = t => { let i = 0; RANKS.forEach((r, k) => { if (t >= r.min) i = 
 const rankByName = n => Math.max(0, RANKS.findIndex(r => r.n === n));
 
 const MODES = [
+  {id:'explorer',   group:'Explorer', name:'Géo Explorer',        short:'Explorer',      type:'map',  view:'france', explore:true, desc:'Tu es lâché quelque part en France, au milieu de la rue. Regarde autour de toi, avance, repère les indices, puis place ton épingle.'},
   {id:'regions',    group:'France', name:'Régions de France',     short:'Régions',       type:'map',  view:'france', desc:'Clique dans la bonne région. Dedans : précision totale. À côté : des points selon la distance.'},
   {id:'departements', group:'France', name:'Départements',      short:'Départements',  type:'map',  view:'france', layer:'deps', desc:'Du 01 Ain au 95 Val-d’Oise : clique sur le bon département, par son nom ou par son numéro.'},
   {id:'villes',     group:'France', name:'Villes de France',      short:'Villes',        type:'map',  view:'france', desc:'Pose ton épingle au plus près de la ville. Chaque kilomètre compte.'},
@@ -1308,7 +1333,7 @@ const DB = {db:null, uid:null, canWrite:null, status:'off', players:new Map()};
    Chaque jour (heure de Paris) : un mode, niveau Moyen, les mêmes 10 questions pour tout le monde.
    Seul le premier essai du jour compte au classement du jour. */
 const DAILY_DIFF = 'moyen';
-const DAILY_ORDER = ['departements', 'cap-monde', 'regions', 'pays-carte', 'villes', 'cap-eu', 'pays-nom'];
+const DAILY_ORDER = ['departements', 'cap-monde', 'explorer', 'regions', 'pays-carte', 'villes', 'cap-eu', 'pays-nom'];
 function dayKey(t = Date.now()){ return new Date(t).toLocaleDateString('sv-SE', {timeZone:'Europe/Paris'}); }
 function dailyInfo(){
   const key = dayKey();
@@ -2009,7 +2034,7 @@ if (!DIFF[DIFFK]) DIFFK = 'moyen';
 function renderHome(){
   VIEW = 'home'; stopGame();
   const p = getProfile(), ri = myTopRank();
-  const groups = ['France', 'Monde'];
+  const groups = ['Explorer', 'France', 'Monde'];
   app.innerHTML = `
   <section class="hero">
     <div>
@@ -2047,7 +2072,7 @@ function renderHome(){
         <p>${d.lines.join(' · ')}</p>
         <span class="cap">${emblem(rankByName(d.max))} Rang max : ${d.max}</span></button>`).join('')}
     </div>
-    ${groups.map(g => `<div class="group-label">${g}</div>
+    ${groups.map(g => `<div class="group-label">${g === 'Explorer' ? 'Explorer <span class="new-chip">Nouveau</span>' : g}</div>
       <div class="modes">${MODES.filter(m => m.group === g).map(m => `<button class="mode" data-act="mode" data-id="${m.id}">
         <div class="mini loading" data-mini="${m.id}"></div>
         <div class="mode-body">
@@ -2099,6 +2124,7 @@ function renderMinis(){
   const eup = d3.geoPath(eu);
   const occ = GEO.regions.find(r => r.name === 'Occitanie');
   const draw = {
+    'explorer': () => `<path class="m-land" d="${frp(GEO.frOutline)}"/>` + (() => { const p = fr([4.83, 45.76]); return `<circle class="m-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="18" style="fill:none;stroke:#ffb547;stroke-width:2;stroke-dasharray:4 4"/><g transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})"><path d="M0 0 C-3 -5 -6 -8 -6 -11 A6 6 0 1 1 6 -11 C6 -8 3 -5 0 0Z" fill="#ff5b3a" stroke="#fff" stroke-width="1.2"/></g>`; })(),
     'regions': () => GEO.regions.map(r => `<path class="${r === occ ? 'm-hi' : 'm-land'}" d="${frp(r.f)}"/>`).join(''),
     'departements': () => GEO.deps ? GEO.deps.map(x => `<path class="${x.code === '33' ? 'm-hi' : 'm-land'}" d="${frp(x.f)}"/>`).join('') : `<path class="m-land" d="${frp(GEO.frOutline)}"/>`,
     'villes': () => `<path class="m-land" d="${frp(GEO.frOutline)}"/>` + CITIES.filter(c => c.tier === 1).slice(0, 14).map(c => { const p = fr([c.lon, c.lat]); return `<circle class="m-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2"/>`; }).join(''),
@@ -2172,6 +2198,167 @@ function startGlobe(canvas){
 }
 
 /* =====================================================================
+   Géo Explorer : photos de rue libres Panoramax (IGN · OpenStreetMap France)
+   ===================================================================== */
+const EXPLORE_N = 5;
+const PANO_API = 'https://api.panoramax.xyz/api';
+const FR_BOX = [-4.8, 42.3, 8.3, 51.1];
+let EXP = null;
+async function fetchJSON(u, ms = 9000){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(u, {signal:c.signal}); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+function regionAt(ll){ const r = GEO.regions.find(x => d3.geoContains(x.f, ll)); return r ? r.name : ''; }
+function randomFrancePoint(rnd){
+  for (let k = 0; k < 300; k++){
+    const ll = [FR_BOX[0] + rnd() * (FR_BOX[2] - FR_BOX[0]), FR_BOX[1] + rnd() * (FR_BOX[3] - FR_BOX[1])];
+    if (regionAt(ll)) return ll;
+  }
+  return [2.35, 48.86];
+}
+function picIs360(f){
+  const p = f.properties || {}, io = p['pers:interior_orientation'] || {}, ex = p.exif || {};
+  return +io.field_of_view === 360 || String(ex['Xmp.GPano.ProjectionType'] || '').toLowerCase() === 'equirectangular';
+}
+function picUrl(f, big){ const a = f.assets || {}; return ((big ? a.hd : a.sd) || a.sd || a.hd || {}).href || ''; }
+function picOk(f){ return f && f.geometry && Array.isArray(f.geometry.coordinates) && picUrl(f) && regionAt(f.geometry.coordinates); }
+async function findPhoto(rnd, used){
+  for (let attempt = 0; attempt < 9; attempt++){
+    const c = randomFrancePoint(rnd);
+    for (const r of [0.05, 0.18, 0.5]){
+      let js;
+      try { js = await fetchJSON(`${PANO_API}/search?bbox=${(c[0] - r * 1.4).toFixed(4)},${(c[1] - r).toFixed(4)},${(c[0] + r * 1.4).toFixed(4)},${(c[1] + r).toFixed(4)}&limit=80`); }
+      catch(e){ if (attempt > 5) return null; continue; }
+      const feats = (js.features || []).filter(f => picOk(f) && !used.has(f.collection));
+      if (!feats.length) continue;
+      const pano = feats.filter(picIs360);
+      if (!pano.length && attempt < 6) break;
+      const pool = (pano.length ? pano : feats).sort((a, b) => a.id < b.id ? -1 : 1);
+      return pool[Math.floor(rnd() * pool.length)];
+    }
+  }
+  return null;
+}
+async function placeName(ll){
+  try {
+    const js = await fetchJSON(`https://api-adresse.data.gouv.fr/reverse/?lon=${ll[0].toFixed(5)}&lat=${ll[1].toFixed(5)}&limit=1`, 6000);
+    const p = js.features && js.features[0] && js.features[0].properties;
+    if (p && p.city) return p.city + (p.postcode ? ' (' + p.postcode.slice(0, p.postcode.startsWith('97') ? 3 : 2) + ')' : '');
+  } catch(e){}
+  return '';
+}
+async function loadExplore(qs, seed, onProg){
+  const used = new Set();
+  let done = 0;
+  const out = await Promise.all(qs.map(async (q, i) => {
+    const f = await findPhoto(seeded(seed + i * 7919), used);
+    if (f){ used.add(f.collection); q.pic = f; q.pano = picIs360(f); q.ll = f.geometry.coordinates.slice(0, 2); q.region = regionAt(q.ll);
+      const pr = f.properties || {}; const who = pr['geovisio:producer'] || ''; q.credit = '© ' + (who ? who + ' · ' : '') + 'Panoramax' + (pr.license ? ' · ' + pr.license : '');
+      placeName(q.ll).then(n => { q.place = n; }); }
+    onProg(++done);
+    return !!f;
+  }));
+  return out.every(Boolean);
+}
+function exploreGuess(ll, sp){
+  if (!G || G.answered) return;
+  G.guess = {ll, sp};
+  G.map.clear();
+  G.map.mark({type:'pin', ll, cls:'pin-you'});
+  const b = $('#guessBtn'); if (b){ b.disabled = false; b.textContent = 'Valider ma position'; }
+}
+
+/* Visionneuse 360° maison (WebGL), sans dépendance */
+function createPano(host){
+  host.innerHTML = '<canvas class="pano-cv"></canvas><div class="pano-flat" hidden><img alt="Photo du lieu à deviner"></div><div class="pano-load" hidden><div class="spinner"></div></div><div class="compass" title="Nord"><i>N</i></div><div class="pano-help">Glisse pour regarder autour · molette ou pincement pour zoomer</div>';
+  const cv = $('.pano-cv', host), flat = $('.pano-flat', host), img = $('img', flat), ld = $('.pano-load', host), comp = $('.compass', host);
+  const gl = cv.getContext('webgl', {antialias:false, alpha:false}) || cv.getContext('experimental-webgl');
+  let yaw = 0, pitch = 0, fov = 100, az = 0, alive = true, dirty = true, raf = 0, cur = null, token = 0, is360 = false;
+  let fz = 1, fx = 0, fy = 0;
+  const maxTex = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 0;
+  let prog = null, tex = null, uYaw, uPitch, uTf, uAsp;
+  if (gl){
+    const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}'));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 v;uniform sampler2D t;uniform float yaw,pitch,tf,asp;
+      void main(){vec3 d=normalize(vec3(v.x*tf*asp,v.y*tf,1.0));float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);
+      float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);float lon=atan(d.x,d.z);float lat=asin(clamp(d.y,-1.,1.));
+      gl_FragColor=texture2D(t,vec2(lon/6.2831853+0.5,0.5-lat/3.1415927));}`));
+    gl.linkProgram(prog); gl.useProgram(prog);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    uYaw = gl.getUniformLocation(prog, 'yaw'); uPitch = gl.getUniformLocation(prog, 'pitch'); uTf = gl.getUniformLocation(prog, 'tf'); uAsp = gl.getUniformLocation(prog, 'asp');
+    tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  }
+  const size = () => { const dpr = Math.min(1.5, devicePixelRatio || 1); const w = Math.round(host.clientWidth * dpr), h = Math.round(host.clientHeight * dpr); if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; dirty = true; } };
+  const draw = () => {
+    if (!alive) return;
+    size();
+    if (dirty && is360 && gl){
+      gl.viewport(0, 0, cv.width, cv.height);
+      gl.uniform1f(uYaw, yaw * Math.PI / 180); gl.uniform1f(uPitch, pitch * Math.PI / 180);
+      gl.uniform1f(uTf, Math.tan(fov * Math.PI / 360)); gl.uniform1f(uAsp, cv.width / Math.max(1, cv.height));
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      dirty = false;
+    }
+    if (!is360){ img.style.transform = `translate(${fx}px,${fy}px) scale(${fz})`; }
+    comp.style.transform = `rotate(${-((az + (is360 ? yaw : 0)) % 360)}deg)`;
+    raf = requestAnimationFrame(draw);
+  };
+  const loadImg = url => new Promise((ok, ko) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async'; im.onload = () => ok(im); im.onerror = ko; im.src = url; });
+  const upload = im => { gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); dirty = true; };
+  async function show(f, pano, keepView){
+    const my = ++token; cur = f;
+    az = +((f.properties || {})['view:azimuth']) || 0;
+    if (!keepView){ yaw = 0; pitch = 0; fov = pano ? 100 : 0; fz = 1; fx = 0; fy = 0; }
+    ld.hidden = false;
+    if (pano && gl){
+      try {
+        const im = await loadImg(picUrl(f, false)); if (my !== token) return;
+        upload(im); is360 = true; cv.hidden = false; flat.hidden = true; ld.hidden = true;
+        const hd = (f.assets || {}).hd, w = ((f.properties || {})['pers:interior_orientation'] || {}).sensor_array_dimensions;
+        if (hd && w && w[0] <= maxTex && w[0] > im.naturalWidth && innerWidth > 700){ loadImg(hd.href).then(b => { if (my === token) upload(b); }).catch(() => {}); }
+        return;
+      } catch(e){ /* image non affichable en 360 : affichage à plat */ }
+    }
+    is360 = false; cv.hidden = true; flat.hidden = false;
+    img.onload = () => { if (my === token) ld.hidden = true; };
+    img.onerror = () => { if (my === token) ld.hidden = true; };
+    img.src = picUrl(f, true);
+  }
+  async function step(dir){
+    if (!cur) return;
+    const link = (cur.links || []).find(l => l.rel === dir && l.href);
+    if (!link){ toast(dir === 'next' ? 'Impossible d’avancer plus loin ici.' : 'Impossible de reculer plus loin ici.'); return; }
+    ld.hidden = false;
+    try { const f = await fetchJSON(link.href); if (G && !G.answered && f && picUrl(f)) await show(f, picIs360(f), true); else ld.hidden = true; }
+    catch(e){ ld.hidden = true; toast('Ce passage n’est pas disponible.'); }
+  }
+  // regarder autour : glisser, molette, pincement
+  const pts = new Map(); let pinch0 = 0, fov0 = fov, fz0 = 1;
+  host.addEventListener('pointerdown', e => { if (e.target.closest('.compass')) return; host.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); if (pts.size === 2){ const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); fov0 = fov; fz0 = fz; } host.classList.add('drag'); });
+  host.addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId); if (!p) return;
+    if (pts.size === 2){ pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); const [a, b] = [...pts.values()]; const r = Math.hypot(a.x - b.x, a.y - b.y) / (pinch0 || 1); if (is360) fov = clamp(fov0 / r, 30, 110); else fz = clamp(fz0 * r, 1, 5); dirty = true; return; }
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (is360){ const k = fov / host.clientHeight; yaw = (yaw - dx * k + 360) % 360; pitch = clamp(pitch + dy * k, -85, 85); }
+    else if (fz > 1){ fx += dx; fy += dy; }
+    dirty = true;
+  });
+  const up = e => { pts.delete(e.pointerId); if (!pts.size) host.classList.remove('drag'); };
+  host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
+  host.addEventListener('wheel', e => { e.preventDefault(); if (is360) fov = clamp(fov * (e.deltaY > 0 ? 1.08 : 1 / 1.08), 30, 110); else { fz = clamp(fz * (e.deltaY > 0 ? 1 / 1.12 : 1.12), 1, 5); if (fz === 1){ fx = 0; fy = 0; } } dirty = true; }, {passive:false});
+  addEventListener('resize', () => { dirty = true; });
+  raf = requestAnimationFrame(draw);
+  return {show, step, destroy(){ alive = false; cancelAnimationFrame(raf); try { gl && gl.getExtension('WEBGL_lose_context') && gl.getExtension('WEBGL_lose_context').loseContext(); } catch(e){} }};
+}
+
+/* =====================================================================
    Partie
    ===================================================================== */
 let G = null;
@@ -2180,6 +2367,7 @@ const RING_C = 2 * Math.PI * 22;
 
 function buildQuestions(mode, dk){
   const d = DIFF[dk];
+  if (mode.explore) return Array.from({length:EXPLORE_N}, () => ({kind:'photo', name:'Lieu mystère'}));
   let pool = [];
   if (mode.id === 'regions'){
     pool = GEO.regions.map(r => ({kind:'area', key:r.key, f:r.f, name:r.name, hint:dk === 'facile' ? 'Chef-lieu : ' + r.cap : '', fact:'Chef-lieu : ' + r.cap}));
@@ -2248,6 +2436,19 @@ async function startGame(id, daily = false){
   if (daily) RNG = seeded(dailyInfo().seed);
   const qs = buildQuestions(mode, dk);
   RNG = Math.random;
+  if (mode.explore){
+    const ld = document.createElement('div'); ld.className = 'loading'; ld.id = 'loading';
+    ld.innerHTML = '<div><div class="spinner"></div>On te cherche des coins de France…<br><span class="muted small" id="expProg">0 / ' + qs.length + '</span></div>';
+    $('#stage').appendChild(ld);
+    const ok = await loadExplore(qs, daily ? dailyInfo().seed : (Math.random() * 4294967296) >>> 0, n => { const e = $('#expProg'); if (e) e.textContent = n + ' / ' + qs.length; });
+    if (VIEW !== 'game') return;
+    if (!ok){ ld.innerHTML = '<div>Impossible de trouver des photos pour le moment.<br>Vérifie ta connexion puis relance la partie.<br><br><button class="btn" data-act="home">Retour</button></div>'; return; }
+    ld.remove();
+    $('#stage').classList.add('explore');
+    const ph = document.createElement('div'); ph.className = 'pano'; ph.id = 'pano'; $('#stage').prepend(ph);
+    $('#maphost').classList.add('minimap');
+    EXP = createPano(ph);
+  }
   G = {mode, dk, daily:daily ? dailyInfo().key : null, qs, i:0, raw:0, streak:0, maxStreak:0, hits:0, log:[], answered:true, t0:0, limit:0, raf:0, attempts:0, lastTick:0, map:null};
   $('#qt').textContent = qs.length;
   $('#dots').innerHTML = qs.map(() => '<i></i>').join('');
@@ -2265,11 +2466,12 @@ async function startGame(id, daily = false){
       : {l:0, r:0, t:(qc.bottom - st.top) * 0.6, b:50};
     if (idfHost){ idfHost.style.top = (qc.bottom - st.top + 14) + 'px'; idfHost.style.width = Math.max(200, Math.min(290, qc.width * .55, st.height - (qc.bottom - st.top) - 90)) + 'px'; }
   }
+  if (mode.explore) insets = {l:0, r:0, t:0, b:0};
   const mapP = () => createMap($('#maphost'), {
     view, insets, layer:mode.layer, idfHost, borders:view === 'france' ? d.frBorders : true,
-    hover:mode.type === 'map' && d.hover,
+    hover:mode.type === 'map' && d.hover && !mode.explore,
     coordEl:$('#coord'),
-    onPick:(ll, pt, sp) => onPick(ll, pt, sp)
+    onPick:(ll, pt, sp) => mode.explore ? exploreGuess(ll, sp) : onPick(ll, pt, sp)
   });
   G.map = mapP();
   const gRef = G;
@@ -2294,7 +2496,7 @@ function countdown(){
     tick();
   });
 }
-function stopGame(){ if (G){ cancelAnimationFrame(G.raf); G.answered = true; } G = null; }
+function stopGame(){ if (G){ cancelAnimationFrame(G.raf); G.answered = true; } G = null; if (EXP){ EXP.destroy(); EXP = null; } }
 
 function showQuestion(){
   const q = G.qs[G.i], m = G.map, mode = G.mode, d = DIFF[G.dk];
@@ -2305,7 +2507,22 @@ function showQuestion(){
   const prompt = $('#prompt'), hint = $('#hint'), dock = $('#dock');
   hint.textContent = q.hint || '';
   const qc = $('.qcard'); if (qc){ qc.classList.remove('qin'); void qc.offsetWidth; qc.classList.add('qin'); }
-  if (mode.type === 'map'){
+  if (mode.explore){
+    prompt.innerHTML = 'Où es-tu&nbsp;?';
+    hint.textContent = G.dk === 'facile' && q.region ? 'Région : ' + q.region : G.dk === 'difficile' ? 'Sans bouger : regarde seulement autour de toi' : '';
+    G.guess = null;
+    $('#maphost').classList.remove('big');
+    m.setClickable(true);
+    setTimeout(() => m.reset(0), 30);
+    EXP.show(q.pic, q.pano);
+    dock.innerHTML = `<div class="exp-dock">
+      ${d.move ? '<button class="btn glass" type="button" data-act="step" data-dir="prev" title="Reculer">‹ Reculer</button><button class="btn glass" type="button" data-act="step" data-dir="next" title="Avancer">Avancer ›</button>' : ''}
+      <button class="btn glass" type="button" data-act="look" title="Revenir au point de départ">Départ</button>
+      <span class="exp-sp"></span>
+      <button class="btn skip glass" type="button" data-act="skip" title="Échap">Passer</button>
+      <button class="btn primary" type="button" data-act="guess" id="guessBtn" disabled>Place ton épingle</button></div>`;
+    G.limit = d.tPhoto;
+  } else if (mode.type === 'map'){
     prompt.innerHTML = (q.kind === 'city' ? 'Place ' : 'Trouve ') + `<span class="hl">${esc(q.label || q.name)}</span>`;
     m.setClickable(true);
     m.reset(450);
@@ -2374,7 +2591,20 @@ function onPick(ll, pt, sp){
   const q = G.qs[G.i], d = DIFF[G.dk], m = G.map, S = speedNow(), sec = elapsed();
   let P, hit, dist = 0, detail, title;
   m.setClickable(false);
-  if (q.kind === 'city'){
+  if (q.kind === 'photo'){
+    dist = d3.geoDistance(ll, q.ll) * R_EARTH;
+    P = Math.exp(-dist / d.photoK);
+    hit = dist <= d.photoHit;
+    $('#maphost').classList.add('big');
+    setTimeout(() => {
+      m.line(ll, q.ll);
+      m.mark2([{type:'pin', ll:q.ll, cls:'pin-true', label:q.place || 'Ici'}, {type:'pin', ll, cls:'pin-you'}, {type:'label', ll:d3.geoInterpolate(ll, q.ll)(.5), label:fmt(dist) + ' km'}]);
+      const a = m.proj(ll), b = m.proj(q.ll);
+      if (a && b) m.zoomToBounds([[Math.min(a[0], b[0]), Math.min(a[1], b[1])], [Math.max(a[0], b[0]), Math.max(a[1], b[1])]], 8, 700, 1.6);
+    }, 380);
+    title = hit ? (dist < 2 ? 'Dans le mille !' : 'Bien vu !') : P > .3 ? 'Pas loin…' : P > .05 ? 'Bonne région ?' : 'Raté';
+    detail = `Tu étais à <b>${esc(q.place || 'cet endroit')}</b>${q.region ? ' <span class="muted">(' + esc(q.region) + ')</span>' : ''}. Ton épingle : <b>${fmt(dist)} km</b>.${q.credit ? ` <span class="muted small">Photo ${esc(q.credit)}</span>` : ''}`;
+  } else if (q.kind === 'city'){
     dist = d3.geoDistance(ll, q.ll) * R_EARTH;
     P = Math.exp(-dist / d.cityK);
     hit = dist <= d.cityHit;
@@ -2415,7 +2645,7 @@ function onPick(ll, pt, sp){
       }
     }
   }
-  finish({P, hit, S, sec, title, detail, sp, short:q.kind === 'city' ? fmt(dist) + ' km' : hit ? 'Trouvé' : fmt(dist) + ' km'});
+  finish({P, hit, S, sec, title, detail, sp, short:q.kind === 'city' || q.kind === 'photo' ? fmt(dist) + ' km' : hit ? 'Trouvé' : fmt(dist) + ' km'});
 }
 
 function typedCorrect(){
@@ -2444,8 +2674,9 @@ function skipTyped(){
   const q = G.qs[G.i], m = G.map;
   m.setClickable(false);
   if (q.kind === 'city') m.mark({type:'pin', ll:q.ll, cls:'pin-true', label:q.name});
+  else if (q.kind === 'photo'){ $('#maphost').classList.add('big'); setTimeout(() => m.mark({type:'pin', ll:q.ll, cls:'pin-true', label:q.place || 'Ici'}), 380); }
   else if (q.f){ m.area(q.key, 'reveal'); if (G.mode.type === 'map' && G.mode.view !== 'france') m.zoomFeature(q.f, 3, 8); }
-  const ans = q.kind === 'typed' ? q.answer : q.name;
+  const ans = q.kind === 'typed' ? q.answer : q.kind === 'photo' ? (q.place || 'ici') : q.name;
   finish({P:0, hit:false, S:0, sec:elapsed(), skip:true, title:'Passé', detail:`La réponse était <b>${esc(ans)}</b>.`, short:'Passé'});
 }
 function onTimeout(){
@@ -2453,8 +2684,9 @@ function onTimeout(){
   const q = G.qs[G.i], m = G.map;
   m.setClickable(false);
   if (q.kind === 'city'){ m.mark({type:'pin', ll:q.ll, cls:'pin-true', label:q.name}); }
+  else if (q.kind === 'photo'){ $('#maphost').classList.add('big'); setTimeout(() => { m.mark({type:'pin', ll:q.ll, cls:'pin-true', label:q.place || 'Ici'}); m.zoomToBounds((() => { const p = m.proj(q.ll); return [[p[0] - 60, p[1] - 60], [p[0] + 60, p[1] + 60]]; })(), 4, 600); }, 380); }
   else if (q.f){ m.area(q.key, 'reveal'); if (G.mode.type === 'map' && G.mode.view !== 'france') m.zoomFeature(q.f, 3, 8); }
-  const ans = q.kind === 'typed' ? q.answer : q.name;
+  const ans = q.kind === 'typed' ? q.answer : q.kind === 'photo' ? (q.place || 'ici') : q.name;
   finish({P:0, hit:false, S:0, sec:G.limit, timeout:true, title:'Temps écoulé', detail:`La réponse était <b>${esc(ans)}</b>.`, short:'Temps'});
 }
 
@@ -2491,9 +2723,10 @@ function finish(r){
   G.answered = true;
   cancelAnimationFrame(G.raf);
   $('#tring').classList.remove('low');
-  const F = 0.3 + 0.7 * r.S;
+  const ex = !!G.mode.explore;
+  const F = ex ? 0.8 + 0.2 * r.S : 0.3 + 0.7 * r.S;
   const B = r.hit ? 1 + 0.1 * Math.min(G.streak, 5) : 1;
-  const pts = r.timeout ? 0 : Math.round(1000 * r.P * F * B);
+  const pts = r.timeout ? 0 : Math.round((ex ? 2000 : 1000) * r.P * F * B);
   G.streak = r.hit ? G.streak + 1 : 0;
   G.maxStreak = Math.max(G.maxStreak, G.streak);
   if (r.hit) G.hits++;
@@ -2501,7 +2734,7 @@ function finish(r){
   pushPresence();
   const cls = r.hit ? 'hit' : pts > 0 ? 'part' : 'miss';
   const q = G.qs[G.i];
-  G.log.push({name:q.kind === 'typed' && G.mode.id !== 'pays-nom' ? q.name + ' → ' + q.answer : q.name, cls, pts, sec:r.sec, short:r.short, timeout:!!r.timeout});
+  G.log.push({name:q.kind === 'photo' ? (q.place || 'Lieu mystère') + (q.region ? ' · ' + q.region : '') : q.kind === 'typed' && G.mode.id !== 'pays-nom' ? q.name + ' → ' + q.answer : q.name, cls, pts, sec:r.sec, short:r.short, timeout:!!r.timeout});
   sfx(cls === 'hit' ? 'good' : cls === 'part' ? 'part' : 'bad');
   const label = r.skip ? 'PASSÉ' : r.timeout ? 'TROP TARD !' : cls === 'miss' ? 'RATÉ !' : cls === 'part' ? (r.P > .6 ? 'PRESQUE !' : 'PAS LOIN') : r.S >= .8 ? 'PARFAIT !' : r.S >= .55 ? 'EXCELLENT !' : 'BIEN JOUÉ';
   fx(cls, r.sp || null, label, cls === 'hit' ? G.streak : 0);
@@ -2554,6 +2787,7 @@ function countTo(el, from, to, dur){
    ===================================================================== */
 async function renderEnd(){
   const g = G; G = null; cancelAnimationFrame(g.raf);
+  if (EXP){ EXP.destroy(); EXP = null; }
   VIEW = 'end';
   const d = DIFF[g.dk];
   const total = Math.round(g.raw * d.mult);
@@ -2772,6 +3006,9 @@ document.addEventListener('click', e => {
   else if (a === 'diff'){ DIFFK = b.dataset.v; store.set(LS.diff, DIFFK); document.querySelectorAll('.diff').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === DIFFK))); }
   else if (a === 'mode') startGame(b.dataset.id);
   else if (a === 'daily') startGame(dailyInfo().mode.id, true);
+  else if (a === 'guess'){ if (G && G.guess && !G.answered) onPick(G.guess.ll, null, G.guess.sp); }
+  else if (a === 'step'){ if (G && !G.answered && EXP) EXP.step(b.dataset.dir); }
+  else if (a === 'look'){ if (G && !G.answered && EXP){ const q = G.qs[G.i]; EXP.show(q.pic, q.pano); } }
   else if (a === 'share') doShare();
   else if (a === 'install') doInstall();
   else if (a === 'next') nextQuestion();
@@ -2785,6 +3022,7 @@ document.addEventListener('keydown', e => {
   if (e.target && e.target.closest && e.target.closest('#chat')){ if (e.key === 'Escape') toggleChat(false); return; }
   if (!G || $('.modal')) return;
   if (e.key === 'Enter' && G.answered){ e.preventDefault(); nextQuestion(); }
+  else if (e.key === 'Enter' && G.mode.explore && G.guess && !(e.target && e.target.closest && e.target.closest('#chat'))){ e.preventDefault(); onPick(G.guess.ll, null, G.guess.sp); }
   else if (e.key === 'Escape' && !G.answered) skipTyped();
 });
 
