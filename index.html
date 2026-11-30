@@ -458,6 +458,15 @@ svg.map.clickable{cursor:crosshair}
 @keyframes blinkP{0%,100%{color:#ff5fa8;text-shadow:0 0 6px rgba(255,95,168,.9);background:rgba(255,95,168,.12)}50%{color:#ffd6ea;text-shadow:0 0 14px #ff5fa8;background:rgba(255,95,168,.3)}}
 @keyframes blinkR{0%,100%{color:#ff3b3b;text-shadow:0 0 8px rgba(255,59,59,1);background:rgba(255,59,59,.14)}50%{color:#ffe0e0;text-shadow:0 0 18px #ff2020,0 0 4px #fff;background:rgba(255,59,59,.34)}}
 .verif{width:16px;height:16px;vertical-align:-3px;margin-left:4px;flex:none}
+.fake{display:inline-block;margin-left:5px;font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ff8a7a;border:1px dashed rgba(255,106,77,.6);border-radius:6px;padding:1px 6px;vertical-align:1px}
+.acct{margin:4px 0 14px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(190,220,255,.04)}
+.acct h3{margin:0 0 4px;font-size:1rem}.acct p{margin:0 0 10px}
+.acct-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.acct-tabs{display:flex;gap:6px;margin:6px 0 10px}.acct-tabs .tab{flex:1}
+.acct-or{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--muted);font-size:.8rem}.acct-or::before,.acct-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.acct .gbtn{width:100%;justify-content:center}.ok{color:#3ee6a3;margin:6px 0 0}
+.gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff!important;color:#1f1f1f!important;border:0!important;font-weight:600}
+.gbtn svg{width:18px;height:18px}
 .adm{display:inline-block;margin-left:5px;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1d9bf0;border:1px solid rgba(29,155,240,.55);border-radius:6px;padding:1px 6px;vertical-align:1px;background:rgba(29,155,240,.1)}
 .namecol{display:flex;flex-direction:column;gap:3px;min-width:0}
 .titles{display:flex;flex-wrap:wrap;gap:4px;justify-content:inherit}
@@ -547,7 +556,7 @@ svg.map.clickable{cursor:crosshair}
 
 /* Fenêtre d'inscription */
 .modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(3,7,15,.66);backdrop-filter:blur(6px);animation:fade .2s both}
-.modal .box{width:min(460px,100%);padding:26px;animation:rise .3s both}
+.modal .box{width:min(460px,100%);padding:26px;animation:rise .3s both;max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
 .modal h2{font-family:var(--display);font-size:1.6rem;letter-spacing:-.03em;margin:0 0 6px}
 .modal p{margin:0 0 18px}
 .err{color:var(--bad);font-size:.86rem;min-height:1.2em;margin:-6px 0 10px}
@@ -689,13 +698,72 @@ if ("serviceWorker" in navigator && location.protocol === "https:") addEventList
     await load(base + 'firebase-firestore-compat.js');
     firebase.initializeApp(cfg.firebase);
     var auth = firebase.auth();
+    if (auth.getRedirectResult) { try { await auth.getRedirectResult(); } catch(e){ try { await adoptExisting(auth, e); } catch(err){} } }
     await new Promise(function(res, rej){
-      var off = auth.onAuthStateChanged(function(u){ if (u){ off(); res(); } });
-      auth.signInAnonymously().catch(rej);
+      var first = true;
+      var off = auth.onAuthStateChanged(function(u){
+        if (u){ off(); res(); }
+        else if (first){ first = false; auth.signInAnonymously().catch(rej); }
+      });
     });
     return {fs:firebase.firestore(), uid:auth.currentUser.uid};
   })();
   ready.catch(function(e){ console.warn('Géo Arena : connexion Firebase impossible, passage en mode solo.', e); });
+
+  // Un compte Google déjà utilisé ailleurs : on bascule dessus et on récupère son profil.
+  async function adoptExisting(auth, e){
+    if (!e || !e.credential || (e.code !== 'auth/credential-already-in-use' && e.code !== 'auth/email-already-in-use')) throw e;
+    var r = await auth.signInWithCredential(e.credential);
+    await loadProfile(r.user.uid);
+  }
+  async function loadProfile(uid){
+    try {
+      var snap = await firebase.firestore().doc('players/' + uid).get();
+      var v = snap.exists ? snap.data() : null;
+      if (v && v.pseudo) localStorage.setItem('ga2-profile', JSON.stringify({id:'p' + uid.slice(0, 10), pseudo:v.pseudo, color:v.color}));
+      else localStorage.removeItem('ga2-profile');
+      localStorage.removeItem('ga2-daily');
+    } catch(err){}
+  }
+  window.GEO_ACCOUNT = {
+    info: async function(){
+      await ready; var u = firebase.auth().currentUser; if (!u) return null;
+      var pd = u.providerData || [];
+      var g = pd.filter(function(p){ return p && p.providerId === 'google.com'; })[0];
+      var pw = pd.filter(function(p){ return p && p.providerId === 'password'; })[0];
+      return {uid:u.uid, google:!!g, email:(pw && pw.email) || (g && g.email) || '', name:g ? g.displayName : ''};
+    },
+    // Crée le compte en gardant l'identifiant actuel : scores, titres et badge restent.
+    create: async function(email, pwd){
+      await ready;
+      var cred = firebase.auth.EmailAuthProvider.credential(email, pwd);
+      await firebase.auth().currentUser.linkWithCredential(cred);
+      location.reload();
+    },
+    login: async function(email, pwd){
+      await ready;
+      var r = await firebase.auth().signInWithEmailAndPassword(email, pwd);
+      await loadProfile(r.user.uid);
+      location.reload();
+    },
+    reset: async function(email){ await ready; firebase.auth().languageCode = 'fr'; await firebase.auth().sendPasswordResetEmail(email); },
+    google: async function(){
+      await ready;
+      var auth = firebase.auth(), prov = new firebase.auth.GoogleAuthProvider();
+      prov.setCustomParameters({prompt:'select_account'});
+      try { await auth.currentUser.linkWithPopup(prov); }
+      catch(e){
+        if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) return auth.currentUser.linkWithRedirect(prov);
+        await adoptExisting(auth, e);
+      }
+      location.reload();
+    },
+    logout: async function(){
+      await ready; await firebase.auth().signOut();
+      ['ga2-profile', 'ga2-daily'].forEach(function(k){ localStorage.removeItem(k); });
+      location.reload();
+    }
+  };
 
   var roomP = null;
   function makeRoom(fs, uid){
@@ -1601,6 +1669,7 @@ async function syncProfileToDB(){
   if (!mine) return;
   if (mine.pseudo === prof.pseudo && mine.color === prof.color) return;
   try { await DB.db.doc('players/' + DB.uid).set({pseudo:prof.pseudo, color:prof.color, season:SEASON_NUM, best:mine.best, titles:mine.titles || {}, games:mine.games, ...(mine.daily ? {daily:mine.daily} : {}), updated:Date.now()}); } catch(e){}
+  try { const c = await DB.db.doc('chat/' + DB.uid).get(); if (c.exists){ const v = c.data() || {}; await DB.db.doc('chat/' + DB.uid).set({...v, pseudo:prof.pseudo, color:prof.color}); } } catch(e){}
 }
 
 /* Identité : avatar encadré selon le meilleur rang, titre de saison, certification admin */
@@ -1609,9 +1678,19 @@ const VERIF = '<svg class="verif" viewBox="0 0 24 24" role="img" aria-label="Com
 function myIds(){ const p = getProfile(); return [DB.uid, p && p.id].filter(Boolean); }
 const CFG_ADMINS = (() => { const c = window.GEO_ARENA_CONFIG || {}; return [].concat(c.adminUids || [], c.adminUid || []).filter(x => typeof x === 'string' && x); })();
 function isAdmin(id){ return !!id && (ADMINS.has(id) || CFG_ADMINS.includes(id) || (ADMIN_ME && myIds().includes(id))); }
-const ADMIN_NAMES = ['emile'];
-const isAdminName = pseudo => ADMIN_NAMES.includes(norm(pseudo || ''));
-function nameHTML(pseudo, id){ return `<span class="pn">${esc(pseudo)}</span>${isAdmin(id) || isAdminName(pseudo) ? VERIF + '<span class="adm">Admin</span>' : ''}`; }
+/* Le badge Admin dépend uniquement du compte (identifiant), jamais du pseudo.
+   Le pseudo « Nitrox » est réservé à l'admin : un autre joueur qui le porte est signalé « non vérifié ». */
+const RESERVED_NAMES = ['nitrox'];
+const isReservedName = pseudo => RESERVED_NAMES.includes(norm(pseudo || ''));
+function nameHTML(pseudo, id){
+  if (isAdmin(id)) return `<span class="pn">${esc(pseudo)}</span>${VERIF}<span class="adm">Admin</span>`;
+  return `<span class="pn">${esc(pseudo)}</span>${isReservedName(pseudo) ? '<span class="fake">non vérifié</span>' : ''}`;
+}
+function pseudoError(v){
+  if (v.length < 3) return 'Choisis un pseudo d’au moins 3 caractères.';
+  if (isReservedName(v) && !ADMIN_ME) return 'Ce pseudo est réservé à l’administrateur. Choisis-en un autre.';
+  return '';
+}
 function avatarHTML(pseudo, color, ri){ return `<span class="avatar fr${Math.max(0, ri | 0)}" style="--av:${color}">${esc(String(pseudo || '?')[0].toUpperCase())}</span>`; }
 function bestRankFor(id){
   if (id && myIds().includes(id)) return myTopRank();
@@ -1660,20 +1739,22 @@ function openProfile(after){
     <div class="field"><label>Couleur</label><div class="swatches">${COLORS.map(c => `<button type="button" class="sw" style="--av:${c}" data-c="${c}" aria-label="Couleur ${c}" aria-pressed="${c === color}"></button>`).join('')}</div></div>
     ${window.GEO_ARENA_CONFIG && DB.uid ? `<p class="muted small">Ton identifiant joueur : <code style="user-select:all;font-family:var(--mono)">${esc(DB.uid)}</code></p>` : ''}
     <p class="err" id="perr"></p>
+    <div id="acctBox"></div>
     <div class="actions"><button class="btn primary" type="submit">${getProfile() ? 'Enregistrer' : 'Créer mon profil'}</button><button class="btn" type="button" data-close>Annuler</button></div>
   </form>`;
   document.body.appendChild(wrap);
-  const close = () => wrap.remove();
+  const onEsc = e => { if (e.key === 'Escape') close(); };
+  const close = () => { wrap.remove(); document.removeEventListener('keydown', onEsc); };
+  document.addEventListener('keydown', onEsc);
   wrap.addEventListener('click', e => {
     if (e.target === wrap || e.target.closest('[data-close]')) close();
     const sw = e.target.closest('.sw');
     if (sw){ color = sw.dataset.c; wrap.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', String(x === sw))); }
   });
-  wrap.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   $('#profForm', wrap).addEventListener('submit', e => {
     e.preventDefault();
     const v = $('#pp', wrap).value.trim();
-    if (v.length < 3){ $('#perr', wrap).textContent = 'Choisis un pseudo d’au moins 3 caractères.'; return; }
+    const perr = pseudoError(v); if (perr){ $('#perr', wrap).textContent = perr; return; }
     const prev = getProfile();
     store.set(LS.profile, {id:prev ? prev.id : 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), pseudo:v.slice(0, 16), color});
     close(); renderProfChip(); syncProfileToDB(); pushPresence();
@@ -1681,6 +1762,68 @@ function openProfile(after){
     if (after) after();
   });
   setTimeout(() => $('#pp', wrap).focus(), 30);
+  renderAccount($('#acctBox', wrap));
+}
+
+/* ---------- Espace compte (site) : connexion Google pour garder son profil et sécuriser l'admin ---------- */
+const GICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.4-4.6 7.1l7.4 5.7c4.3-4 6.9-9.9 6.9-17.3z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+async function renderAccount(box, tab = 'create'){
+  if (!box || !window.GEO_ACCOUNT) return;
+  let info = null;
+  try { info = await window.GEO_ACCOUNT.info(); } catch(e){}
+  if (!info){ box.innerHTML = ''; return; }
+  const errText = err => {
+    const c = err && err.code || '';
+    return c === 'auth/email-already-in-use' || c === 'auth/credential-already-in-use' ? 'Un compte existe déjà avec cet e-mail : utilise « Se connecter ».'
+      : c === 'auth/invalid-email' ? 'Adresse e-mail invalide.'
+      : c === 'auth/weak-password' ? 'Mot de passe trop court : 8 caractères minimum.'
+      : c === 'auth/wrong-password' || c === 'auth/invalid-credential' || c === 'auth/invalid-login-credentials' || c === 'auth/user-not-found' ? 'E-mail ou mot de passe incorrect.'
+      : c === 'auth/too-many-requests' ? 'Trop d’essais. Patiente quelques minutes.'
+      : c === 'auth/popup-closed-by-user' ? 'Connexion annulée.'
+      : c === 'auth/operation-not-allowed' || c === 'auth/unauthorized-domain' ? 'Ce type de connexion n’est pas encore activé sur le site.'
+      : c === 'auth/network-request-failed' ? 'Pas de connexion internet.'
+      : 'Impossible pour le moment. Réessaie.';
+  };
+  if (info.email || info.google){
+    box.innerHTML = `<div class="acct"><h3>Mon compte</h3>
+      <p class="muted small">Connecté : <b>${esc(info.email || info.name || '')}</b>${isAdmin(info.uid) ? ' <span class="adm">Admin</span>' : ''}<br>Ton profil, tes scores et tes titres te suivent sur tous tes appareils.</p>
+      <div class="acct-row">${info.email && !info.google ? '<button class="btn" type="button" data-acct="reset">Changer de mot de passe</button>' : ''}<button class="btn" type="button" data-acct="logout">Se déconnecter</button></div>
+      <p class="err" id="aerr"></p><p class="ok small" id="aok"></p></div>`;
+  } else {
+    box.innerHTML = `<div class="acct"><h3>Compte</h3>
+      <div class="acct-tabs" role="group"><button type="button" class="tab" data-tabacct="create" aria-pressed="${tab === 'create'}">Créer un compte</button><button type="button" class="tab" data-tabacct="login" aria-pressed="${tab === 'login'}">Se connecter</button></div>
+      <p class="muted small">${tab === 'create' ? 'Garde ton profil et tes scores pour toujours, et retrouve-les sur ton téléphone.' : 'Connecte-toi pour retrouver ton profil. Les scores faits sur ce navigateur sans compte ne seront pas repris.'}</p>
+      <div class="field"><label for="aem">E-mail</label><input id="aem" type="email" autocomplete="email" placeholder="toi@exemple.fr"></div>
+      <div class="field"><label for="apw">Mot de passe</label><input id="apw" type="password" autocomplete="${tab === 'create' ? 'new-password' : 'current-password'}" placeholder="${tab === 'create' ? '8 caractères minimum' : ''}"></div>
+      <div class="acct-row"><button class="btn primary" type="button" data-acct="${tab}">${tab === 'create' ? 'Créer mon compte' : 'Se connecter'}</button>${tab === 'login' ? '<button class="linkbtn" type="button" data-acct="forgot">Mot de passe oublié ?</button>' : ''}</div>
+      <div class="acct-or"><span>ou</span></div>
+      <button class="btn gbtn" type="button" data-acct="google">${GICON}Continuer avec Google</button>
+      <p class="err" id="aerr"></p><p class="ok small" id="aok"></p></div>`;
+  }
+  box.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('#aem,#apw')){ e.preventDefault(); e.stopPropagation(); const b = box.querySelector('[data-acct="create"],[data-acct="login"]'); if (b) b.click(); } };
+  box.onclick = async e => {
+    const t = e.target.closest('[data-tabacct]'); if (t){ renderAccount(box, t.dataset.tabacct); return; }
+    const b = e.target.closest('[data-acct]'); if (!b) return;
+    const act = b.dataset.acct, A = window.GEO_ACCOUNT;
+    const em = ($('#aem', box) || {}).value, pw = ($('#apw', box) || {}).value;
+    $('#aerr', box).textContent = ''; $('#aok', box).textContent = '';
+    if ((act === 'create' || act === 'login') && (!em || !pw)){ $('#aerr', box).textContent = 'Indique ton e-mail et ton mot de passe.'; return; }
+    if (act === 'create' && pw.length < 8){ $('#aerr', box).textContent = 'Mot de passe trop court : 8 caractères minimum.'; return; }
+    if (act === 'forgot' && !em){ $('#aerr', box).textContent = 'Indique ton e-mail d’abord.'; return; }
+    b.disabled = true;
+    try {
+      if (act === 'create'){
+        const prof = getProfile();
+        if (prof && isReservedName(prof.pseudo) && !ADMIN_ME){ throw {code:'reserved'}; }
+        await A.create(em.trim(), pw);
+      }
+      else if (act === 'login') await A.login(em.trim(), pw);
+      else if (act === 'google') await A.google();
+      else if (act === 'logout') await A.logout();
+      else if (act === 'forgot' || act === 'reset'){ await A.reset(act === 'reset' ? info.email : em.trim()); $('#aok', box).textContent = 'E-mail envoyé : suis le lien reçu pour choisir un nouveau mot de passe (pense aux spams).'; }
+    } catch(err){ $('#aerr', box).textContent = err && err.code === 'reserved' ? 'Change d’abord ton pseudo : il est réservé.' : errText(err); }
+    b.disabled = false;
+  };
 }
 
 /* =====================================================================
@@ -2515,7 +2658,7 @@ async function renderEnd(){
     $('#inlineReg').addEventListener('submit', e => {
       e.preventDefault();
       const v = $('#ip').value.trim();
-      if (v.length < 3){ $('#ierr').textContent = 'Choisis un pseudo d’au moins 3 caractères.'; return; }
+      const ierr = pseudoError(v); if (ierr){ $('#ierr').textContent = ierr; return; }
       store.set(LS.profile, {id:'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), pseudo:v.slice(0, 16), color});
       showSaved();
       pushPresence({m:g.mode.id, d:g.dk, sc:total, r:ri});

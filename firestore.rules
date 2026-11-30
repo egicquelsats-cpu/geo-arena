@@ -1,23 +1,25 @@
 rules_version = '2';
 // Règles de sécurité Firestore pour Géo Arena.
-// Remplacez AUCUN_ADMIN_POUR_LE_MOMENT par l'identifiant affiché dans « Mon profil ».
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.uid == 'AUCUN_ADMIN_POUR_LE_MOMENT'; }
+    function isAdmin() { return signedIn() && request.auth.uid in ['s3ZxCcoB2nXAtC9ftC2LDwUBmJf2', 'NBD5YkmQ78Up4LJmhsMQNFh9in23']; }
+    // Le pseudo « Nitrox » est réservé à l'administrateur.
+    function pseudoOk() { return isAdmin() || !request.resource.data.pseudo.lower().matches('^nitrox$'); }
 
     // Scores : tout le monde lit, chacun n'écrit que sa propre fiche.
     match /players/{uid} {
       allow read: if true;
       allow write: if signedIn() && request.auth.uid == uid
-                   && request.resource.data.pseudo is string && request.resource.data.pseudo.size() <= 16;
+                   && request.resource.data.pseudo is string && request.resource.data.pseudo.size() <= 16 && pseudoOk();
       allow delete: if isAdmin();
     }
     // Chat : un document par joueur avec ses 30 derniers messages.
     match /chat/{uid} {
       allow read: if true;
       allow write: if signedIn() && request.auth.uid == uid
-                   && request.resource.data.msgs is list && request.resource.data.msgs.size() <= 30;
+                   && request.resource.data.msgs is list && request.resource.data.msgs.size() <= 30
+                   && (!('pseudo' in request.resource.data) || pseudoOk());
       allow delete: if isAdmin();
     }
     // Joueurs en ligne : un document par onglet ouvert.
