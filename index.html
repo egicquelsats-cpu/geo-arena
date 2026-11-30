@@ -1796,8 +1796,6 @@ async function renderAccount(box, tab = 'create'){
       <div class="field"><label for="aem">E-mail</label><input id="aem" type="email" autocomplete="email" placeholder="toi@exemple.fr"></div>
       <div class="field"><label for="apw">Mot de passe</label><input id="apw" type="password" autocomplete="${tab === 'create' ? 'new-password' : 'current-password'}" placeholder="${tab === 'create' ? '8 caractères minimum' : ''}"></div>
       <div class="acct-row"><button class="btn primary" type="button" data-acct="${tab}">${tab === 'create' ? 'Créer mon compte' : 'Se connecter'}</button>${tab === 'login' ? '<button class="linkbtn" type="button" data-acct="forgot">Mot de passe oublié ?</button>' : ''}</div>
-      <div class="acct-or"><span>ou</span></div>
-      <button class="btn gbtn" type="button" data-acct="google">${GICON}Continuer avec Google</button>
       <p class="err" id="aerr"></p><p class="ok small" id="aok"></p></div>`;
   }
   box.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('#aem,#apw')){ e.preventDefault(); e.stopPropagation(); const b = box.querySelector('[data-acct="create"],[data-acct="login"]'); if (b) b.click(); } };
