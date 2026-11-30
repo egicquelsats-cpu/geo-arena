@@ -2053,7 +2053,7 @@ function renderHome(){
   app.innerHTML = `
   <section class="hero">
     <div>
-      <p class="eyebrow"><span class="season-pill">${SEASON}</span> ${seasonLeft()} · 7 modes · 8 rangs</p>
+      <p class="eyebrow"><span class="season-pill">${SEASON}</span> ${seasonLeft()} · ${MODES.length} modes · 8 rangs</p>
       <h1>Vise juste.<span class="l2">Réponds vite.</span></h1>
       <p class="lede">Régions, départements, villes, pays et capitales sur de vraies cartes. Chaque kilomètre d’écart et chaque seconde perdue te coûtent des points. Grimpe de Bronze à Légende.</p>
       <div class="hero-cta">
@@ -2326,13 +2326,13 @@ function createSatMap(host, opt){
   const tilesEl = $('.sm-tiles', host), svg = d3.select($('.sm-svg', host)), attr = $('.sm-attr', host);
   attr.textContent = scope === 'fr' ? 'Photos aériennes © IGN · Sentinel-2 cloudless 2016 © EOX (CC BY 4.0)' : 'Sentinel-2 cloudless 2016 © EOX · données Copernicus (CC BY 4.0)';
   const layers = scope === 'fr'
-    ? [{id:'eox', url:SAT.eox, min:0, max:13, upto:7}, {id:'ign', url:SAT.ign, min:5, max:18, box:[-5.6, 41.2, 9.8, 51.3]}, {id:'names', url:SAT.names, min:5, max:17, box:[-5.6, 41.2, 9.8, 51.3], png:true}]
+    ? [{id:'eox', url:SAT.eox, min:0, max:13, upto:9}, {id:'ign', url:SAT.ign, min:7, max:18, box:[-5.6, 41.2, 9.8, 51.3]}, {id:'names', url:SAT.names, min:5, max:17, box:[-5.6, 41.2, 9.8, 51.3], png:true}]
     : [{id:'eox', url:SAT.eox, min:0, max:14}];
   const yOf = lat => { const s = Math.sin(clamp(lat, -85, 85) * Math.PI / 180); return .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
   const toW = ll => [ll[0] / 360 + .5, yOf(ll[1])];
   const fromW = w => [(w[0] - .5) * 360, Math.atan(Math.sinh(Math.PI * (1 - 2 * w[1]))) * 180 / Math.PI];
   let W = 1, H = 1, cx = .5, cy = .5, z = 2, clickable = true, alive = true, dirty = true, raf = 0, anim = null;
-  let marks = {you:null, tru:null, label:'', dist:''};
+  let marks = {you:null, tru:null, label:'', dist:''}, touched = false, lastFit = null;
   const imgs = new Map();
   const minZ = scope === 'monde' ? 1 : 3;
   const size = () => { const r = host.getBoundingClientRect(); if (r.width && r.height && (r.width !== W || r.height !== H)){ W = r.width; H = r.height; dirty = true; } };
@@ -2345,7 +2345,8 @@ function createSatMap(host, opt){
     const zz = Math.log2(Math.min((W - pad * 2) / (256 * dw), (H - pad * 2) / (256 * dh)));
     return {cx:(a[0] + c[0]) / 2, cy:(a[1] + c[1]) / 2, z:clamp(zz, minZ - 1, maxZ)};
   }
-  function go(t, ms = 0){
+  function go(t, ms = 0, fit = null){
+    lastFit = fit;
     if (!ms || REDUCED){ cx = t.cx; cy = t.cy; z = t.z; anim = null; dirty = true; return; }
     anim = {from:{cx, cy, z}, to:t, t0:performance.now(), ms};
   }
@@ -2409,7 +2410,7 @@ function createSatMap(host, opt){
   };
   // interactions : glisser, molette, pincement, clic
   const pts = new Map(); let moved = 0, pinch = null;
-  host.addEventListener('pointerdown', e => { host.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); moved = pts.size > 1 ? 99 : 0; anim = null;
+  host.addEventListener('pointerdown', e => { touched = true; host.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); moved = pts.size > 1 ? 99 : 0; anim = null;
     if (pts.size === 2){ const [a, b] = [...pts.values()]; pinch = {d:Math.hypot(a.x - b.x, a.y - b.y), z}; } });
   host.addEventListener('pointermove', e => {
     const p = pts.get(e.pointerId); if (!p) return;
@@ -2425,26 +2426,27 @@ function createSatMap(host, opt){
   };
   host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
   host.addEventListener('wheel', e => {
-    e.preventDefault(); anim = null;
+    e.preventDefault(); anim = null; touched = true;
     const r = host.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
     const before = toLL(mx, my); z = clamp(z + (e.deltaY < 0 ? .35 : -.35), minZ - 1, 18);
     const w = toW(before), s = S(); cx = w[0] - (mx - W / 2) / s; cy = w[1] - (my - H / 2) / s; dirty = true;
   }, {passive:false});
-  let ro = null; if (window.ResizeObserver){ ro = new ResizeObserver(() => { dirty = true; }); ro.observe(host); }
-  size(); go(fitBox(SCOPE_VIEW[scope], 12)); raf = requestAnimationFrame(frame);
+  let ro = null; if (window.ResizeObserver){ ro = new ResizeObserver(() => { dirty = true; size(); if (lastFit && !touched) go(fitBox(lastFit.b, lastFit.pad, lastFit.max), 0, lastFit); }); ro.observe(host); }
+  const fitTo = (b, pad, max, ms) => { size(); const f = {b, pad, max}; go(fitBox(b, pad, max), ms, f); };
+  fitTo(SCOPE_VIEW[scope], 12, 17, 0); raf = requestAnimationFrame(frame);
   return {
     pin(ll){ marks.you = ll; dirty = true; },
     clear(){ marks = {you:null, tru:null, label:'', dist:''}; dirty = true; },
     result(you, tru, label, dist){
       marks = {you, tru, label, dist};
-      size();
+      touched = false;
       const b = [Math.min(you[0], tru[0]), Math.min(you[1], tru[1]), Math.max(you[0], tru[0]), Math.max(you[1], tru[1])];
-      if (scope === 'monde' && Math.abs(you[0] - tru[0]) > 180){ go(fitBox(SCOPE_VIEW.monde, 20), 700); return; }
-      go(fitBox(b, 60, 15), 800);
+      if (scope === 'monde' && Math.abs(you[0] - tru[0]) > 180){ fitTo(SCOPE_VIEW.monde, 20, 17, 700); return; }
+      fitTo(b, 60, 15, 800);
     },
-    reveal(tru, label){ marks = {you:null, tru, label, dist:''}; size(); go(fitBox([tru[0] - .5, tru[1] - .35, tru[0] + .5, tru[1] + .35], 40, 12), 800); },
-    reset(){ size(); go(fitBox(SCOPE_VIEW[scope], 12), 300); },
-    zoomBy(k){ anim = null; z = clamp(z + Math.log2(k), minZ - 1, 18); dirty = true; },
+    reveal(tru, label){ marks = {you:null, tru, label, dist:''}; touched = false; fitTo([tru[0] - .5, tru[1] - .35, tru[0] + .5, tru[1] + .35], 40, 12, 800); },
+    reset(){ touched = false; fitTo(SCOPE_VIEW[scope], 12, 17, 300); },
+    zoomBy(k){ touched = true; anim = null; z = clamp(z + Math.log2(k), minZ - 1, 18); dirty = true; },
     setClickable(v){ clickable = v; host.classList.toggle('clickable', v); },
     destroy(){ alive = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); }
   };
