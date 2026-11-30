@@ -452,6 +452,16 @@ svg.map.clickable{cursor:crosshair}
 .verif{width:16px;height:16px;vertical-align:-3px;margin-left:4px;flex:none}
 .adm{display:inline-block;margin-left:5px;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1d9bf0;border:1px solid rgba(29,155,240,.55);border-radius:6px;padding:1px 6px;vertical-align:1px;background:rgba(29,155,240,.1)}
 .namecol{display:flex;flex-direction:column;gap:3px;min-width:0}
+.titles{display:flex;flex-wrap:wrap;gap:4px;justify-content:inherit}
+.pod .titles{justify-content:center}
+.ptitle.past{animation:none;opacity:.8;filter:saturate(.7)}
+.ptitle.past::before{content:"★ ";}
+.season-pill{display:inline-block;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:#1d0a03;background:linear-gradient(90deg,var(--accent),var(--accent-2));margin-right:6px;vertical-align:1px}
+.hof{margin-bottom:12px}
+.hof-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.hof-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;border:1px solid var(--faint);background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 12%,transparent),transparent)}
+.hof-item .emblem{width:40px;height:40px;flex:none}
+.season-line{margin:-6px 0 16px;color:var(--muted);font-size:.9rem}
 .rewards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .rw{position:relative;display:grid;justify-items:center;gap:6px;text-align:center;padding:20px 12px 16px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 10%,transparent),rgba(6,18,42,.6));overflow:hidden;transition:transform .25s,box-shadow .25s}
 .rw:hover{transform:translateY(-4px);box-shadow:0 18px 40px -20px var(--rc)}
@@ -1120,8 +1130,27 @@ function rankFull(score){
   if (i <= 4 && nx){ const f = (score - r.min) / (nx.min - r.min); div = f < 1 / 3 ? 3 : f < 2 / 3 ? 2 : 1; }
   return {i, div, name:r.n + (div ? ' ' + ['', 'I', 'II', 'III'][div] : '')};
 }
-const SEASON = 'Saison 1';
-function titleHTML(ri){ return ri >= 5 ? `<span class="ptitle t${ri}">${RANKS[ri].n} · ${SEASON}</span>` : ''; }
+/* Saisons : remise à zéro automatique tous les 3 mois.
+   Saison 1 : lancement → 1er mars 2027. Ensuite une saison commence le 1er mars, juin, septembre et décembre (heure de Paris).
+   Aucun serveur : chaque navigateur calcule la saison à partir de la date. */
+function seasonStart(n){ return n <= 1 ? Date.UTC(2026, 10, 1) : Date.UTC(2027, 2 + 3 * (n - 2), 1) - 3600e3; }
+function seasonAt(t){ let n = 1; while (t >= seasonStart(n + 1)) n++; return n; }
+const SEASON_NUM = seasonAt(Date.now());
+const SEASON_END = seasonStart(SEASON_NUM + 1);
+const SEASON = 'Saison ' + SEASON_NUM;
+function seasonLeft(){
+  const ms = SEASON_END - Date.now(), d = Math.floor(ms / 864e5);
+  if (d >= 2) return `encore ${d} jours`;
+  const h = Math.max(1, Math.ceil(ms / 36e5));
+  return d >= 1 ? 'encore 1 jour' : `encore ${h} h`;
+}
+const seasonEndLabel = () => new Date(SEASON_END + 3600e3).toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'});
+function titleHTML(ri, season = SEASON_NUM){ return ri >= 5 ? `<span class="ptitle t${ri}">${RANKS[ri].n} · Saison ${season}</span>` : ''; }
+/* Trophées des saisons passées : le meilleur titre (Master et plus) de chaque saison terminée */
+function pastTitlesHTML(titles, max = 3){
+  return Object.entries(titles || {}).map(([k, v]) => [+k, v]).filter(([k, v]) => k < SEASON_NUM && v >= 5)
+    .sort((a, b) => b[0] - a[0]).slice(0, max).map(([k, v]) => titleHTML(v, k).replace('class="ptitle', 'class="ptitle past')).join('');
+}
 const REWARDS = ['Emblème Bronze', 'Cadre d’avatar argenté', 'Cadre doré et lauriers', 'Cadre platine', 'Cadre diamant scintillant',
   `Titre « Master · ${SEASON} » bleu`, `Titre « Grand Master · ${SEASON} » rose`, `Titre « Légende · ${SEASON} » rouge et cadre légendaire`];
 
@@ -1176,7 +1205,19 @@ function sanitizePlayer(v){
     const b = v.best[m.id];
     if (b && typeof b.score === 'number' && isFinite(b.score)) best[m.id] = {score:clamp(Math.round(b.score), 0, 30000), diff:DIFF[b.diff] ? b.diff : 'moyen', at:+b.at || 0};
   }
-  return {pseudo, color, best, games:+v.games || 0};
+  const titles = {};
+  if (v.titles && typeof v.titles === 'object') for (const [k, r] of Object.entries(v.titles)){
+    const n = parseInt(k, 10); if (n >= 1 && n < 1000 && typeof r === 'number') titles[n] = clamp(Math.round(r), 0, 7);
+  }
+  let season = parseInt(v.season, 10) || 1;
+  if (season < SEASON_NUM){
+    // nouvelle saison : les records de l'ancienne deviennent un trophée, le classement repart de zéro
+    const bs = Object.values(best);
+    if (bs.length){ const r = Math.max(...bs.map(b => rankIdx(b.score))); titles[season] = Math.max(titles[season] ?? -1, r); }
+    for (const k of Object.keys(best)) delete best[k];
+    season = SEASON_NUM;
+  }
+  return {pseudo, color, best, titles, season, games:+v.games || 0};
 }
 function localPlayers(){
   const raw = store.get(LS.players, {}), out = new Map();
@@ -1255,7 +1296,7 @@ function onlineHTML(list){
   return `<div class="online-h"><i class="dot-live"></i><h3>En ligne maintenant · ${list.length}</h3></div>
     <div class="online-list">${list.map(x => `<div class="peer ${x.s === 'game' ? 'playing' : ''}">
       ${avatarHTML(x.pseudo, x.color, x.by ? bestRankFor(x.by) : (x.me ? myTopRank() : -1))}
-      <div class="peer-txt"><b>${x.anon ? 'Invité' : nameHTML(x.pseudo, x.by)}${x.me ? ' <span class="chip">toi</span>' : ''}</b>${titleHTML(x.by ? bestRankFor(x.by) : -1)}<span>${esc(peerStatus(x))}</span></div>
+      <div class="peer-txt"><b>${x.anon ? 'Invité' : nameHTML(x.pseudo, x.by)}${x.me ? ' <span class="chip">toi</span>' : ''}</b>${x.by ? allTitlesHTML(x.by, bestRankFor(x.by)) : ''}<span>${esc(peerStatus(x))}</span></div>
       ${x.s === 'end' && x.r != null ? emblem(x.r) : ''}</div>`).join('') || '<p class="muted small" style="margin:0">Personne pour l’instant.</p>'}</div>`;
 }
 function toast(html){
@@ -1318,7 +1359,7 @@ function renderChat(grew){
       const d = day(m.t); const sep = d !== lastDay ? `<span class="chat-day">${esc(d)}</span>` : ''; lastDay = d;
       const rk = bestRankFor(m.id);
       return `${sep}<div class="msg ${m.me ? 'me' : ''}">${avatarHTML(m.pseudo, m.color, rk)}
-        <div class="msg-b"><div class="msg-n"><b>${m.me ? 'Toi' : nameHTML(m.pseudo, m.id)}</b>${titleHTML(rk)} ${hm(m.t)}</div><p class="msg-t">${esc(m.x)}</p></div></div>`;
+        <div class="msg-b"><div class="msg-n"><b>${m.me ? 'Toi' : nameHTML(m.pseudo, m.id)}</b>${allTitlesHTML(m.id, rk)} ${hm(m.t)}</div><p class="msg-t">${esc(m.x)}</p></div></div>`;
     }).join('');
   }
   if (grew === undefined || grew === true || nearBottom) list.scrollTop = list.scrollHeight;
@@ -1428,7 +1469,7 @@ function onDBChange(){
 async function saveResult(res){
   const prof = getProfile(); if (!prof) return {saved:false};
   const all = store.get(LS.players, {});
-  const p = sanitizePlayer(all[prof.id]) || {pseudo:prof.pseudo, color:prof.color, best:{}, games:0};
+  const p = sanitizePlayer(all[prof.id]) || {pseudo:prof.pseudo, color:prof.color, best:{}, titles:{}, season:SEASON_NUM, games:0};
   p.pseudo = prof.pseudo; p.color = prof.color; p.games = (p.games || 0) + 1;
   if (!p.best[res.mode] || res.score > p.best[res.mode].score) p.best[res.mode] = {score:res.score, diff:res.diff, at:res.at};
   all[prof.id] = p; store.set(LS.players, all);
@@ -1436,11 +1477,11 @@ async function saveResult(res){
   if (DB.db && DB.uid && DB.canWrite !== false){
     let mine = DB.players.get(DB.uid) || null;
     try { const snap = await DB.db.doc('players/' + DB.uid).get(); if (snap.exists) mine = sanitizePlayer(snap.data()) || mine; } catch(e){}
-    mine = mine || {best:{}, games:0};
+    mine = mine || {best:{}, titles:{}, games:0};
     const best = {...mine.best};
     if (!best[res.mode] || res.score > best[res.mode].score) best[res.mode] = {score:res.score, diff:res.diff, at:res.at};
     try {
-      await DB.db.doc('players/' + DB.uid).set({pseudo:prof.pseudo, color:prof.color, best, games:(mine.games || 0) + 1, updated:Date.now()});
+      await DB.db.doc('players/' + DB.uid).set({pseudo:prof.pseudo, color:prof.color, season:SEASON_NUM, best, titles:mine.titles || {}, games:(mine.games || 0) + 1, updated:Date.now()});
       shared = true;
     } catch(e){
       if (e && e.code === 'invalid_argument') DB.canWrite = false;
@@ -1454,7 +1495,7 @@ async function syncProfileToDB(){
   const mine = DB.players.get(DB.uid);
   if (!mine) return;
   if (mine.pseudo === prof.pseudo && mine.color === prof.color) return;
-  try { await DB.db.doc('players/' + DB.uid).set({pseudo:prof.pseudo, color:prof.color, best:mine.best, games:mine.games, updated:Date.now()}); } catch(e){}
+  try { await DB.db.doc('players/' + DB.uid).set({pseudo:prof.pseudo, color:prof.color, season:SEASON_NUM, best:mine.best, titles:mine.titles || {}, games:mine.games, updated:Date.now()}); } catch(e){}
 }
 
 /* Identité : avatar encadré selon le meilleur rang, titre de saison, certification admin */
@@ -1474,6 +1515,18 @@ function bestRankFor(id){
   const bs = Object.values(p.best);
   return bs.length ? Math.max(...bs.map(b => rankIdx(b.score))) : -1;
 }
+function titlesFor(id){
+  const ids = myIds();
+  if (id && ids.includes(id)){
+    const out = {};
+    [localPlayers().get((getProfile() || {}).id), DB.uid ? DB.players.get(DB.uid) : null].forEach(p => { if (p) for (const [k, v] of Object.entries(p.titles || {})) out[k] = Math.max(out[k] ?? -1, v); });
+    return out;
+  }
+  const p = DB.players.get(id) || localPlayers().get(id);
+  return p ? p.titles || {} : {};
+}
+/* titre de la saison en cours (s'il existe) + trophées des saisons passées */
+const allTitlesHTML = (id, ri) => titleHTML(ri) + pastTitlesHTML(titlesFor(id));
 function refreshIdentity(){
   renderProfChip(); renderLive();
   if (VIEW === 'board') renderBoard(BOARD_TAB, false, false);
@@ -1714,13 +1767,13 @@ function renderHome(){
   app.innerHTML = `
   <section class="hero">
     <div>
-      <p class="eyebrow">7 modes · 3 niveaux · 8 rangs</p>
+      <p class="eyebrow"><span class="season-pill">${SEASON}</span> ${seasonLeft()} · 7 modes · 8 rangs</p>
       <h1>Vise juste.<span class="l2">Réponds vite.</span></h1>
       <p class="lede">Régions, départements, villes, pays et capitales sur de vraies cartes. Chaque kilomètre d’écart et chaque seconde perdue te coûtent des points. Grimpe de Bronze à Légende.</p>
       <div class="hero-cta">
         <button class="btn primary big" data-act="play">Choisir un mode</button>
         <span class="hero-me">${p
-          ? `${avatarHTML(p.pseudo, p.color, ri)} ${nameHTML(p.pseudo, DB.uid || p.id)} · ${ri >= 0 ? 'meilleur rang ' + RANKS[ri].n : 'aucune partie classée'} ${titleHTML(ri)}`
+          ? `${avatarHTML(p.pseudo, p.color, ri)} ${nameHTML(p.pseudo, DB.uid || p.id)} · ${ri >= 0 ? 'meilleur rang ' + RANKS[ri].n : 'aucune partie classée cette saison'} ${allTitlesHTML(DB.uid || p.id, ri)}`
           : `<button class="linkbtn" data-act="profile">Crée ton profil</button> pour entrer au classement`}</span>
       </div>
     </div>
@@ -1756,7 +1809,7 @@ function renderHome(){
   </section>
 
   <section class="section">
-    <div class="sec-head"><h2>Rangs et récompenses · ${SEASON}</h2><p>Le score final d’une partie fixe ton rang. Bronze à Diamant ont 3 divisions (III, II, I). À partir de Master, tu gagnes un titre de saison affiché à côté de ton pseudo.</p></div>
+    <div class="sec-head"><h2>Rangs et récompenses · ${SEASON}</h2><p>Le score final d’une partie fixe ton rang. Bronze à Diamant ont 3 divisions (III, II, I). À partir de Master, tu gagnes un titre de saison affiché à côté de ton pseudo. Le classement repart de zéro tous les 3 mois : la ${SEASON} se termine le ${seasonEndLabel()}, et tes titres restent comme trophées.</p></div>
     <div class="rewards">${RANKS.map((r, i) => `<div class="rw ${i === ri ? 'cur' : ''}" style="--rc:${r.c}">${emblem(i, i <= 4 ? 1 : 0)}<b>${r.n}</b><span class="thr">${fmt(r.min)} pts et +</span>${i >= 5 ? titleHTML(i) : ''}<p>${REWARDS[i]}</p></div>`).join('')}</div>
   </section>
   <p class="credits">Cartes : Natural Earth via world-atlas (pays), Highcharts Map Collection (régions et départements). Les tracés sont simplifiés pour le jeu.</p>`;
@@ -2372,6 +2425,16 @@ function boardRows(tab){
   rows.sort((a, b) => b.score - a.score || a.at - b.at);
   return rows;
 }
+/* Palmarès : rang final de chaque joueur dans les saisons terminées */
+function hallOfFame(players){
+  const bySeason = {};
+  players.forEach((p, id) => { for (const [k, v] of Object.entries(p.titles || {})) if (+k < SEASON_NUM) (bySeason[k] = bySeason[k] || []).push({id, p, v}); });
+  const seasons = Object.keys(bySeason).map(Number).sort((a, b) => b - a);
+  if (!seasons.length) return '';
+  return `<div class="section"><div class="sec-head"><h2>Palmarès</h2><p>Le meilleur rang atteint par chaque joueur, saison par saison.</p></div>
+    ${seasons.map(n => `<div class="glass panel hof"><h3>Saison ${n}</h3><div class="hof-list">${bySeason[n].sort((a, b) => b.v - a.v).slice(0, 12).map(({id, p, v}) =>
+      `<div class="hof-item" style="--rc:${RANKS[v].c}">${emblem(v)}<div class="namecol"><b>${nameHTML(p.pseudo, id)}</b>${v >= 5 ? `<span class="titles">${titleHTML(v, n)}</span>` : `<span class="muted small">${RANKS[v].n}</span>`}</div></div>`).join('')}</div></div>`).join('')}</div>`;
+}
 const LAST_SCORES = new Map();
 function renderBoard(tab, scroll = true, live = false){
   VIEW = 'board'; stopGame(); if (GLOBE) GLOBE.stop();
@@ -2384,14 +2447,15 @@ function renderBoard(tab, scroll = true, live = false){
     : '<span class="src"><i></i>Scores enregistrés sur cet appareil</span>';
   const tabs = [{id:'general', short:'Général'}, ...MODES];
   const date = t => t ? new Date(t).toLocaleDateString('fr-FR', {day:'numeric', month:'short'}) : '';
-  const who = r => { const br = bestRankFor(r.id); return `<span class="who">${avatarHTML(r.pseudo, r.color, br)}<span class="namecol"><span>${nameHTML(r.pseudo, r.id)}${src.shared ? `<i class="on-dot" data-online="${esc(r.id)}" title="En ligne" hidden></i>` : ''}${r.me ? ' <span class="chip" style="margin-left:4px">toi</span>' : ''}</span>${titleHTML(br)}</span></span>`; };
+  const who = r => { const br = bestRankFor(r.id); return `<span class="who">${avatarHTML(r.pseudo, r.color, br)}<span class="namecol"><span>${nameHTML(r.pseudo, r.id)}${src.shared ? `<i class="on-dot" data-online="${esc(r.id)}" title="En ligne" hidden></i>` : ''}${r.me ? ' <span class="chip" style="margin-left:4px">toi</span>' : ''}</span><span class="titles">${allTitlesHTML(r.id, br)}</span></span></span>`; };
   const flashOf = r => { const k = BOARD_TAB + '|' + r.id, old = LAST_SCORES.get(k); return live && (old === undefined || r.score > old); };
   const flashed = new Set(rows.filter(flashOf).map(r => r.id));
   rows.forEach(r => LAST_SCORES.set(BOARD_TAB + '|' + r.id, r.score));
   const pod = (r, i) => { if (!r) return '<div></div>'; const rf = BOARD_TAB === 'general' ? {i:r.ri, div:0, name:RANKS[r.ri].n} : rankFull(r.score); const br = bestRankFor(r.id);
-    return `<div class="pod p${i + 1}" style="--rc:${RANKS[r.ri].c}"><span class="place">${i + 1}${i ? 'e' : 'er'}</span>${emblem(rf.i, rf.div)}<b>${nameHTML(r.pseudo, r.id)}</b>${titleHTML(br)}<span class="sc">${fmt(r.score)} pts</span><span class="muted small">${rf.name} · ${esc(r.sub)}</span></div>`; };
+    return `<div class="pod p${i + 1}" style="--rc:${RANKS[r.ri].c}"><span class="place">${i + 1}${i ? 'e' : 'er'}</span>${emblem(rf.i, rf.div)}<b>${nameHTML(r.pseudo, r.id)}</b><span class="titles">${allTitlesHTML(r.id, br)}</span><span class="sc">${fmt(r.score)} pts</span><span class="muted small">${rf.name} · ${esc(r.sub)}</span></div>`; };
   app.innerHTML = `<section class="board">
-    <div class="sec-head"><h2>Classement</h2>${status}</div>
+    <div class="sec-head"><h2>Classement · ${SEASON}</h2>${status}</div>
+    <p class="season-line"><span class="season-pill">${SEASON}</span> Fin le ${seasonEndLabel()} (${seasonLeft()}). À la fin de la saison, le classement repart de zéro et les titres Master, Grand Master et Légende restent comme trophées.</p>
     <div class="glass online" id="onlinePanel"></div>
     <div class="tabs" role="group" aria-label="Mode">${tabs.map(t => `<button class="tab" data-act="tab" data-tab="${t.id}" aria-pressed="${t.id === BOARD_TAB}">${esc(t.short)}</button>`).join('')}</div>
     ${rows.length ? `
@@ -2399,7 +2463,8 @@ function renderBoard(tab, scroll = true, live = false){
       <div class="glass tablewrap"><table class="lb"><thead><tr><th>#</th><th>Joueur</th><th>Rang</th><th class="num">Score</th><th>${BOARD_TAB === 'general' ? 'Modes joués' : 'Niveau'}</th><th>Date</th></tr></thead>
       <tbody>${rows.map((r, i) => `<tr class="${r.me ? 'me' : ''} ${flashed.has(r.id) ? 'flash' : ''}"><td class="num">${i + 1}</td><td>${who(r)}</td><td>${(() => { const rf = BOARD_TAB === 'general' ? {i:r.ri, div:0, name:RANKS[r.ri].n} : rankFull(r.score); return `<span class="rk">${emblem(rf.i, rf.div)}${rf.name}</span>`; })()}</td><td class="num">${fmt(r.score)}</td><td>${esc(r.sub)}</td><td class="muted">${date(r.at)}</td></tr>`).join('')}</tbody></table></div>
       ${BOARD_TAB === 'general' ? '<p class="muted small">Le score général additionne ton meilleur score de chaque mode.</p>' : ''}`
-    : `<div class="glass empty">Personne n’est encore classé ici.<br><br><button class="btn primary" data-act="${BOARD_TAB === 'general' ? 'play' : 'mode'}" data-id="${BOARD_TAB}">Jouer pour ouvrir le classement</button></div>`}
+    : `<div class="glass empty">${SEASON_NUM > 1 ? `La ${SEASON} vient de commencer : personne n’est encore classé.` : 'Personne n’est encore classé ici.'}<br><br><button class="btn primary" data-act="${BOARD_TAB === 'general' ? 'play' : 'mode'}" data-id="${BOARD_TAB}">Jouer pour ouvrir le classement</button></div>`}
+    ${hallOfFame(src.players)}
   </section>`;
   if (scroll) window.scrollTo({top:0});
   renderLive();
