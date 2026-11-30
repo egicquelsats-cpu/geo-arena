@@ -457,6 +457,10 @@ svg.map.clickable{cursor:crosshair}
 .ptitle.past{animation:none;opacity:.8;filter:saturate(.7)}
 .ptitle.past::before{content:"★ ";}
 .season-pill{display:inline-block;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:#1d0a03;background:linear-gradient(90deg,var(--accent),var(--accent-2));margin-right:6px;vertical-align:1px}
+.adbox{margin:34px auto 0;max-width:970px;min-height:110px;padding:10px;border-radius:18px;border:1px dashed var(--line);background:rgba(190,220,255,.03);text-align:center}
+.ad-label{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.legal-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.legal-links a{color:var(--muted)}
 .hof{margin-bottom:12px}
 .hof-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
 .hof-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;border:1px solid var(--faint);background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 12%,transparent),transparent)}
@@ -633,8 +637,18 @@ window.GEO_ARENA_CONFIG = {
     appId: "..."
   },
   */
-  adminUids: ["s3ZxCcoB2nXAtC9ftC2LDwUBmJf2", "NBD5YkmQ78Up4LJmhsMQNFh9in23"]   // identifiants joueur (affichés dans « Mon profil ») qui portent le badge Admin
+  adminUids: ["s3ZxCcoB2nXAtC9ftC2LDwUBmJf2", "NBD5YkmQ78Up4LJmhsMQNFh9in23"],   // identifiants joueur (affichés dans « Mon profil ») qui portent le badge Admin
+  /* Google AdSense : laissez vide tant que le compte n'est pas validé. */
+  adsense: { client: "", slots: { home: "", end: "", board: "" } }
 };
+(function(){
+  var a = window.GEO_ARENA_CONFIG.adsense;
+  if (!a || !a.client) return;
+  var s = document.createElement('script');
+  s.async = true; s.crossOrigin = 'anonymous';
+  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(a.client);
+  document.head.appendChild(s);
+})();
 </script>
 <script>
 /* Passerelle Firebase : expose la même interface que la plateforme Claude
@@ -1237,6 +1251,23 @@ function myTopRank(){
   return b.length ? Math.max(...b.map(x => rankIdx(x.score))) : -1;
 }
 
+/* ---------- Publicité (Google AdSense) ----------
+   Inactive tant que GEO_ARENA_CONFIG.adsense.client est vide. Jamais pendant une question :
+   uniquement sur l'accueil, l'écran de fin et le classement. */
+const ADS = (window.GEO_ARENA_CONFIG && window.GEO_ARENA_CONFIG.adsense) || {};
+const SITE_MODE = !!window.GEO_ARENA_CONFIG;
+function adSlotHTML(name){
+  if (!ADS.client || !ADS.slots || !ADS.slots[name]) return '';
+  return `<div class="adbox"><span class="ad-label">Publicité</span><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(ADS.client)}" data-ad-slot="${esc(ADS.slots[name])}" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
+}
+function fillAds(){
+  if (!ADS.client) return;
+  document.querySelectorAll('.adbox ins.adsbygoogle:not([data-pushed])').forEach(el => {
+    el.setAttribute('data-pushed', '1');
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch(e){}
+  });
+}
+
 /* ---------- Direct : qui est en ligne ---------- */
 const LIVE = {room:null, peers:[], ok:false};
 async function initRoom(){
@@ -1799,6 +1830,7 @@ function renderHome(){
         </div></button>`).join('')}</div>`).join('')}
   </section>
 
+  ${adSlotHTML('home')}
   <section class="section">
     <div class="sec-head"><h2>Comment marquer</h2><p>Jusqu’à 1 000 points par question, 10 questions par partie.</p></div>
     <div class="how">
@@ -1812,8 +1844,10 @@ function renderHome(){
     <div class="sec-head"><h2>Rangs et récompenses · ${SEASON}</h2><p>Le score final d’une partie fixe ton rang. Bronze à Diamant ont 3 divisions (III, II, I). À partir de Master, tu gagnes un titre de saison affiché à côté de ton pseudo. Le classement repart de zéro tous les 3 mois : la ${SEASON} se termine le ${seasonEndLabel()}, et tes titres restent comme trophées.</p></div>
     <div class="rewards">${RANKS.map((r, i) => `<div class="rw ${i === ri ? 'cur' : ''}" style="--rc:${r.c}">${emblem(i, i <= 4 ? 1 : 0)}<b>${r.n}</b><span class="thr">${fmt(r.min)} pts et +</span>${i >= 5 ? titleHTML(i) : ''}<p>${REWARDS[i]}</p></div>`).join('')}</div>
   </section>
-  <p class="credits">Cartes : Natural Earth via world-atlas (pays), Highcharts Map Collection (régions et départements). Les tracés sont simplifiés pour le jeu.</p>`;
+  <div class="credits">Cartes : Natural Earth via world-atlas (pays), Highcharts Map Collection (régions et départements). Les tracés sont simplifiés pour le jeu.
+    ${SITE_MODE ? '<div class="legal-links"><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité et cookies</a><a href="#" data-act="consent">Gérer mes choix publicitaires</a></div>' : ''}</div>`;
   updateHomeBest();
+  fillAds();
   pushPresence();
   startGlobe($('#globe'));
   Promise.all([landP, geoP]).then(() => { if (VIEW === 'home') renderMinis(); loadDeps().then(() => { if (VIEW === 'home') renderMinis(); }).catch(() => {}); }).catch(() => {
@@ -2340,6 +2374,7 @@ async function renderEnd(){
         <td class="num muted">${i + 1}</td><td><span class="mark ${l.cls}">${l.cls === 'hit' ? '✓' : l.cls === 'part' ? '~' : '✕'}</span></td>
         <td>${esc(l.name)}</td><td class="det">${esc(l.short)} · ${fmt1(l.sec)} s</td><td class="num">+${fmt(l.pts)}</td></tr>`).join('')}</tbody></table>
     </div>
+    ${adSlotHTML('end')}
     <div class="actions">
       <button class="btn primary big" data-act="mode" data-id="${g.mode.id}">Rejouer</button>
       <button class="btn big" data-act="play">Autre mode</button>
@@ -2348,6 +2383,7 @@ async function renderEnd(){
   </section>`;
   window.scrollTo({top:0});
   countTo($('#final'), 0, total, 1500);
+  fillAds();
   pushPresence({m:g.mode.id, d:g.dk, sc:total, r:ri});
   requestAnimationFrame(() => requestAnimationFrame(() => { const b = $('#bar'); if (b) b.style.width = pct + '%'; }));
   if (promo || (record && ri >= 4) || ri === 7){ setTimeout(() => { sfx('rank'); confetti(r.c); }, 700); }
@@ -2464,8 +2500,10 @@ function renderBoard(tab, scroll = true, live = false){
       <tbody>${rows.map((r, i) => `<tr class="${r.me ? 'me' : ''} ${flashed.has(r.id) ? 'flash' : ''}"><td class="num">${i + 1}</td><td>${who(r)}</td><td>${(() => { const rf = BOARD_TAB === 'general' ? {i:r.ri, div:0, name:RANKS[r.ri].n} : rankFull(r.score); return `<span class="rk">${emblem(rf.i, rf.div)}${rf.name}</span>`; })()}</td><td class="num">${fmt(r.score)}</td><td>${esc(r.sub)}</td><td class="muted">${date(r.at)}</td></tr>`).join('')}</tbody></table></div>
       ${BOARD_TAB === 'general' ? '<p class="muted small">Le score général additionne ton meilleur score de chaque mode.</p>' : ''}`
     : `<div class="glass empty">${SEASON_NUM > 1 ? `La ${SEASON} vient de commencer : personne n’est encore classé.` : 'Personne n’est encore classé ici.'}<br><br><button class="btn primary" data-act="${BOARD_TAB === 'general' ? 'play' : 'mode'}" data-id="${BOARD_TAB}">Jouer pour ouvrir le classement</button></div>`}
+    ${adSlotHTML('board')}
     ${hallOfFame(src.players)}
   </section>`;
+  fillAds();
   if (scroll) window.scrollTo({top:0});
   renderLive();
   if (!live) pushPresence();
@@ -2490,6 +2528,7 @@ document.addEventListener('click', e => {
   else if (a === 'skip') skipTyped();
   else if (a === 'profile') openProfile(() => renderChatFoot());
   else if (a === 'chat') toggleChat();
+  else if (a === 'consent'){ e.preventDefault(); try { (window.googlefc = window.googlefc || {}).callbackQueue = window.googlefc.callbackQueue || []; window.googlefc.callbackQueue.push(() => window.googlefc.showRevocationMessage()); } catch(err){} }
   else if (a === 'sound'){ SOUND = !SOUND; store.set(LS.sound, SOUND); renderSoundBtn(); if (SOUND) sfx('good'); }
 });
 document.addEventListener('keydown', e => {
