@@ -494,10 +494,23 @@ svg.map.clickable{cursor:crosshair}
 .compass{transition:none}
 .pano-help{position:absolute;left:50%;top:150px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(5,13,34,.6);font-size:.78rem;color:var(--muted);z-index:1;pointer-events:none;animation:fadeout 1s 5s both}
 @keyframes fadeout{to{opacity:0;visibility:hidden}}
-.stage.explore .maphost.minimap{position:absolute;left:auto;top:auto;right:16px;bottom:84px;width:min(340px,42vw);height:min(240px,30vh);z-index:3;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#071a3d;box-shadow:0 18px 50px rgba(0,0,0,.55);opacity:.82;transition:width .25s,height .25s,opacity .2s}
+.stage.explore .maphost.minimap{position:absolute;left:auto;top:auto;right:16px;bottom:84px;width:min(380px,44vw);height:min(270px,32vh);z-index:3;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#071a3d;box-shadow:0 18px 50px rgba(0,0,0,.55);opacity:.82;transition:width .25s,height .25s,opacity .2s}
 .stage.explore .maphost.minimap:hover,.stage.explore .maphost.minimap:focus-within{width:min(620px,70vw);height:min(440px,60vh);opacity:1}
 .stage.explore .maphost.minimap.big{width:calc(100% - 32px);height:calc(100% - 180px);bottom:84px;opacity:1}
-.stage.explore .coord,.stage.explore .zoomctl{z-index:4}
+.stage.explore .coord{display:none}
+.stage.explore .zoomctl{z-index:4}
+.maphost.minimap .sm-tiles{position:absolute;inset:0;overflow:hidden;background:#0b1a33}
+.sm-t{position:absolute;left:0;top:0;opacity:0;transition:opacity .25s;user-select:none;-webkit-user-drag:none;pointer-events:none;image-rendering:auto}
+.sm-t.on{opacity:1}
+.sm-svg{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.sm-border{fill:none;stroke:rgba(255,255,255,.55);stroke-width:.8}
+.sm-lbl{fill:#fff;font:600 11px var(--sans,system-ui);text-anchor:middle;paint-order:stroke;stroke:rgba(0,0,0,.65);stroke-width:3px}
+.sm-line{stroke:#ffd166;stroke-width:2.5;stroke-dasharray:7 6}
+.sm-dist{fill:#ffd166;font:700 13px var(--mono,monospace);text-anchor:middle;paint-order:stroke;stroke:#000;stroke-width:4px}
+.sm-name{fill:#fff;font:700 13px var(--sans,system-ui);text-anchor:middle;paint-order:stroke;stroke:#000;stroke-width:4px}
+.sm-pin path{stroke:#fff;stroke-width:1.6}.sm-pin.you path{fill:#ff5b3a}.sm-pin.true path{fill:#3ee0a8}
+.sm-attr{position:absolute;left:6px;bottom:4px;font-size:.56rem;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000;pointer-events:none;z-index:2}
+.maphost.minimap{touch-action:none;cursor:grab}.maphost.minimap.clickable{cursor:crosshair}
 .stage.explore .zoomctl{right:22px;bottom:auto;top:auto}
 .exp-dock{display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:min(980px,100%);margin:0 auto}
 .exp-dock .exp-sp{flex:1}
@@ -930,7 +943,9 @@ const rankIdx = t => { let i = 0; RANKS.forEach((r, k) => { if (t >= r.min) i = 
 const rankByName = n => Math.max(0, RANKS.findIndex(r => r.n === n));
 
 const MODES = [
-  {id:'explorer',   group:'Explorer', name:'Géo Explorer',        short:'Explorer',      type:'map',  view:'france', explore:true, desc:'Tu es lâché quelque part en France, au milieu de la rue. Regarde autour de toi, avance, repère les indices, puis place ton épingle.'},
+  {id:'explorer',       group:'Explorer', name:'Explorer · France', short:'Explorer FR',     type:'map', view:'france', explore:true, scope:'fr', desc:'Lâché dans une rue de France : regarde autour de toi, avance, repère les indices, puis place ton épingle sur la vue satellite.'},
+  {id:'explorer-eu',    group:'Explorer', name:'Explorer · Europe', short:'Explorer Europe', type:'map', view:'france', explore:true, scope:'eu', desc:'De Lisbonne à Varsovie : panneaux, plaques, langue, végétation… Devine le pays, puis la ville.'},
+  {id:'explorer-monde', group:'Explorer', name:'Explorer · Monde',  short:'Explorer Monde',  type:'map', view:'france', explore:true, scope:'monde', desc:'N’importe où sur la planète. Sens de circulation, écritures, paysages : à toi de jouer les détectives.'},
   {id:'regions',    group:'France', name:'Régions de France',     short:'Régions',       type:'map',  view:'france', desc:'Clique dans la bonne région. Dedans : précision totale. À côté : des points selon la distance.'},
   {id:'departements', group:'France', name:'Départements',      short:'Départements',  type:'map',  view:'france', layer:'deps', desc:'Du 01 Ain au 95 Val-d’Oise : clique sur le bon département, par son nom ou par son numéro.'},
   {id:'villes',     group:'France', name:'Villes de France',      short:'Villes',        type:'map',  view:'france', desc:'Pose ton épingle au plus près de la ville. Chaque kilomètre compte.'},
@@ -2113,6 +2128,7 @@ function updateHomeBest(){
     el.innerHTML = b ? `${emblem(rankIdx(b.score))}<span>Record <b>${fmt(b.score)}</b> · ${RANKS[rankIdx(b.score)].n}</span>` : '<span>Pas encore joué</span>';
   });
 }
+const miniPin = p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="18" style="fill:none;stroke:#ffb547;stroke-width:2;stroke-dasharray:4 4"/><g transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})"><path d="M0 0 C-3 -5 -6 -8 -6 -11 A6 6 0 1 1 6 -11 C6 -8 3 -5 0 0Z" fill="#ff5b3a" stroke="#fff" stroke-width="1.2"/></g>`;
 function renderMinis(){
   const w = 300, h = 150;
   const svgWrap = inner => `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${inner}</svg>`;
@@ -2124,6 +2140,8 @@ function renderMinis(){
   const eup = d3.geoPath(eu);
   const occ = GEO.regions.find(r => r.name === 'Occitanie');
   const draw = {
+    'explorer-eu': () => `<path class="m-land" d="${eup(GEO.land)}"/>` + miniPin(eu([10.5, 50.5])),
+    'explorer-monde': () => `<path class="m-land" d="${wpath(GEO.land)}"/>` + miniPin(wp([100.5, 13.75])),
     'explorer': () => `<path class="m-land" d="${frp(GEO.frOutline)}"/>` + (() => { const p = fr([4.83, 45.76]); return `<circle class="m-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="18" style="fill:none;stroke:#ffb547;stroke-width:2;stroke-dasharray:4 4"/><g transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})"><path d="M0 0 C-3 -5 -6 -8 -6 -11 A6 6 0 1 1 6 -11 C6 -8 3 -5 0 0Z" fill="#ff5b3a" stroke="#fff" stroke-width="1.2"/></g>`; })(),
     'regions': () => GEO.regions.map(r => `<path class="${r === occ ? 'm-hi' : 'm-land'}" d="${frp(r.f)}"/>`).join(''),
     'departements': () => GEO.deps ? GEO.deps.map(x => `<path class="${x.code === '33' ? 'm-hi' : 'm-land'}" d="${frp(x.f)}"/>`).join('') : `<path class="m-land" d="${frp(GEO.frOutline)}"/>`,
@@ -2222,25 +2240,48 @@ function picIs360(f){
   return +io.field_of_view === 360 || String(ex['Xmp.GPano.ProjectionType'] || '').toLowerCase() === 'equirectangular';
 }
 function picUrl(f, big){ const a = f.assets || {}; return ((big ? a.hd : a.sd) || a.sd || a.hd || {}).href || ''; }
-function picOk(f){ return f && f.geometry && Array.isArray(f.geometry.coordinates) && picUrl(f) && regionAt(f.geometry.coordinates); }
-async function findPhoto(rnd, used){
+const SCOPE_K = {fr:1, eu:5, monde:15};
+const EU_BOX = [-25, 34, 45, 72];
+// grandes villes de départ (lon, lat) pour l'Europe et le monde ; la photo est cherchée autour, avec un décalage aléatoire
+const EU_CITIES = [[-9.14,38.72],[-8.61,41.15],[-3.7,40.42],[2.17,41.39],[-0.38,39.47],[-5.98,37.39],[-2.93,43.26],[-0.12,51.5],[-2.24,53.48],[-1.9,52.48],[-3.19,55.95],[-4.25,55.86],[-6.26,53.35],[-5.93,54.6],[4.35,50.85],[4.4,51.22],[3.72,51.05],[4.9,52.37],[4.48,51.92],[5.12,52.09],[6.13,49.61],[13.4,52.5],[9.99,53.55],[11.58,48.14],[6.96,50.94],[8.68,50.11],[9.18,48.78],[12.37,51.34],[13.74,51.05],[8.54,47.37],[7.45,46.95],[6.14,46.2],[7.59,47.56],[16.37,48.21],[13.04,47.8],[11.4,47.27],[12.5,41.9],[9.19,45.46],[7.69,45.07],[11.25,43.77],[14.27,40.85],[13.36,38.12],[11.34,44.49],[12.33,45.44],[14.42,50.08],[16.61,49.2],[21,52.23],[19.94,50.06],[17.04,51.11],[18.65,54.35],[17.11,48.15],[19.04,47.5],[26.1,44.43],[23.6,46.77],[23.32,42.7],[23.73,37.98],[22.94,40.64],[20.46,44.79],[15.98,45.81],[14.51,46.06],[18.41,43.86],[19.26,42.44],[21.43,42],[19.82,41.33],[12.57,55.68],[10.2,56.16],[18.07,59.33],[11.97,57.71],[13,55.6],[10.75,59.91],[5.32,60.39],[24.94,60.17],[23.76,61.5],[24.75,59.44],[24.1,56.95],[25.28,54.69],[30.52,50.45],[24.03,49.84],[28.86,47.01],[-21.94,64.15],[14.51,35.9],[33.36,35.18],[28.98,41.01],[-16.25,28.46],[-15.42,28.13],[2.65,39.57]];
+const WORLD_CITIES = EU_CITIES.concat([[-74,40.72],[-87.63,41.88],[-118.24,34.05],[-122.42,37.77],[-122.33,47.61],[-104.99,39.74],[-95.37,29.76],[-84.39,33.75],[-80.19,25.76],[-71.06,42.36],[-77.04,38.9],[-90.07,29.95],[-112.07,33.45],[-79.38,43.65],[-73.57,45.5],[-71.21,46.81],[-123.12,49.28],[-114.07,51.05],[-99.13,19.43],[-103.35,20.67],[-100.31,25.67],[-90.51,14.63],[-84.09,9.93],[-79.52,8.98],[-74.07,4.71],[-75.56,6.25],[-66.9,10.49],[-78.47,-0.18],[-77.04,-12.05],[-68.15,-16.5],[-70.67,-33.45],[-58.38,-34.6],[-56.16,-34.9],[-57.58,-25.26],[-46.63,-23.55],[-43.2,-22.9],[-47.88,-15.79],[-38.5,-12.97],[-49.27,-25.43],[-34.88,-8.05],[-60.02,-3.12],[-82.37,23.13],[-69.93,18.47],[-72.34,18.54],[-66.1,18.47],[-61.53,16.24],[-61.07,14.6],[-52.33,4.93],[-7.6,33.57],[-6.83,34.02],[-8,31.63],[3.06,36.75],[10.18,36.8],[31.24,30.04],[29.92,31.2],[-17.45,14.7],[-4.03,5.35],[-1.52,12.37],[-8,12.64],[2.11,13.51],[2.42,6.37],[1.22,6.13],[-0.19,5.6],[3.38,6.52],[7.49,9.06],[11.52,3.87],[9.7,4.05],[15.27,-4.27],[36.82,-1.29],[39.27,-6.8],[32.58,0.35],[30.06,-1.95],[38.75,9.03],[45.32,2.04],[47.52,-18.91],[57.5,-20.16],[55.45,-21.1],[45.23,-12.78],[28.05,-26.2],[18.42,-33.92],[31.03,-29.86],[28.19,-25.75],[17.08,-22.56],[25.91,-24.65],[31.05,-17.83],[28.28,-15.42],[32.59,-25.97],[35.21,31.77],[34.78,32.08],[35.5,33.89],[36.29,33.51],[35.93,31.95],[44.37,33.31],[51.39,35.69],[46.68,24.71],[39.17,21.49],[55.27,25.2],[54.37,24.45],[51.53,25.29],[50.59,26.23],[58.41,23.59],[44.79,41.72],[44.51,40.18],[49.87,40.41],[69.24,41.3],[71.45,51.17],[76.95,43.24],[74.6,42.87],[69.17,34.53],[73.05,33.68],[67.01,24.86],[74.36,31.52],[77.21,28.61],[72.88,19.08],[77.59,12.97],[80.27,13.08],[88.36,22.57],[78.49,17.39],[73.86,18.52],[85.32,27.72],[90.41,23.81],[79.86,6.93],[73.51,4.18],[96.16,16.8],[100.5,13.75],[98.98,18.79],[102.6,17.97],[104.92,11.56],[105.85,21.03],[106.7,10.78],[101.69,3.14],[103.82,1.35],[106.85,-6.21],[115.22,-8.65],[112.75,-7.25],[110.37,-7.8],[120.98,14.6],[123.89,10.32],[114.17,22.32],[113.26,23.13],[121.47,31.23],[116.4,39.9],[104.07,30.67],[108.94,34.34],[120.15,30.27],[121.56,25.03],[120.3,22.62],[126.98,37.57],[129.08,35.18],[139.69,35.69],[135.5,34.69],[135.77,35.01],[130.4,33.59],[141.35,43.06],[136.91,35.18],[106.92,47.92],[37.62,55.75],[30.32,59.94],[49.11,55.79],[60.6,56.84],[82.92,55.03],[104.28,52.29],[131.89,43.12],[151.21,-33.87],[144.96,-37.81],[153.03,-27.47],[115.86,-31.95],[138.6,-34.93],[149.13,-35.28],[147.33,-42.88],[174.76,-36.85],[174.78,-41.29],[172.64,-43.53],[166.46,-22.27],[-149.57,-17.53],[178.44,-18.14],[-157.86,21.31]]);
+function countryAt(ll){ const f = GEO.world.find(x => d3.geoContains(x, ll)); const c = f && countryByKey.get(f.k); return c || null; }
+function scopeOk(scope, ll){
+  if (scope === 'fr') return !!regionAt(ll);
+  if (scope === 'eu') return ll[0] >= EU_BOX[0] && ll[0] <= EU_BOX[2] && ll[1] >= EU_BOX[1] && ll[1] <= EU_BOX[3] && (() => { const c = countryAt(ll); return !c || c.cont === 'EU'; })();
+  return true;
+}
+function scopeCenter(scope, rnd){
+  if (scope === 'fr') return randomFrancePoint(rnd);
+  const L = scope === 'eu' ? EU_CITIES : WORLD_CITIES, c = L[Math.floor(rnd() * L.length)];
+  return [c[0] + (rnd() - .5) * .9, c[1] + (rnd() - .5) * .6];
+}
+function picOk(f, scope){ return f && f.geometry && Array.isArray(f.geometry.coordinates) && picUrl(f) && scopeOk(scope, f.geometry.coordinates); }
+async function findPhoto(rnd, used, scope){
   for (let attempt = 0; attempt < 9; attempt++){
-    const c = randomFrancePoint(rnd);
-    for (const r of [0.05, 0.18, 0.5]){
+    const c = scopeCenter(scope, rnd);
+    for (const r of scope === 'fr' ? [0.05, 0.18, 0.5] : [0.08, 0.3, 0.8]){
       let js;
       try { js = await fetchJSON(`${PANO_API}/search?bbox=${(c[0] - r * 1.4).toFixed(4)},${(c[1] - r).toFixed(4)},${(c[0] + r * 1.4).toFixed(4)},${(c[1] + r).toFixed(4)}&limit=80`); }
       catch(e){ if (attempt > 5) return null; continue; }
-      const feats = (js.features || []).filter(f => picOk(f) && !used.has(f.collection));
+      const feats = (js.features || []).filter(f => picOk(f, scope) && !used.has(f.collection));
       if (!feats.length) continue;
       const pano = feats.filter(picIs360);
-      if (!pano.length && attempt < 6) break;
+      if (!pano.length && attempt < (scope === 'fr' ? 6 : 3)) break;
       const pool = (pano.length ? pano : feats).sort((a, b) => a.id < b.id ? -1 : 1);
       return pool[Math.floor(rnd() * pool.length)];
     }
   }
   return null;
 }
-async function placeName(ll){
+async function placeName(ll, scope){
+  if (scope !== 'fr' && !regionAt(ll)){
+    try {
+      const js = await fetchJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${ll[1].toFixed(5)}&longitude=${ll[0].toFixed(5)}&localityLanguage=fr`, 6000);
+      const city = js.city || js.locality || '';
+      return city ? city : '';
+    } catch(e){ return ''; }
+  }
   try {
     const js = await fetchJSON(`https://api-adresse.data.gouv.fr/reverse/?lon=${ll[0].toFixed(5)}&lat=${ll[1].toFixed(5)}&limit=1`, 6000);
     const p = js.features && js.features[0] && js.features[0].properties;
@@ -2248,14 +2289,17 @@ async function placeName(ll){
   } catch(e){}
   return '';
 }
-async function loadExplore(qs, seed, onProg){
+async function loadExplore(qs, seed, onProg, scope){
   const used = new Set();
   let done = 0;
   const out = await Promise.all(qs.map(async (q, i) => {
-    const f = await findPhoto(seeded(seed + i * 7919), used);
-    if (f){ used.add(f.collection); q.pic = f; q.pano = picIs360(f); q.ll = f.geometry.coordinates.slice(0, 2); q.region = regionAt(q.ll);
+    const f = await findPhoto(seeded(seed + i * 7919), used, scope);
+    if (f){ used.add(f.collection); q.pic = f; q.pano = picIs360(f); q.ll = f.geometry.coordinates.slice(0, 2);
+      const ctry = scope === 'fr' ? null : countryAt(q.ll);
+      q.region = scope === 'fr' ? regionAt(q.ll) : ctry ? ctry.name : '';
+      q.cont = ctry ? CONT[ctry.cont] : '';
       const pr = f.properties || {}; const who = pr['geovisio:producer'] || ''; q.credit = '© ' + (who ? who + ' · ' : '') + 'Panoramax' + (pr.license ? ' · ' + pr.license : '');
-      placeName(q.ll).then(n => { q.place = n; }); }
+      placeName(q.ll, scope).then(n => { q.place = n; }); }
     onProg(++done);
     return !!f;
   }));
@@ -2265,8 +2309,145 @@ function exploreGuess(ll, sp){
   if (!G || G.answered) return;
   G.guess = {ll, sp};
   G.map.clear();
-  G.map.mark({type:'pin', ll, cls:'pin-you'});
+  G.map.pin(ll);
   const b = $('#guessBtn'); if (b){ b.disabled = false; b.textContent = 'Valider ma position'; }
+}
+
+/* Carte satellite à tuiles (France : photos aériennes IGN + noms de lieux ; Europe et monde : Sentinel-2 + frontières) */
+const SAT = {
+  eox:(z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`,
+  ign:(z, x, y) => `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}`,
+  names:(z, x, y) => `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALNAMES.NAMES&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}`
+};
+const SCOPE_VIEW = {fr:[-5.3, 41.3, 9.7, 51.2], eu:[-11, 35, 33, 62], monde:[-165, -50, 175, 72]};
+function createSatMap(host, opt){
+  const scope = opt.scope;
+  host.innerHTML = '<div class="sm-tiles"></div><svg class="sm-svg"></svg><div class="sm-attr"></div>';
+  const tilesEl = $('.sm-tiles', host), svg = d3.select($('.sm-svg', host)), attr = $('.sm-attr', host);
+  attr.textContent = scope === 'fr' ? 'Photos aériennes © IGN · Sentinel-2 cloudless 2016 © EOX (CC BY 4.0)' : 'Sentinel-2 cloudless 2016 © EOX · données Copernicus (CC BY 4.0)';
+  const layers = scope === 'fr'
+    ? [{id:'eox', url:SAT.eox, min:0, max:13, upto:7}, {id:'ign', url:SAT.ign, min:5, max:18, box:[-5.6, 41.2, 9.8, 51.3]}, {id:'names', url:SAT.names, min:5, max:17, box:[-5.6, 41.2, 9.8, 51.3], png:true}]
+    : [{id:'eox', url:SAT.eox, min:0, max:14}];
+  const yOf = lat => { const s = Math.sin(clamp(lat, -85, 85) * Math.PI / 180); return .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
+  const toW = ll => [ll[0] / 360 + .5, yOf(ll[1])];
+  const fromW = w => [(w[0] - .5) * 360, Math.atan(Math.sinh(Math.PI * (1 - 2 * w[1]))) * 180 / Math.PI];
+  let W = 1, H = 1, cx = .5, cy = .5, z = 2, clickable = true, alive = true, dirty = true, raf = 0, anim = null;
+  let marks = {you:null, tru:null, label:'', dist:''};
+  const imgs = new Map();
+  const minZ = scope === 'monde' ? 1 : 3;
+  const size = () => { const r = host.getBoundingClientRect(); if (r.width && r.height && (r.width !== W || r.height !== H)){ W = r.width; H = r.height; dirty = true; } };
+  const S = () => 256 * Math.pow(2, z);
+  const toScreen = ll => { const w = toW(ll), s = S(); let dx = w[0] - cx; if (scope === 'monde'){ if (dx > .5) dx -= 1; if (dx < -.5) dx += 1; } return [dx * s + W / 2, (w[1] - cy) * s + H / 2]; };
+  const toLL = (x, y) => { const s = S(); let wx = cx + (x - W / 2) / s; wx = ((wx % 1) + 1) % 1; return fromW([wx, clamp(cy + (y - H / 2) / s, 0, 1)]); };
+  function fitBox(b, pad = 30, maxZ = 17){
+    const a = toW([b[0], b[3]]), c = toW([b[2], b[1]]);
+    const dw = Math.max(1e-9, c[0] - a[0]), dh = Math.max(1e-9, c[1] - a[1]);
+    const zz = Math.log2(Math.min((W - pad * 2) / (256 * dw), (H - pad * 2) / (256 * dh)));
+    return {cx:(a[0] + c[0]) / 2, cy:(a[1] + c[1]) / 2, z:clamp(zz, minZ - 1, maxZ)};
+  }
+  function go(t, ms = 0){
+    if (!ms || REDUCED){ cx = t.cx; cy = t.cy; z = t.z; anim = null; dirty = true; return; }
+    anim = {from:{cx, cy, z}, to:t, t0:performance.now(), ms};
+  }
+  function clampView(){ z = clamp(z, minZ - 1, 18); cy = clamp(cy, 0, 1); if (scope !== 'monde') cx = clamp(cx, 0, 1); else cx = ((cx % 1) + 1) % 1; }
+  function drawTiles(){
+    const s = S(), seen = new Set();
+    layers.forEach((L, li) => {
+      if (L.upto && z > L.upto + 1.5) return;
+      const zi = clamp(Math.round(z), L.min, L.max); if (z < L.min - .5) return;
+      const n = Math.pow(2, zi), ts = s / n;
+      const x0 = Math.floor((cx - W / 2 / s) * n), x1 = Math.floor((cx + W / 2 / s) * n), y0 = Math.max(0, Math.floor((cy - H / 2 / s) * n)), y1 = Math.min(n - 1, Math.floor((cy + H / 2 / s) * n));
+      if ((x1 - x0 + 1) * (y1 - y0 + 1) > 140) return;
+      let bx = null; if (L.box){ const a = toW([L.box[0], L.box[3]]), c = toW([L.box[2], L.box[1]]); bx = [Math.floor(a[0] * n), Math.floor(a[1] * n), Math.floor(c[0] * n), Math.floor(c[1] * n)]; }
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++){
+        const xw = ((x % n) + n) % n;
+        if (bx && (xw < bx[0] || xw > bx[2] || y < bx[1] || y > bx[3])) continue;
+        const key = L.id + '/' + zi + '/' + x + '/' + y; seen.add(key);
+        let im = imgs.get(key);
+        if (!im){ im = document.createElement('img'); im.className = 'sm-t'; im.alt = ''; im.draggable = false; im.style.zIndex = li; im.onload = () => im.classList.add('on'); im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = L.url(zi, xw, y); tilesEl.appendChild(im); imgs.set(key, im); }
+        im.style.transform = `translate(${((x / n - cx) * s + W / 2).toFixed(1)}px,${((y / n - cy) * s + H / 2).toFixed(1)}px)`;
+        im.style.width = im.style.height = (ts + .6).toFixed(1) + 'px';
+      }
+    });
+    imgs.forEach((im, k) => { if (!seen.has(k)){ im.remove(); imgs.delete(k); } });
+  }
+  function drawSvg(){
+    const s = S();
+    svg.attr('width', W).attr('height', H);
+    let g = '';
+    if (scope !== 'fr' && GEO.world){
+      const pr = d3.geoMercator().scale(s / (2 * Math.PI)).translate([(.5 - cx) * s + W / 2, (.5 - cy) * s + H / 2]).clipExtent([[-5, -5], [W + 5, H + 5]]);
+      const path = d3.geoPath(pr);
+      g += `<path class="sm-border" d="${path({type:'FeatureCollection', features:GEO.world}) || ''}"/>`;
+      if (z >= 2.5) GEO.world.forEach(f => {
+        const c = countryByKey.get(f.k); if (!c) return;
+        const a = path.area(f); if (a < (z < 4 ? 2600 : 900)) return;
+        const p = pr(d3.geoCentroid(f)); if (!p || p[0] < 0 || p[1] < 0 || p[0] > W || p[1] > H) return;
+        g += `<text class="sm-lbl" x="${p[0].toFixed(0)}" y="${p[1].toFixed(0)}">${esc(c.name)}</text>`;
+      });
+    }
+    const pinSvg = (p, cls) => `<g class="${cls}" transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})"><path d="M0 0 C-5 -8 -10 -13 -10 -19 A10 10 0 1 1 10 -19 C10 -13 5 -8 0 0Z"/><circle cy="-19" r="3.6" fill="#fff"/></g>`;
+    if (marks.you && marks.tru){
+      const a = toScreen(marks.you), b = toScreen(marks.tru);
+      g += `<line class="sm-line" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+      g += `<text class="sm-dist" x="${((a[0] + b[0]) / 2).toFixed(0)}" y="${((a[1] + b[1]) / 2 - 8).toFixed(0)}">${esc(marks.dist)}</text>`;
+    }
+    if (marks.tru){ const b = toScreen(marks.tru); g += pinSvg(b, 'sm-pin true') + `<text class="sm-name" x="${b[0].toFixed(0)}" y="${(b[1] - 36).toFixed(0)}">${esc(marks.label)}</text>`; }
+    if (marks.you) g += pinSvg(toScreen(marks.you), 'sm-pin you');
+    svg.html(g);
+  }
+  const frame = () => {
+    if (!alive) return;
+    size();
+    if (anim){
+      const k = clamp((performance.now() - anim.t0) / anim.ms, 0, 1), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      cx = anim.from.cx + (anim.to.cx - anim.from.cx) * e; cy = anim.from.cy + (anim.to.cy - anim.from.cy) * e; z = anim.from.z + (anim.to.z - anim.from.z) * e;
+      if (k >= 1) anim = null; dirty = true;
+    }
+    if (dirty){ clampView(); drawTiles(); drawSvg(); dirty = false; }
+    raf = requestAnimationFrame(frame);
+  };
+  // interactions : glisser, molette, pincement, clic
+  const pts = new Map(); let moved = 0, pinch = null;
+  host.addEventListener('pointerdown', e => { host.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); moved = pts.size > 1 ? 99 : 0; anim = null;
+    if (pts.size === 2){ const [a, b] = [...pts.values()]; pinch = {d:Math.hypot(a.x - b.x, a.y - b.y), z}; } });
+  host.addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (pts.size === 2 && pinch){ const [a, b] = [...pts.values()]; z = pinch.z + Math.log2(Math.hypot(a.x - b.x, a.y - b.y) / (pinch.d || 1)); dirty = true; return; }
+    moved += Math.abs(dx) + Math.abs(dy); const s = S(); cx -= dx / s; cy -= dy / s; dirty = true;
+  });
+  const up = e => {
+    const had = pts.has(e.pointerId); pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
+    if (had && e.type === 'pointerup' && moved < 6 && clickable && opt.onPick){
+      const r = host.getBoundingClientRect(); opt.onPick(toLL(e.clientX - r.left, e.clientY - r.top), {x:e.clientX, y:e.clientY});
+    }
+  };
+  host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
+  host.addEventListener('wheel', e => {
+    e.preventDefault(); anim = null;
+    const r = host.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    const before = toLL(mx, my); z = clamp(z + (e.deltaY < 0 ? .35 : -.35), minZ - 1, 18);
+    const w = toW(before), s = S(); cx = w[0] - (mx - W / 2) / s; cy = w[1] - (my - H / 2) / s; dirty = true;
+  }, {passive:false});
+  let ro = null; if (window.ResizeObserver){ ro = new ResizeObserver(() => { dirty = true; }); ro.observe(host); }
+  size(); go(fitBox(SCOPE_VIEW[scope], 12)); raf = requestAnimationFrame(frame);
+  return {
+    pin(ll){ marks.you = ll; dirty = true; },
+    clear(){ marks = {you:null, tru:null, label:'', dist:''}; dirty = true; },
+    result(you, tru, label, dist){
+      marks = {you, tru, label, dist};
+      size();
+      const b = [Math.min(you[0], tru[0]), Math.min(you[1], tru[1]), Math.max(you[0], tru[0]), Math.max(you[1], tru[1])];
+      if (scope === 'monde' && Math.abs(you[0] - tru[0]) > 180){ go(fitBox(SCOPE_VIEW.monde, 20), 700); return; }
+      go(fitBox(b, 60, 15), 800);
+    },
+    reveal(tru, label){ marks = {you:null, tru, label, dist:''}; size(); go(fitBox([tru[0] - .5, tru[1] - .35, tru[0] + .5, tru[1] + .35], 40, 12), 800); },
+    reset(){ size(); go(fitBox(SCOPE_VIEW[scope], 12), 300); },
+    zoomBy(k){ anim = null; z = clamp(z + Math.log2(k), minZ - 1, 18); dirty = true; },
+    setClickable(v){ clickable = v; host.classList.toggle('clickable', v); },
+    destroy(){ alive = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); }
+  };
 }
 
 /* Visionneuse 360° maison (WebGL), sans dépendance */
@@ -2438,9 +2619,9 @@ async function startGame(id, daily = false){
   RNG = Math.random;
   if (mode.explore){
     const ld = document.createElement('div'); ld.className = 'loading'; ld.id = 'loading';
-    ld.innerHTML = '<div><div class="spinner"></div>On te cherche des coins de France…<br><span class="muted small" id="expProg">0 / ' + qs.length + '</span></div>';
+    ld.innerHTML = '<div><div class="spinner"></div>' + (mode.scope === 'fr' ? 'On te cherche des coins de France…' : mode.scope === 'eu' ? 'On te cherche des coins d’Europe…' : 'On te cherche des coins du monde…') + '<br><span class="muted small" id="expProg">0 / ' + qs.length + '</span></div>';
     $('#stage').appendChild(ld);
-    const ok = await loadExplore(qs, daily ? dailyInfo().seed : (Math.random() * 4294967296) >>> 0, n => { const e = $('#expProg'); if (e) e.textContent = n + ' / ' + qs.length; });
+    const ok = await loadExplore(qs, daily ? dailyInfo().seed : (Math.random() * 4294967296) >>> 0, n => { const e = $('#expProg'); if (e) e.textContent = n + ' / ' + qs.length; }, mode.scope);
     if (VIEW !== 'game') return;
     if (!ok){ ld.innerHTML = '<div>Impossible de trouver des photos pour le moment.<br>Vérifie ta connexion puis relance la partie.<br><br><button class="btn" data-act="home">Retour</button></div>'; return; }
     ld.remove();
@@ -2467,7 +2648,7 @@ async function startGame(id, daily = false){
     if (idfHost){ idfHost.style.top = (qc.bottom - st.top + 14) + 'px'; idfHost.style.width = Math.max(200, Math.min(290, qc.width * .55, st.height - (qc.bottom - st.top) - 90)) + 'px'; }
   }
   if (mode.explore) insets = {l:0, r:0, t:0, b:0};
-  const mapP = () => createMap($('#maphost'), {
+  const mapP = () => mode.explore ? createSatMap($('#maphost'), {scope:mode.scope, onPick:(ll, sp) => exploreGuess(ll, sp)}) : createMap($('#maphost'), {
     view, insets, layer:mode.layer, idfHost, borders:view === 'france' ? d.frBorders : true,
     hover:mode.type === 'map' && d.hover && !mode.explore,
     coordEl:$('#coord'),
@@ -2496,7 +2677,7 @@ function countdown(){
     tick();
   });
 }
-function stopGame(){ if (G){ cancelAnimationFrame(G.raf); G.answered = true; } G = null; if (EXP){ EXP.destroy(); EXP = null; } }
+function stopGame(){ if (G){ cancelAnimationFrame(G.raf); G.answered = true; if (G.map && G.map.destroy) G.map.destroy(); } G = null; if (EXP){ EXP.destroy(); EXP = null; } }
 
 function showQuestion(){
   const q = G.qs[G.i], m = G.map, mode = G.mode, d = DIFF[G.dk];
@@ -2509,11 +2690,12 @@ function showQuestion(){
   const qc = $('.qcard'); if (qc){ qc.classList.remove('qin'); void qc.offsetWidth; qc.classList.add('qin'); }
   if (mode.explore){
     prompt.innerHTML = 'Où es-tu&nbsp;?';
-    hint.textContent = G.dk === 'facile' && q.region ? 'Région : ' + q.region : G.dk === 'difficile' ? 'Sans bouger : regarde seulement autour de toi' : '';
+    const sc = mode.scope;
+    hint.textContent = G.dk === 'facile' ? (sc === 'fr' && q.region ? 'Région : ' + q.region : sc === 'eu' && q.region ? 'Pays : commence par « ' + q.region[0] + ' »' : q.cont ? 'Continent : ' + q.cont : '') : G.dk === 'difficile' ? 'Sans bouger : regarde seulement autour de toi' : '';
     G.guess = null;
     $('#maphost').classList.remove('big');
     m.setClickable(true);
-    setTimeout(() => m.reset(0), 30);
+    setTimeout(() => m.reset(), 30);
     EXP.show(q.pic, q.pano);
     dock.innerHTML = `<div class="exp-dock">
       ${d.move ? '<button class="btn glass" type="button" data-act="step" data-dir="prev" title="Reculer">‹ Reculer</button><button class="btn glass" type="button" data-act="step" data-dir="next" title="Avancer">Avancer ›</button>' : ''}
@@ -2593,17 +2775,13 @@ function onPick(ll, pt, sp){
   m.setClickable(false);
   if (q.kind === 'photo'){
     dist = d3.geoDistance(ll, q.ll) * R_EARTH;
-    P = Math.exp(-dist / d.photoK);
-    hit = dist <= d.photoHit;
+    const sk = SCOPE_K[G.mode.scope] || 1;
+    P = Math.exp(-dist / (d.photoK * sk));
+    hit = dist <= d.photoHit * sk;
     $('#maphost').classList.add('big');
-    setTimeout(() => {
-      m.line(ll, q.ll);
-      m.mark2([{type:'pin', ll:q.ll, cls:'pin-true', label:q.place || 'Ici'}, {type:'pin', ll, cls:'pin-you'}, {type:'label', ll:d3.geoInterpolate(ll, q.ll)(.5), label:fmt(dist) + ' km'}]);
-      const a = m.proj(ll), b = m.proj(q.ll);
-      if (a && b) m.zoomToBounds([[Math.min(a[0], b[0]), Math.min(a[1], b[1])], [Math.max(a[0], b[0]), Math.max(a[1], b[1])]], 8, 700, 1.6);
-    }, 380);
+    setTimeout(() => m.result(ll, q.ll, q.place || 'Ici', fmt(dist) + ' km'), 380);
     title = hit ? (dist < 2 ? 'Dans le mille !' : 'Bien vu !') : P > .3 ? 'Pas loin…' : P > .05 ? 'Bonne région ?' : 'Raté';
-    detail = `Tu étais à <b>${esc(q.place || 'cet endroit')}</b>${q.region ? ' <span class="muted">(' + esc(q.region) + ')</span>' : ''}. Ton épingle : <b>${fmt(dist)} km</b>.${q.credit ? ` <span class="muted small">Photo ${esc(q.credit)}</span>` : ''}`;
+    detail = `Tu étais ${q.place ? 'à <b>' + esc(q.place) + '</b>' : '<b>ici</b>'}${q.region ? ' <span class="muted">(' + esc(q.region) + ')</span>' : ''}. Ton épingle : <b>${fmt(dist)} km</b>.${q.credit ? ` <span class="muted small">Photo ${esc(q.credit)}</span>` : ''}`;
   } else if (q.kind === 'city'){
     dist = d3.geoDistance(ll, q.ll) * R_EARTH;
     P = Math.exp(-dist / d.cityK);
@@ -2674,7 +2852,7 @@ function skipTyped(){
   const q = G.qs[G.i], m = G.map;
   m.setClickable(false);
   if (q.kind === 'city') m.mark({type:'pin', ll:q.ll, cls:'pin-true', label:q.name});
-  else if (q.kind === 'photo'){ $('#maphost').classList.add('big'); setTimeout(() => m.mark({type:'pin', ll:q.ll, cls:'pin-true', label:q.place || 'Ici'}), 380); }
+  else if (q.kind === 'photo'){ $('#maphost').classList.add('big'); setTimeout(() => m.reveal(q.ll, q.place || 'Ici'), 380); }
   else if (q.f){ m.area(q.key, 'reveal'); if (G.mode.type === 'map' && G.mode.view !== 'france') m.zoomFeature(q.f, 3, 8); }
   const ans = q.kind === 'typed' ? q.answer : q.kind === 'photo' ? (q.place || 'ici') : q.name;
   finish({P:0, hit:false, S:0, sec:elapsed(), skip:true, title:'Passé', detail:`La réponse était <b>${esc(ans)}</b>.`, short:'Passé'});
@@ -2684,7 +2862,7 @@ function onTimeout(){
   const q = G.qs[G.i], m = G.map;
   m.setClickable(false);
   if (q.kind === 'city'){ m.mark({type:'pin', ll:q.ll, cls:'pin-true', label:q.name}); }
-  else if (q.kind === 'photo'){ $('#maphost').classList.add('big'); setTimeout(() => { m.mark({type:'pin', ll:q.ll, cls:'pin-true', label:q.place || 'Ici'}); m.zoomToBounds((() => { const p = m.proj(q.ll); return [[p[0] - 60, p[1] - 60], [p[0] + 60, p[1] + 60]]; })(), 4, 600); }, 380); }
+  else if (q.kind === 'photo'){ $('#maphost').classList.add('big'); setTimeout(() => m.reveal(q.ll, q.place || 'Ici'), 380); }
   else if (q.f){ m.area(q.key, 'reveal'); if (G.mode.type === 'map' && G.mode.view !== 'france') m.zoomFeature(q.f, 3, 8); }
   const ans = q.kind === 'typed' ? q.answer : q.kind === 'photo' ? (q.place || 'ici') : q.name;
   finish({P:0, hit:false, S:0, sec:G.limit, timeout:true, title:'Temps écoulé', detail:`La réponse était <b>${esc(ans)}</b>.`, short:'Temps'});
@@ -2788,6 +2966,7 @@ function countTo(el, from, to, dur){
 async function renderEnd(){
   const g = G; G = null; cancelAnimationFrame(g.raf);
   if (EXP){ EXP.destroy(); EXP = null; }
+  if (g.map && g.map.destroy) g.map.destroy();
   VIEW = 'end';
   const d = DIFF[g.dk];
   const total = Math.round(g.raw * d.mult);
