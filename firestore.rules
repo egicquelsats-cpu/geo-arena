@@ -3,7 +3,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.uid in ['s3ZxCcoB2nXAtC9ftC2LDwUBmJf2', 'NBD5YkmQ78Up4LJmhsMQNFh9in23']; }
+    function isAdmin() { return signedIn() && request.auth.uid in ['J332rLInfGPex6kaqLo6RwIQQdd2']; }
     // Le pseudo « Nitrox » est réservé à l'administrateur.
     function pseudoOk() { return isAdmin() || !request.resource.data.pseudo.lower().matches('^nitrox$'); }
 
