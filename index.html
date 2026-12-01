@@ -1237,17 +1237,17 @@ h1,h2,h3,.brand,.q-prompt,.zt-txt b,.daily h2,.sec-head h2,.atlas-head h2{font-f
 .pp-fr{padding:10px!important}
 .pp-stamps h2{font-family:var(--display);font-stretch:118%;margin:0 0 12px}
 .stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
-.stamp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1;border-radius:50%;border:3px double var(--accent);color:var(--accent);text-align:center;padding:10px;transform:rotate(var(--r));animation:stampIn .45s calc(var(--i) * 45ms) cubic-bezier(.2,1.6,.4,1) both}
-.stamp img{width:40px;height:30px;object-fit:cover;border-radius:3px;filter:saturate(.9)}
-.stamp b{font-size:.72rem;line-height:1.1;color:#fff;text-transform:uppercase;letter-spacing:.03em}
-.stamp small{font-family:var(--mono);font-size:.62rem;opacity:.8}
-.stamp.dep{border-color:#9FE7FF;color:#9FE7FF}
+.pstamp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1;border-radius:50%;border:3px double var(--accent);color:var(--accent);text-align:center;padding:10px;transform:rotate(var(--r));animation:stampIn .45s calc(var(--i) * 45ms) cubic-bezier(.2,1.6,.4,1) both}
+.pstamp img{width:40px;height:30px;object-fit:cover;border-radius:3px;filter:saturate(.9)}
+.pstamp b{font-size:.72rem;line-height:1.1;color:#fff;text-transform:uppercase;letter-spacing:.03em}
+.pstamp small{font-family:var(--mono);font-size:.62rem;opacity:.8}
+.pstamp.dep{border-color:#9FE7FF;color:#9FE7FF}
 .st-n{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:1.6rem;line-height:1}
 @keyframes stampIn{0%{transform:scale(1.8) rotate(calc(var(--r) - 20deg));opacity:0}100%{transform:scale(1) rotate(var(--r));opacity:1}}
 .stamp-chip{display:inline-flex;align-items:center;gap:10px;margin:0 0 14px;padding:8px 16px 8px 8px;border-radius:999px;border:1.5px dashed var(--accent);background:transparent;color:#fff;font-weight:600;cursor:pointer}
 .stamp-chip span{display:grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:var(--accent);color:#0B2160;font-weight:800}
 @media (max-width:900px){.pp-row{grid-template-columns:1fr}.pp-conts{grid-template-columns:repeat(3,1fr)}}
-@media (prefers-reduced-motion:reduce){.stamp,.pp-c.on,.pp-d.on,#nextBtn.auto::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.pstamp,.pp-c.on,.pp-d.on,#nextBtn.auto::after{animation:none}}
 
 /* =================== v6 : finitions =================== */
 /* Réticule de navigation sur le globe */
@@ -3195,8 +3195,8 @@ async function renderPassport(){
       <div class="pp-stamps">
         <h2>Derniers tampons</h2>
         ${stamps.length ? `<div class="stamps">${stamps.map((x, i) => { const rot = ((x.k.charCodeAt(x.k.length - 1) * 37) % 24) - 12;
-          return x.c ? `<div class="stamp" style="--r:${rot}deg;--i:${i}"><img src="${FLAG(x.k)}" alt=""><b>${esc(x.c.name)}</b><small>${date(x.t)}</small></div>`
-                     : `<div class="stamp dep" style="--r:${rot}deg;--i:${i}"><span class="st-n">${esc(x.d.code)}</span><b>${esc(x.d.name)}</b><small>${date(x.t)}</small></div>`; }).join('')}</div>`
+          return x.c ? `<div class="pstamp" style="--r:${rot}deg;--i:${i}"><img src="${FLAG(x.k)}" alt=""><b>${esc(x.c.name)}</b><small>${date(x.t)}</small></div>`
+                     : `<div class="pstamp dep" style="--r:${rot}deg;--i:${i}"><span class="st-n">${esc(x.d.code)}</span><b>${esc(x.d.name)}</b><small>${date(x.t)}</small></div>`; }).join('')}</div>`
           : `<p class="muted">Aucun tampon pour l’instant. Trouve un pays ou un département dans n’importe quelle épreuve et il s’ajoute ici.</p><button class="btn primary" data-act="play">Voir les départs</button>`}
       </div>
     </div>
