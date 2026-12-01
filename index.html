@@ -1173,6 +1173,81 @@ h1,h2,h3,.brand,.q-prompt,.zt-txt b,.daily h2,.sec-head h2,.atlas-head h2{font-f
   .pass-route{grid-template-columns:1fr}.pass-route .to{text-align:left}.pass-plane{display:none}
 }
 @media (prefers-reduced-motion:reduce){.kin span,.pass-plane .pp,.emblem .e-rays{animation:none}.kin span{font-stretch:125%}}
+
+/* ---------- Bonne réponse : la barre se remplit avant la question suivante ---------- */
+#nextBtn.auto{position:relative;overflow:hidden}
+#nextBtn.auto::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:#0B2160;transform-origin:left;animation:autonext var(--auto) linear both}
+@keyframes autonext{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* ---------- Embarquement ---------- */
+.boarding{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(11,33,96,.94);animation:bIn .25s ease both}
+.boarding.out{animation:bOut .45s ease both}
+@keyframes bIn{from{opacity:0}to{opacity:1}}
+@keyframes bOut{to{opacity:0;transform:scale(1.04)}}
+.b-panel{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:28px 34px;border:1.5px solid rgba(255,255,255,.5);border-radius:10px;background:#0A1C52;box-shadow:10px 10px 0 rgba(0,0,0,.25);min-width:min(560px,88vw)}
+.b-k{color:var(--accent);font-size:.95rem}
+.b-gate{color:#DCE4FF;font-size:.9rem}
+.b-dest{font-size:clamp(1.6rem,5vw,3rem);color:#fff;font-weight:700}
+.b-plane{position:absolute;right:26px;top:24px;width:34px;height:34px;color:var(--accent);animation:bFly 1.4s cubic-bezier(.5,0,.2,1) both}
+@keyframes bFly{0%{transform:translateX(-60px);opacity:0}40%{opacity:1}100%{transform:translateX(20px) translateY(-6px)}}
+/* ---------- Duels ---------- */
+.duel-box{max-width:520px}
+.duel-code-k{margin:0;color:var(--muted);font-weight:700}
+.duel-code{font-family:var(--mono)!important;font-size:3rem!important;letter-spacing:.2em;margin:0 0 10px;color:var(--accent)}
+.duel-route{font-weight:700}
+.duel-list{list-style:none;padding:0;margin:8px 0 14px;display:grid;gap:6px}
+.duel-list li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.duel-list small{color:var(--muted)}
+.duel-list b{margin-left:auto;color:var(--accent)}
+.duel-link{display:flex;gap:8px;margin:6px 0}
+.duel-link input{flex:1;min-width:0;padding:10px 12px;border-radius:999px;border:1.5px solid var(--line);background:#0B2160;color:#fff;font-family:var(--mono);font-size:.8rem}
+.duel-box select{width:100%;padding:11px 12px;border-radius:8px;border:1.5px solid var(--line);background:#0B2160;color:#fff;font:inherit}
+.duel-live{margin-top:8px;display:grid;gap:4px;min-width:170px}
+.dl-row{display:grid;grid-template-columns:minmax(0,1fr) 54px auto;gap:6px;align-items:center;font-size:.76rem}
+.dl-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}.dl-bar i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.dl-row b{font-family:var(--mono)}.dl-row em{grid-column:1/-1;font-style:normal;color:var(--good);font-size:.7rem}
+.dl-wait{font-size:.74rem;color:var(--muted)}
+.duel-podium{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.duel-podium li{display:grid;grid-template-columns:28px 34px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.duel-podium li.me{border-color:var(--accent);background:rgba(230,255,79,.08)}
+.dp-k{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:1.3rem}
+.duel-podium b{font-family:var(--mono);color:var(--accent)}.duel-podium small{color:var(--muted)}
+.duel-row .d-ref .flap{color:#0B2160;background:var(--accent)}
+/* ---------- Passeport ---------- */
+.passport{padding:26px 0 40px}
+.pp-cover{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:18px;border-bottom:1.5px dashed rgba(255,255,255,.35)}
+.pp-kicker{margin:0;color:var(--accent);font-weight:700;font-size:.85rem}
+.pp-cover h1{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:clamp(3rem,8vw,6rem);line-height:.85;margin:4px 0 8px}
+.pp-counts{display:flex;gap:26px}
+.pp-counts b{display:block;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:3rem;line-height:.9;color:var(--accent)}
+.pp-counts span{color:var(--muted)}
+.pp-map{padding:10px!important;margin-bottom:12px}
+.pp-map svg,.pp-fr svg{display:block;width:100%;height:auto}
+.pp-sphere{fill:#0B2160;stroke:rgba(255,255,255,.5)}
+.pp-grat{fill:none;stroke:rgba(255,255,255,.1)}
+.pp-c,.pp-d{fill:rgba(255,255,255,.12);stroke:rgba(255,255,255,.55);stroke-width:.6;transition:fill .2s}
+.pp-c.on,.pp-d.on{fill:var(--accent);stroke:#0B2160;animation:ppOn .6s calc(var(--i,0) * 10ms) both}
+.pp-c:hover,.pp-d:hover{fill:rgba(255,255,255,.4)}
+@keyframes ppOn{from{fill:#fff}to{fill:var(--accent)}}
+.pp-conts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:22px}
+.pp-conts div{position:relative;padding:10px 12px;border:1.5px solid rgba(255,255,255,.35);border-radius:6px;overflow:hidden}
+.pp-conts span{display:block;font-size:.8rem;color:var(--muted)}.pp-conts b{font-family:var(--mono)}
+.pp-conts i{position:absolute;left:0;bottom:0;height:4px;width:var(--w);background:var(--accent)}
+.pp-row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.pp-fr{padding:10px!important}
+.pp-stamps h2{font-family:var(--display);font-stretch:118%;margin:0 0 12px}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.stamp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1;border-radius:50%;border:3px double var(--accent);color:var(--accent);text-align:center;padding:10px;transform:rotate(var(--r));animation:stampIn .45s calc(var(--i) * 45ms) cubic-bezier(.2,1.6,.4,1) both}
+.stamp img{width:40px;height:30px;object-fit:cover;border-radius:3px;filter:saturate(.9)}
+.stamp b{font-size:.72rem;line-height:1.1;color:#fff;text-transform:uppercase;letter-spacing:.03em}
+.stamp small{font-family:var(--mono);font-size:.62rem;opacity:.8}
+.stamp.dep{border-color:#9FE7FF;color:#9FE7FF}
+.st-n{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:1.6rem;line-height:1}
+@keyframes stampIn{0%{transform:scale(1.8) rotate(calc(var(--r) - 20deg));opacity:0}100%{transform:scale(1) rotate(var(--r));opacity:1}}
+.stamp-chip{display:inline-flex;align-items:center;gap:10px;margin:0 0 14px;padding:8px 16px 8px 8px;border-radius:999px;border:1.5px dashed var(--accent);background:transparent;color:#fff;font-weight:600;cursor:pointer}
+.stamp-chip span{display:grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:var(--accent);color:#0B2160;font-weight:800}
+@media (max-width:900px){.pp-row{grid-template-columns:1fr}.pp-conts{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){.stamp,.pp-c.on,.pp-d.on,#nextBtn.auto::after{animation:none}}
 </style>
 </head>
 <body>
@@ -1191,6 +1266,7 @@ h1,h2,h3,.brand,.q-prompt,.zt-txt b,.daily h2,.sec-head h2,.atlas-head h2{font-f
     <button class="btn hide-s" data-act="play">Jouer</button>
     <button class="btn" data-act="board">Classement</button>
     <button class="btn hide-s" data-act="carnet">Carnet</button>
+    <button class="btn hide-s" data-act="passport">Passeport</button>
     <button class="btn adm-btn" data-act="admin" id="admBtn" hidden>Admin</button>
     <button class="btn icon" id="soundBtn" data-act="sound" aria-label="Son activé"></button>
     <span id="liveSlot"></span>
@@ -1414,7 +1490,15 @@ const XP_MAX = (() => { let t = 0; for (let L = 1; L < MAX_LEVEL; L++) t += xpFo
 function levelOf(xp){ let L = 1, need = xpForLevel(1), x = xp; while (x >= need && L < MAX_LEVEL){ x -= need; L++; need = xpForLevel(L); } if (L >= MAX_LEVEL) return {L:MAX_LEVEL, into:need, need, max:true}; return {L, into:x, need}; }
 const LEVEL_NAMES = [[1,'Touriste'],[5,'Randonneur'],[10,'Voyageur'],[15,'Explorateur'],[20,'Navigateur'],[30,'Cartographe'],[40,'Géographe'],[60,'Atlas vivant'],[100,'Niveau maximum']];
 const levelName = L => LEVEL_NAMES.filter(x => L >= x[0]).pop()[1];
-function getProg(){ const p = store.get(LS_PROG, null) || {}; return {xp:+p.xp || 0, games:+p.games || 0, hits:+p.hits || 0, answers:+p.answers || 0, bestStreak:+p.bestStreak || 0, modes:p.modes || {}, ach:p.ach || {}, hist:Array.isArray(p.hist) ? p.hist : [], days:Array.isArray(p.days) ? p.days : [], survie:+p.survie || 0, chrono:+p.chrono || 0, near:p.near == null ? null : +p.near}; }
+function stampFound(key){
+  const p = getProg(); let kind = null;
+  if (countryByKey.has(key) && countryByKey.get(key).f) kind = 'c';
+  else if (GEO.deps && GEO.deps.some(x => x.key === key)) kind = 'd';
+  if (!kind || p.found[kind][key]) return;
+  p.found[kind][key] = Date.now(); setProg(p);
+  if (G) G.stamps = (G.stamps || 0) + 1;
+}
+function getProg(){ const p = store.get(LS_PROG, null) || {}; return {xp:+p.xp || 0, games:+p.games || 0, hits:+p.hits || 0, answers:+p.answers || 0, bestStreak:+p.bestStreak || 0, modes:p.modes || {}, ach:p.ach || {}, hist:Array.isArray(p.hist) ? p.hist : [], days:Array.isArray(p.days) ? p.days : [], survie:+p.survie || 0, chrono:+p.chrono || 0, near:p.near == null ? null : +p.near, found:{c:(p.found && p.found.c) || {}, d:(p.found && p.found.d) || {}}}; }
 const setProg = p => store.set(LS_PROG, p);
 const ACH = [
   {id:'premiers-pas', n:'Premiers pas', d:'Termine ta première partie.', t:c => c.p.games >= 1},
@@ -2096,7 +2180,9 @@ function sanitizePlayer(v){
   const xp = Math.max(0, Math.min(1e8, +v.xp || 0));
   const ach = Array.isArray(v.ach) ? v.ach.filter(x => typeof x === 'string').slice(0, 64) : [];
   const photo = typeof v.photo === 'string' && v.photo.length < 16000 && PHOTO_RE.test(v.photo) ? v.photo : '';
-  return {pseudo, color, best, titles, season, games:+v.games || 0, daily, xp, ach, photo};
+  const pc = Array.isArray(v.pc) ? v.pc.filter(x => typeof x === 'string').slice(0, 260) : [];
+  const pd = Array.isArray(v.pd) ? v.pd.filter(x => typeof x === 'string').slice(0, 120) : [];
+  return {pseudo, color, best, titles, season, games:+v.games || 0, daily, xp, ach, photo, pc, pd};
 }
 function localPlayers(){
   const raw = store.get(LS.players, {}), out = new Map();
@@ -2384,6 +2470,8 @@ function adoptDBProgress(){
   const p = getProg(); let ch = false;
   if ((mine.xp || 0) > p.xp){ p.xp = mine.xp; ch = true; }
   (mine.ach || []).forEach(a => { if (!p.ach[a]){ p.ach[a] = 1; ch = true; } });
+  (mine.pc || []).forEach(k => { if (!p.found.c[k]){ p.found.c[k] = 1; ch = true; } });
+  (mine.pd || []).forEach(k => { if (!p.found.d[k]){ p.found.d[k] = 1; ch = true; } });
   if (ch) setProg(p);
 }
 function onDBChange(){
@@ -2414,7 +2502,7 @@ async function saveResult(res){
     try {
       const pg = getProg();
       if (FS() && (await claimName(prof.pseudo)) !== 'ok') throw new Error('name');
-      await DB.db.doc('players/' + DB.uid).set({...(prof.photo ? {photo:prof.photo} : {}), pseudo:prof.pseudo, color:prof.color, season:SEASON_NUM, best, titles:mine.titles || {}, games:(mine.games || 0) + 1, ...(daily ? {daily} : {}), xp:Math.max(pg.xp, mine.xp || 0), ach:[...new Set([...(mine.ach || []), ...Object.keys(pg.ach)])], updated:Date.now()});
+      await DB.db.doc('players/' + DB.uid).set({...(prof.photo ? {photo:prof.photo} : {}), pseudo:prof.pseudo, color:prof.color, season:SEASON_NUM, best, titles:mine.titles || {}, games:(mine.games || 0) + 1, ...(daily ? {daily} : {}), xp:Math.max(pg.xp, mine.xp || 0), ach:[...new Set([...(mine.ach || []), ...Object.keys(pg.ach)])], pc:[...new Set([...(mine.pc || []), ...Object.keys(pg.found.c)])].slice(0, 260), pd:[...new Set([...(mine.pd || []), ...Object.keys(pg.found.d)])].slice(0, 120), updated:Date.now()});
       shared = true;
     } catch(e){
       if (e && e.code === 'invalid_argument') DB.canWrite = false;
@@ -2981,6 +3069,48 @@ async function renderAdmin(){
   pushPresence();
 }
 
+async function renderPassport(){
+  VIEW = 'passport'; stopGame(); if (GLOBE) GLOBE.stop();
+  app.innerHTML = `<section class="passport"><div class="loading" style="position:static"><div><div class="spinner"></div>Ouverture du passeport…</div></div></section>`;
+  try { await geoP; await loadDeps(); } catch(e){}
+  if (VIEW !== 'passport') return;
+  const p = getProg(), prof = getProfile();
+  const cs = COUNTRIES.filter(c => c.f), nc = cs.filter(c => p.found.c[c.key]).length;
+  const nd = (GEO.deps || []).filter(x => p.found.d[x.key]).length, td = (GEO.deps || []).length;
+  const conts = Object.entries(CONT).map(([k, n]) => { const all = cs.filter(c => c.cont === k); const got = all.filter(c => p.found.c[c.key]).length; return {n, got, all:all.length}; }).filter(x => x.all);
+  const W = 960, H = 480;
+  const wp2 = d3.geoNaturalEarth1().fitExtent([[6, 6], [W - 6, H - 6]], {type:'Sphere'});
+  const wpath = d3.geoPath(wp2);
+  const fp = d3.geoConicConformal().parallels([44, 49]).rotate([-3, 0]).fitExtent([[10, 10], [470, 470]], {type:'FeatureCollection', features:(GEO.deps || []).map(x => x.f)});
+  const fpath = d3.geoPath(fp);
+  const stamps = [...Object.entries(p.found.c).map(([k, t]) => ({k, t, c:countryByKey.get(k)})), ...Object.entries(p.found.d).map(([k, t]) => ({k, t, d:(GEO.deps || []).find(x => x.key === k)}))]
+    .filter(x => x.c || x.d).sort((a, b) => b.t - a.t).slice(0, 36);
+  const date = t => t > 10 ? new Date(t).toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit', year:'2-digit'}) : '';
+  app.innerHTML = `<section class="passport">
+    <div class="pp-cover">
+      <div><p class="pp-kicker">République des géographes</p><h1>Passeport</h1><p class="muted">${prof ? esc(prof.pseudo) : 'Voyageur anonyme'} · chaque pays ou département trouvé en jouant ajoute un tampon.</p></div>
+      <div class="pp-counts"><div><b>${nc}</b><span>/ ${cs.length} pays</span></div><div><b>${nd}</b><span>/ ${td} départements</span></div></div>
+    </div>
+    <div class="pp-map glass"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carte du monde des pays tamponnés">
+      <path class="pp-sphere" d="${wpath({type:'Sphere'})}"/><path class="pp-grat" d="${wpath(d3.geoGraticule10())}"/>
+      ${cs.map(c => `<path class="pp-c${p.found.c[c.key] ? ' on' : ''}" d="${wpath(c.f)}"><title>${esc(c.name)}</title></path>`).join('')}
+    </svg></div>
+    <div class="pp-conts">${conts.map(x => `<div><span>${x.n}</span><b>${x.got}/${x.all}</b><i style="--w:${(x.got / x.all * 100).toFixed(1)}%"></i></div>`).join('')}</div>
+    <div class="pp-row">
+      <div class="pp-fr glass"><svg viewBox="0 0 480 480" role="img" aria-label="Carte des départements tamponnés">${(GEO.deps || []).map(x => `<path class="pp-d${p.found.d[x.key] ? ' on' : ''}" d="${fpath(x.f)}"><title>${esc(x.name)} (${x.code})</title></path>`).join('')}</svg></div>
+      <div class="pp-stamps">
+        <h2>Derniers tampons</h2>
+        ${stamps.length ? `<div class="stamps">${stamps.map((x, i) => { const rot = ((x.k.charCodeAt(x.k.length - 1) * 37) % 24) - 12;
+          return x.c ? `<div class="stamp" style="--r:${rot}deg;--i:${i}"><img src="${FLAG(x.k)}" alt=""><b>${esc(x.c.name)}</b><small>${date(x.t)}</small></div>`
+                     : `<div class="stamp dep" style="--r:${rot}deg;--i:${i}"><span class="st-n">${esc(x.d.code)}</span><b>${esc(x.d.name)}</b><small>${date(x.t)}</small></div>`; }).join('')}</div>`
+          : `<p class="muted">Aucun tampon pour l’instant. Trouve un pays ou un département dans n’importe quelle épreuve et il s’ajoute ici.</p><button class="btn primary" data-act="play">Voir les départs</button>`}
+      </div>
+    </div>
+  </section>`;
+  window.scrollTo({top:0});
+  pushPresence();
+}
+
 function renderCarnet(){
   VIEW = 'carnet'; stopGame(); if (GLOBE) GLOBE.stop();
   const p = getProg(), lv = levelOf(p.xp), prof = getProfile(), best = myBest(), ri = myTopRank();
@@ -2989,7 +3119,7 @@ function renderCarnet(){
   const date = t => new Date(t).toLocaleDateString('fr-FR', {day:'numeric', month:'short'}) + ' · ' + new Date(t).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
   app.innerHTML = `<section class="carnet">
     <div class="carnet-head">
-      <div class="ch-id">${prof ? avatarHTML(prof.pseudo, prof.color, ri) : ''}<div><h1>${prof ? nameHTML(prof.pseudo, DB.uid || prof.id) : 'Mon carnet'}</h1><p class="muted">Niveau ${lv.L} · ${levelName(lv.L)} · ${fmt(p.xp)} XP au total</p>${ADMIN_ME ? '<button class="btn adm-btn small" data-act="admin" style="margin-top:8px">Panneau admin</button>' : ''}<button class="btn small" data-act="profile" style="margin-top:8px">Modifier ma photo</button></div></div>
+      <div class="ch-id">${prof ? avatarHTML(prof.pseudo, prof.color, ri) : ''}<div><h1>${prof ? nameHTML(prof.pseudo, DB.uid || prof.id) : 'Mon carnet'}</h1><p class="muted">Niveau ${lv.L} · ${levelName(lv.L)} · ${fmt(p.xp)} XP au total</p><button class="btn small" data-act="passport" style="margin-top:8px">Mon passeport</button>${ADMIN_ME ? '<button class="btn adm-btn small" data-act="admin" style="margin-top:8px">Panneau admin</button>' : ''}<button class="btn small" data-act="profile" style="margin-top:8px">Modifier ma photo</button></div></div>
       <div class="ch-lvl"><span class="lvl-big">${lv.L}</span><div class="xp-bar"><i style="width:${(lv.into / lv.need * 100).toFixed(1)}%"></i></div><small class="muted">${lv.max ? 'Niveau maximum atteint' : fmt(lv.need - lv.into) + ' XP avant le niveau ' + (lv.L + 1)}</small></div>
     </div>
     <div class="carnet-stats">
@@ -3138,11 +3268,110 @@ function depRow(m){
 }
 function zonePanelHTML(zone){
   const head = `<div class="dep-cols" aria-hidden="true"><span>Porte</span><span>Destination</span><span>Type</span><span>Durée</span><span>Ton record</span><span></span></div>`;
-  if (zone === 'hs') return head + `<div class="dep-group"><span class="g-ref">HS</span><b>Hors-série</b><small>Les vols qui ne rentrent dans aucune case.</small></div>${MODES.filter(m => PLACE[m.id] && PLACE[m.id][1] === 'special').map(depRow).join('')}`;
+  if (zone === 'hs') return head + `<div class="dep-group"><span class="g-ref">HS</span><b>Hors-série</b><small>Les vols qui ne rentrent dans aucune case.</small></div>${MODES.filter(m => PLACE[m.id] && PLACE[m.id][1] === 'special').map(depRow).join('')}
+    <button class="dep-row duel-row" data-act="duel-new"><span class="d-ref"><span class="flap" data-t="VS">VS</span></span><span class="d-dest"><b class="flap" data-t="DUEL ENTRE AMIS">DUEL ENTRE AMIS</b><small>Mêmes questions, progression en direct, lien à partager</small></span><span class="d-type">Multijoueur</span><span class="d-dur">au choix</span><span class="d-rec"></span><span class="d-go">Défier<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12 l-8 -5 h2 l5 3.5 h1.5 a1.5 1.5 0 0 1 0 3 h-1.5 l-5 3.5 h-2z M3 12 h9" fill="currentColor" stroke="currentColor" stroke-width="1.2"/></svg></span></button>`;
   const z = ZONES.find(x => x.id === zone) || ZONES[0];
   return head + SKILLS.map(k => { const list = MODES.filter(m => PLACE[m.id] && PLACE[m.id][0] === z.id && PLACE[m.id][1] === k.id); if (!list.length) return '';
     return `<div class="dep-group"><span class="g-ref">${k.ref}</span><b>${k.name}</b><small>${k.sub}</small></div>${list.map(depRow).join('')}`; }).join('');
 }
+/* ---------- Embarquement : écran de transition avant une épreuve ---------- */
+function boarding(mode, duel){
+  if (REDUCED) return;
+  document.querySelectorAll('.boarding').forEach(x => x.remove());
+  const el = document.createElement('div'); el.className = 'boarding'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<div class="b-panel"><span class="flap b-k" data-t="${duel ? 'DUEL ' + duel.code : 'EMBARQUEMENT IMMÉDIAT'}"></span><span class="flap b-gate" data-t="PORTE ${refOf(mode.id) || '–'}"></span><span class="flap b-dest" data-t="${esc((SHORT_NAME[mode.id] || mode.name).toUpperCase())}"></span><svg class="b-plane" viewBox="0 0 24 24"><path d="M21 12 l-8 -5 h2 l5 3.5 h1.5 a1.5 1.5 0 0 1 0 3 h-1.5 l-5 3.5 h-2z M3 12 h9" fill="currentColor" stroke="currentColor" stroke-width="1.2"/></svg></div>`;
+  document.body.appendChild(el);
+  flapIn(el);
+  setTimeout(() => el.classList.add('out'), 1050);
+  setTimeout(() => el.remove(), 1500);
+}
+/* ---------- Duels entre amis : mêmes questions, progression en direct ---------- */
+const DUEL = {code:null, room:null, unsub:null};
+function duelCodeNew(){ const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return Array.from({length:5}, () => A[Math.floor(Math.random() * A.length)]).join(''); }
+function closeModals(){ document.querySelectorAll('.modal').forEach(m => m.remove()); }
+function duelListen(code, cb){
+  const fs = FS(); if (!fs) return;
+  if (DUEL.unsub) DUEL.unsub();
+  DUEL.code = code;
+  DUEL.unsub = fs.doc('rooms/' + code).onSnapshot(sn => { DUEL.room = sn.exists ? sn.data() : null; cb && cb(); renderDuelLive(); }, () => {});
+}
+function duelPlayers(){
+  const r = DUEL.room; if (!r || !r.players) return [];
+  return Object.entries(r.players).map(([id, v]) => ({id, p:String(v.p || '?').slice(0, 16), c:v.c || '#fff', s:+v.s || 0, i:+v.i || 0, done:!!v.done})).sort((a, b) => b.s - a.s || b.i - a.i);
+}
+function renderDuelLive(){
+  const el = $('#duelLive');
+  if (el){ const n = G ? G.qs.length : 10; el.innerHTML = duelPlayers().filter(x => x.id !== DB.uid).slice(0, 4).map(x => `<div class="dl-row"><span class="dl-n">${esc(x.p)}</span><span class="dl-bar"><i style="width:${Math.min(100, x.i / n * 100).toFixed(0)}%"></i></span><b>${fmt(x.s)}</b>${x.done ? '<em>fini</em>' : ''}</div>`).join('') || '<div class="dl-wait">En attente de ton adversaire…</div>'; }
+  const lob = $('#duelLobby'); if (lob) lob.innerHTML = duelLobbyHTML();
+  const end = $('#duelEnd'); if (end) end.innerHTML = duelEndHTML();
+}
+function duelLobbyHTML(){
+  const r = DUEL.room; if (!r) return '<p class="muted">Duel introuvable : vérifie le lien.</p>';
+  const m = modeById(r.mode);
+  return `<p class="duel-route"><span class="tref">${refOf(r.mode)}</span> ${esc(m ? m.name : r.mode)} · ${DIFF[r.dk] ? DIFF[r.dk].label : ''}</p>
+    <ul class="duel-list">${duelPlayers().map(x => `<li><span class="avatar" style="--av:${x.c}">${esc(x.p[0].toUpperCase())}</span>${esc(x.p)}${x.id === r.host ? ' <small>a lancé le duel</small>' : ''}${x.done ? ` <b>${fmt(x.s)} pts</b>` : x.i ? ` <small>question ${x.i}</small>` : ''}</li>`).join('')}</ul>`;
+}
+function duelEndHTML(){
+  const ps = duelPlayers(); if (!ps.length) return '';
+  const allDone = ps.every(x => x.done), me = ps.findIndex(x => x.id === DB.uid);
+  return `<h3>Duel ${esc(DUEL.code)}</h3>
+    <p class="muted small">${allDone ? (me === 0 ? 'Tu remportes le duel !' : 'Duel terminé.') : 'Les autres joueurs sont encore en vol : les scores se mettent à jour en direct.'}</p>
+    <ol class="duel-podium">${ps.map((x, k) => `<li class="${x.id === DB.uid ? 'me' : ''}"><span class="dp-k">${k + 1}</span><span class="avatar" style="--av:${x.c}">${esc(x.p[0].toUpperCase())}</span><span class="dp-n">${esc(x.p)}</span><b>${fmt(x.s)}</b><small>${x.done ? 'arrivé' : 'question ' + x.i}</small></li>`).join('')}</ol>
+    <div class="actions"><button class="btn" data-act="duel-copy">Inviter d’autres joueurs</button><button class="btn" data-act="duel-new" data-id="${esc(DUEL.room ? DUEL.room.mode : '')}">Nouveau duel</button></div>`;
+}
+async function duelPush(done){
+  if (!G || !G.duel || !FS() || !DB.uid) return;
+  const prof = getProfile() || {pseudo:'?', color:'#fff'};
+  try { await FS().doc('rooms/' + G.duel).update({['players.' + DB.uid]:{p:prof.pseudo, c:prof.color, s:Math.round(G.raw * DIFF[G.dk].mult), i:G.log.length, done:!!done, t:Date.now()}}); } catch(e){}
+}
+function duelModal(inner){
+  closeModals();
+  const wrap = document.createElement('div'); wrap.className = 'modal';
+  wrap.innerHTML = `<div class="box glass duel-box" role="dialog" aria-modal="true" aria-label="Duel">${inner}</div>`;
+  wrap.addEventListener('click', e => { if (e.target === wrap || e.target.closest('[data-close]')) wrap.remove(); });
+  document.body.appendChild(wrap);
+  return wrap;
+}
+function openDuelCreate(pre){
+  if (!FS() || !DB.uid){ toast('Les duels demandent une connexion internet.'); return; }
+  if (!getProfile()){ openProfile(() => openDuelCreate(pre)); return; }
+  const list = MODES.filter(m => !m.survival && !m.chrono);
+  const w = duelModal(`<h2>Défier des amis</h2>
+    <p class="muted">Tout le monde joue les mêmes questions, au même niveau. Vous voyez vos progressions en direct.</p>
+    <div class="field"><label for="duelMode">Épreuve</label><select id="duelMode">${ZONES.map(z => `<optgroup label="${z.name}">${list.filter(m => PLACE[m.id] && PLACE[m.id][0] === z.id).map(m => `<option value="${m.id}" ${m.id === pre ? 'selected' : ''}>${refOf(m.id)} · ${esc(SHORT_NAME[m.id] || m.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    <p class="muted small">Niveau : <b>${DIFF[DIFFK].label}</b> (change-le dans le tableau des départs).</p>
+    <p class="err" id="duelErr"></p>
+    <div class="actions"><button class="btn primary" id="duelGo">Créer le duel</button><button class="btn" data-close>Annuler</button></div>`);
+  $('#duelGo', w).addEventListener('click', async () => {
+    const mode = $('#duelMode', w).value, prof = getProfile(), code = duelCodeNew(), seed = (Math.random() * 4294967296) >>> 0;
+    try { await FS().doc('rooms/' + code).set({mode, dk:DIFFK, seed, host:DB.uid, at:Date.now(), players:{[DB.uid]:{p:prof.pseudo, c:prof.color, s:0, i:0, done:false, t:Date.now()}}}); }
+    catch(e){ $('#duelErr', w).textContent = 'Impossible de créer le duel. Réessaie.'; return; }
+    openDuelLobby(code);
+  });
+}
+function openDuelLobby(code){
+  const url = SITE_URL + '?duel=' + code;
+  duelModal(`<p class="duel-code-k">Duel</p><h2 class="duel-code">${esc(code)}</h2>
+    <div id="duelLobby"><div class="spinner"></div></div>
+    <div class="duel-link"><input readonly value="${esc(url)}" onclick="this.select()"><button class="btn" data-act="duel-copy">Partager le lien</button></div>
+    <p class="muted small">Envoie ce lien : chacun joue quand il veut, les scores s’affichent en direct.</p>
+    <div class="actions"><button class="btn primary big" data-act="duel-play">Jouer maintenant</button><button class="btn" data-close>Plus tard</button></div>`);
+  duelListen(code);
+}
+async function joinDuel(code){
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  if (!code) return;
+  if (!FS() || !DB.uid){ setTimeout(() => joinDuel(code), 800); return; }
+  if (!getProfile()){ openProfile(() => joinDuel(code), 'Choisis ton pseudo pour rejoindre le duel ' + code + '.'); return; }
+  try {
+    const sn = await FS().doc('rooms/' + code).get();
+    if (!sn.exists){ toast('Ce duel n’existe pas ou a expiré.'); return; }
+    const prof = getProfile(), r = sn.data();
+    if (!r.players || !r.players[DB.uid]) await FS().doc('rooms/' + code).update({['players.' + DB.uid]:{p:prof.pseudo, c:prof.color, s:0, i:0, done:false, t:Date.now()}});
+  } catch(e){ toast('Impossible de rejoindre ce duel.'); return; }
+  openDuelLobby(code);
+}
+
 /* Lettres qui défilent façon panneau à palettes */
 const FLAP_CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 function flapIn(root){
@@ -3722,9 +3951,11 @@ function buildQuestions(mode, dk){
   return shuffle(pool).slice(0, Math.min(NQ, pool.length));
 }
 
-async function startGame(id, daily = false){
+async function startGame(id, daily = false, opt = {}){
   const mode = modeById(id); if (!mode) return;
-  const dk = daily ? DAILY_DIFF : DIFFK;
+  const dk = daily ? DAILY_DIFF : opt.duel ? (DIFF[opt.duel.dk] ? opt.duel.dk : DIFFK) : DIFFK;
+  if (DUEL.unsub && !opt.duel){ DUEL.unsub(); DUEL.unsub = null; DUEL.code = null; }
+  boarding(mode, opt.duel);
   sfx('tick');
   stopGame();
   if (GLOBE) GLOBE.stop();
@@ -3740,7 +3971,7 @@ async function startGame(id, daily = false){
         <div class="dots" id="dots">${Array.from({length:NQ}, () => '<i></i>').join('')}</div>
       </div>
       <div class="spacer"></div>
-      <div class="scard glass"><small>Score</small><b id="score">0</b><div class="streak" id="streak">Pas de série</div></div>
+      <div class="scard glass"><small>Score</small><b id="score">0</b><div class="streak" id="streak">Pas de série</div>${opt.duel ? '<div class="duel-live" id="duelLive"></div>' : ''}</div>
     </div>
     <div class="stage" id="stage">
       <div class="maphost" id="maphost"></div>
@@ -3760,13 +3991,14 @@ async function startGame(id, daily = false){
   $('#loading').remove();
   if (mode.survival || mode.chrono){ const dt = $('#dots'); if (dt) dt.hidden = true; }
   if (daily) RNG = seeded(dailyInfo().seed);
+  else if (opt.duel) RNG = seeded(opt.duel.seed >>> 0);
   const qs = buildQuestions(mode, dk);
   RNG = Math.random;
   if (mode.explore){
     const ld = document.createElement('div'); ld.className = 'loading'; ld.id = 'loading';
     ld.innerHTML = '<div><div class="spinner"></div>' + (mode.scope === 'fr' ? 'On te cherche des coins de France…' : mode.scope === 'eu' ? 'On te cherche des coins d’Europe…' : 'On te cherche des coins du monde…') + '<br><span class="muted small" id="expProg">0 / ' + qs.length + '</span></div>';
     $('#stage').appendChild(ld);
-    const ok = await loadExplore(qs, daily ? dailyInfo().seed : (Math.random() * 4294967296) >>> 0, n => { const e = $('#expProg'); if (e) e.textContent = n + ' / ' + qs.length; }, mode.scope);
+    const ok = await loadExplore(qs, daily ? dailyInfo().seed : opt.duel ? opt.duel.seed >>> 0 : (Math.random() * 4294967296) >>> 0, n => { const e = $('#expProg'); if (e) e.textContent = n + ' / ' + qs.length; }, mode.scope);
     if (VIEW !== 'game') return;
     if (!ok){ ld.innerHTML = '<div>Impossible de trouver des photos pour le moment.<br>Vérifie ta connexion puis relance la partie.<br><br><button class="btn" data-act="home">Retour</button></div>'; return; }
     ld.remove();
@@ -3775,7 +4007,7 @@ async function startGame(id, daily = false){
     $('#maphost').classList.add('minimap');
     EXP = createPano(ph);
   }
-  G = {mode, dk, daily:daily ? dailyInfo().key : null, qs, i:0, raw:0, streak:0, maxStreak:0, hits:0, log:[], answered:true, t0:0, limit:0, raf:0, attempts:0, lastTick:0, map:null};
+  G = {mode, dk, duel:opt.duel ? opt.duel.code : null, daily:daily ? dailyInfo().key : null, qs, i:0, raw:0, streak:0, maxStreak:0, hits:0, log:[], answered:true, t0:0, limit:0, raf:0, attempts:0, lastTick:0, map:null};
   $('#qt').textContent = qs.length;
   $('#dots').innerHTML = qs.map(() => '<i></i>').join('');
   const view = mode.view === 'france' ? 'france' : 'world';
@@ -4097,6 +4329,7 @@ function finish(r){
   pushPresence();
   const cls = r.hit ? 'hit' : pts > 0 ? 'part' : 'miss';
   const q = G.qs[G.i];
+  if (r.hit && q.key && !G.mode.explore) stampFound(q.key);
   G.log.push({name:q.kind === 'photo' ? (q.place || 'Lieu mystère') + (q.region ? ' · ' + q.region : '') : q.kind === 'typed' && q.name !== q.answer && G.mode.id !== 'pays-nom' && G.mode.id !== 'pays-eu-nom' ? q.name + ' → ' + q.answer : q.name, cls, pts, sec:r.sec, short:r.short, timeout:!!r.timeout});
   sfx(cls === 'hit' ? 'good' : cls === 'part' ? 'part' : 'bad');
   const label = r.skip ? 'PASSÉ' : r.timeout ? 'TROP TARD !' : cls === 'miss' ? 'RATÉ !' : cls === 'part' ? (r.P > .6 ? 'PRESQUE !' : 'PAS LOIN') : r.S >= .8 ? 'PARFAIT !' : r.S >= .55 ? 'EXCELLENT !' : 'BIEN JOUÉ';
@@ -4135,8 +4368,10 @@ function finish(r){
   $('#dock').innerHTML = `<div class="res glass ${cls}">
     <div class="res-main"><p class="res-title">${esc(r.title)}</p><p class="res-detail">${r.detail}</p><p class="res-break">${brk}</p></div>
     <div class="res-pts">+${fmt(pts)}</div>
-    <button class="btn primary" data-act="next" id="nextBtn">${last ? 'Voir mon rang' : 'Suivante'} <kbd>↵</kbd></button></div>`;
+    <button class="btn primary${r.hit ? ' auto' : ''}" data-act="next" id="nextBtn" style="--auto:${G.mode.explore ? 1800 : 900}ms">${last ? 'Voir mon rang' : 'Suivante'} <kbd>↵</kbd></button></div>`;
   setTimeout(() => { const a = document.activeElement; const b = $('#nextBtn'); if (b && !(a && a.closest && a.closest('#chat'))) b.focus({preventScroll:true}); }, 50);
+  duelPush(false);
+  if (r.hit){ const g0 = G, i0 = G.i; setTimeout(() => { if (G === g0 && G.answered && G.i === i0) nextQuestion(); }, G.mode.explore ? 1800 : 900); }
 }
 function nextQuestion(){
   if (!G || !G.answered) return;
@@ -4178,6 +4413,7 @@ async function renderEnd(){
   const avg = timed.length ? timed.reduce((a, b) => a + b.sec, 0) / timed.length : 0;
   const prof = getProfile();
   const PR = recordProgress(g, total, ri);
+  if (g.duel && FS() && DB.uid){ const prof0 = getProfile() || {pseudo:'?', color:'#fff'}; FS().doc('rooms/' + g.duel).update({['players.' + DB.uid]:{p:prof0.pseudo, c:prof0.color, s:total, i:g.log.length, done:true, t:Date.now()}}).catch(() => {}); }
   const lvUp = PR.after.L > PR.before.L;
   app.innerHTML = `<section class="end" style="--rc:${r.c}">
     <div class="end-hero glass" style="--rc:${r.c}">
@@ -4204,6 +4440,8 @@ async function renderEnd(){
       </div>
       <button class="btn" data-act="carnet">Mon carnet</button>
     </div>
+    ${g.duel ? `<div class="glass panel duel-end" id="duelEnd">${duelEndHTML()}</div>` : ''}
+    ${g.stamps ? `<button class="stamp-chip" data-act="passport"><span>+${g.stamps}</span> tampon${g.stamps > 1 ? 's' : ''} dans ton passeport</button>` : ''}
     ${PR.fresh.length ? `<div class="ach-unlock">${PR.fresh.map((a, i) => `<div class="ach-card" style="--i:${i}"><span class="ach-ic">${ACH_ICON(a.id)}</span><span><small>Succès débloqué · +120 XP</small><b>${esc(a.n)}</b><em>${esc(a.d)}</em></span></div>`).join('')}</div>` : ''}
     <div class="end-grid">
       <div class="glass panel">
@@ -4233,6 +4471,7 @@ async function renderEnd(){
       <button class="btn primary big" ${g.daily ? 'data-act="daily"' : `data-act="mode" data-id="${g.mode.id}"`}>Rejouer</button>
       <button class="btn big" data-act="play">Autre mode</button>
       <button class="btn big" data-act="board" data-tab="${g.mode.id}">Classement</button>
+      ${!g.mode.survival && !g.mode.chrono ? `<button class="btn big" data-act="duel-new" data-id="${g.mode.id}">Défier des amis</button>` : ''}
     </div>
   </section>`;
   window.scrollTo({top:0});
@@ -4398,6 +4637,10 @@ document.addEventListener('click', e => {
   else if (a === 'mode') startGame(b.dataset.id);
   else if (a === 'daily') startGame(dailyInfo().mode.id, true);
   else if (a === 'carnet') renderCarnet();
+  else if (a === 'passport') renderPassport();
+  else if (a === 'duel-new') openDuelCreate(b.dataset.id || '');
+  else if (a === 'duel-play'){ const r = DUEL.room; if (r) { closeModals(); startGame(r.mode, false, {duel:{code:DUEL.code, seed:r.seed, dk:r.dk}}); } }
+  else if (a === 'duel-copy'){ const u = SITE_URL + '?duel=' + DUEL.code; if (navigator.share) navigator.share({title:'Duel Latitudo', text:'Je te défie sur Latitudo !', url:u}).catch(() => {}); else navigator.clipboard.writeText(u).then(() => toast('<b>Lien copié</b>')).catch(() => {}); }
   else if (a === 'zone'){
     ATLAS_ZONE = b.dataset.v; store.set('ga2-zone', ATLAS_ZONE);
     document.querySelectorAll('.zone-tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.v === ATLAS_ZONE)));
@@ -4466,6 +4709,7 @@ initRoom();
 (() => {
   let q; try { q = new URLSearchParams(location.search); } catch(e){ return; }
   const m = q.get('mode');
+  if (q.get('duel')){ const dc = q.get('duel'); setTimeout(() => joinDuel(dc), 1200); }
   if (q.has('defi')) startGame(dailyInfo().mode.id, true);
   else if (m && modeById(m)) startGame(m);
   else if (q.get('vue') === 'classement') renderBoard(q.get('onglet') || 'general');
