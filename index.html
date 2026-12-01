@@ -926,6 +926,38 @@ body{
   .zoomctl button{width:42px;height:42px}
 }
 @media (prefers-reduced-motion:reduce){.hero h1 span,.hero .lede,.hero-cta,.hero-me,.hero-season,.globe-wrap,.ach-card,.lvl-big.pop{animation:none}}
+
+/* ---------- Profil, photos, annonce, admin ---------- */
+.avatar.ph{background-size:cover;background-position:center;color:transparent}
+.prof-photo{display:flex;gap:16px;align-items:center;margin:6px 0 14px}
+.pp-prev{flex:none;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--sea-2);border:2px solid var(--line);font-family:var(--display);font-weight:900;font-size:2rem}
+.pp-prev img{width:100%;height:100%;object-fit:cover}
+.prof-photo label.btn{cursor:pointer}
+.field input[readonly]{opacity:.7;cursor:not-allowed}
+.field small{display:block;margin-top:6px;font-size:.78rem}
+.notice{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,193,69,.5);background:rgba(255,193,69,.1);color:var(--ink);font-size:.9rem}
+.announce{position:sticky;top:64px;z-index:19;display:flex;gap:14px;justify-content:center;align-items:center;padding:9px 16px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:.92rem;text-align:center}
+.announce[hidden]{display:none}
+.announce .linkbtn{color:var(--accent-ink);opacity:.75}
+.adm-btn{border-color:rgba(255,193,69,.6)!important;color:var(--accent)!important}
+.adm-btn[hidden]{display:none!important}
+.admin{padding:28px 0 40px}
+.adm-head{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.adm-head>div{flex:1}
+.adm-head h1{font-family:var(--display);font-weight:900;font-size:clamp(2.2rem,5vw,3.4rem);margin:0;line-height:.95}
+.adm-tabs{margin:8px 0 16px}
+.adm-search input,.admin textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(6,26,35,.7);color:var(--ink);font:inherit;margin-bottom:12px}
+.adm-table td{vertical-align:middle}
+.adm-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.adm-table svg{width:24px;height:24px;vertical-align:middle}
+.adm-table .rk{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.small{padding:6px 10px;font-size:.8rem;min-height:0}
+.btn.danger{border-color:rgba(255,107,87,.5);color:#FFB3A8}
+.btn.armed{background:var(--bad);border-color:var(--bad);color:#fff}
+.adm-msg{max-width:480px;word-break:break-word}
+tr.banned{opacity:.6}
+.mono{font-family:var(--mono)}
+.admin .panel{margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -945,6 +977,7 @@ body{
     <button class="btn hide-s" data-act="play">Jouer</button>
     <button class="btn" data-act="board">Classement</button>
     <button class="btn hide-s" data-act="carnet">Carnet</button>
+    <button class="btn adm-btn" data-act="admin" id="admBtn" hidden>Admin</button>
     <button class="btn icon" id="soundBtn" data-act="sound" aria-label="Son activé"></button>
     <span id="liveSlot"></span>
     <button class="btn icon chat-btn" id="chatBtn" data-act="chat" aria-label="Ouvrir le chat" aria-expanded="false">
@@ -953,6 +986,7 @@ body{
     <span id="profSlot"></span>
   </nav>
 </header>
+<div class="announce" id="announce" hidden role="status"></div>
 <nav class="bottom-nav" aria-label="Navigation">
   <button data-act="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></svg>Atlas</button>
   <button data-act="daily"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.4"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Défi</button>
@@ -1851,7 +1885,8 @@ function sanitizePlayer(v){
     daily = {d:v.daily.d.slice(0, 10), score:clamp(Math.round(v.daily.score), 0, 30000), at:+v.daily.at || 0};
   const xp = Math.max(0, Math.min(1e8, +v.xp || 0));
   const ach = Array.isArray(v.ach) ? v.ach.filter(x => typeof x === 'string').slice(0, 64) : [];
-  return {pseudo, color, best, titles, season, games:+v.games || 0, daily, xp, ach};
+  const photo = typeof v.photo === 'string' && v.photo.length < 16000 && PHOTO_RE.test(v.photo) ? v.photo : '';
+  return {pseudo, color, best, titles, season, games:+v.games || 0, daily, xp, ach, photo};
 }
 function localPlayers(){
   const raw = store.get(LS.players, {}), out = new Map();
@@ -2094,7 +2129,9 @@ async function initDB(){
     }
     if (DB.uid && !/^[A-Za-z0-9_\-.~:@+]{1,200}$/.test(DB.uid)) DB.uid = null;
     DB.status = 'loading';
+    loadMyName();
     startChat();
+    db.doc('meta/config').onSnapshot(sn => { CONFIG = sn.exists ? (sn.data() || {}) : {}; renderAnnounce(); }, () => {});
     let adminWritten = false;
     db.doc('meta/admins').onSnapshot(sn => {
       const v = sn.exists ? sn.data() : null;
@@ -2111,6 +2148,7 @@ async function initDB(){
       clearTimeout(timer);
       const m = new Map();
       snap.docs.forEach(d => { const p = sanitizePlayer(d.data()); if (p) m.set(d.id, p); });
+      PHOTOS.clear(); m.forEach(p => { if (p.photo) PHOTOS.set(nameKey(p.pseudo), p.photo); });
       if (DB.status === 'live' && !snap.metadata.fromCache){
         m.forEach((p, id) => {
           if (id === DB.uid) return;
@@ -2165,7 +2203,8 @@ async function saveResult(res){
     else if (!best[res.mode] || res.score > best[res.mode].score) best[res.mode] = {score:res.score, diff:res.diff, at:res.at};
     try {
       const pg = getProg();
-      await DB.db.doc('players/' + DB.uid).set({pseudo:prof.pseudo, color:prof.color, season:SEASON_NUM, best, titles:mine.titles || {}, games:(mine.games || 0) + 1, ...(daily ? {daily} : {}), xp:Math.max(pg.xp, mine.xp || 0), ach:[...new Set([...(mine.ach || []), ...Object.keys(pg.ach)])], updated:Date.now()});
+      if (FS() && (await claimName(prof.pseudo)) !== 'ok') throw new Error('name');
+      await DB.db.doc('players/' + DB.uid).set({...(prof.photo ? {photo:prof.photo} : {}), pseudo:prof.pseudo, color:prof.color, season:SEASON_NUM, best, titles:mine.titles || {}, games:(mine.games || 0) + 1, ...(daily ? {daily} : {}), xp:Math.max(pg.xp, mine.xp || 0), ach:[...new Set([...(mine.ach || []), ...Object.keys(pg.ach)])], updated:Date.now()});
       shared = true;
     } catch(e){
       if (e && e.code === 'invalid_argument') DB.canWrite = false;
@@ -2176,10 +2215,10 @@ async function saveResult(res){
 async function syncProfileToDB(){
   const prof = getProfile();
   if (!prof || !DB.db || !DB.uid || DB.canWrite === false) return;
-  const mine = DB.players.get(DB.uid);
-  if (!mine) return;
-  if (mine.pseudo === prof.pseudo && mine.color === prof.color) return;
-  try { await DB.db.doc('players/' + DB.uid).set({pseudo:prof.pseudo, color:prof.color, season:SEASON_NUM, best:mine.best, titles:mine.titles || {}, games:mine.games, ...(mine.daily ? {daily:mine.daily} : {}), xp:Math.max(getProg().xp, mine.xp || 0), ach:[...new Set([...(mine.ach || []), ...Object.keys(getProg().ach)])], updated:Date.now()}); } catch(e){}
+  const mine = DB.players.get(DB.uid) || {best:{}, titles:{}, games:0, xp:0, ach:[]};
+  if (mine.pseudo === prof.pseudo && mine.color === prof.color && (mine.photo || '') === (prof.photo || '')) return;
+  if (FS() && (await claimName(prof.pseudo)) !== 'ok') return;
+  try { await DB.db.doc('players/' + DB.uid).set({...(prof.photo ? {photo:prof.photo} : {}), pseudo:prof.pseudo, color:prof.color, season:SEASON_NUM, best:mine.best, titles:mine.titles || {}, games:mine.games, ...(mine.daily ? {daily:mine.daily} : {}), xp:Math.max(getProg().xp, mine.xp || 0), ach:[...new Set([...(mine.ach || []), ...Object.keys(getProg().ach)])], updated:Date.now()}); } catch(e){}
   try { const c = await DB.db.doc('chat/' + DB.uid).get(); if (c.exists){ const v = c.data() || {}; await DB.db.doc('chat/' + DB.uid).set({...v, pseudo:prof.pseudo, color:prof.color}); } } catch(e){}
 }
 
@@ -2202,7 +2241,88 @@ function pseudoError(v){
   if (isReservedName(v) && !ADMIN_ME) return 'Ce pseudo est réservé à l’administrateur. Choisis-en un autre.';
   return '';
 }
-function avatarHTML(pseudo, color, ri){ return `<span class="avatar fr${Math.max(0, ri | 0)}" style="--av:${color}">${esc(String(pseudo || '?')[0].toUpperCase())}</span>`; }
+const PHOTO_RE = /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+const nameKey = p => String(p || '').trim().toLowerCase();
+const PHOTOS = new Map();
+function photoFor(pseudo){
+  const k = nameKey(pseudo), me = getProfile();
+  if (me && nameKey(me.pseudo) === k && me.photo) return me.photo;
+  return PHOTOS.get(k) || '';
+}
+function avatarHTML(pseudo, color, ri){
+  const ph = photoFor(pseudo);
+  if (ph && PHOTO_RE.test(ph)) return `<span class="avatar ph fr${Math.max(0, ri | 0)}" style="--av:${color};background-image:url('${ph}')" aria-hidden="true"></span>`;
+  return `<span class="avatar fr${Math.max(0, ri | 0)}" style="--av:${color}">${esc(String(pseudo || '?')[0].toUpperCase())}</span>`;
+}
+/* ---------- Pseudos : un pseudo ne peut appartenir qu'à un seul joueur, et il est définitif ---------- */
+const NAMES = {mine:null, checked:false, banned:false};
+const FS = () => (SITE_MODE && window.firebase && firebase.firestore) ? firebase.firestore() : null;
+function pseudoFormatError(v){
+  if (v.length < 3 || v.length > 16) return 'Choisis un pseudo de 3 à 16 caractères.';
+  if (!/^[\p{L}\p{N}_.\- ]+$/u.test(v)) return 'Lettres, chiffres, espaces, points, tirets et _ seulement.';
+  if (/^[_.]|^\s|\s$/.test(v) || v.startsWith('__')) return 'Le pseudo ne peut pas commencer par un symbole.';
+  return '';
+}
+async function loadMyName(){
+  const fs = FS(); if (!fs || !DB.uid) return;
+  try {
+    const [o, b] = await Promise.all([fs.doc('owners/' + DB.uid).get(), fs.doc('bans/' + DB.uid).get()]);
+    NAMES.banned = b.exists;
+    if (o.exists){
+      const v = o.data() || {};
+      NAMES.mine = {key:v.key, pseudo:v.pseudo};
+      const p = getProfile();
+      if (p && p.pseudo !== v.pseudo){ store.set(LS.profile, {...p, pseudo:v.pseudo}); renderProfChip(); }
+    } else {
+      const p = getProfile();
+      if (p){ const r = await claimName(p.pseudo); if (r === 'taken') NAMES.mustRename = true; }
+    }
+  } catch(e){}
+  NAMES.checked = true;
+  if (NAMES.mustRename) setTimeout(() => openProfile(null, 'Ton pseudo « ' + (getProfile() || {}).pseudo + ' » appartient déjà à un autre joueur. Choisis-en un nouveau : il sera définitif.'), 600);
+  if (NAMES.banned) toast('Ton compte est suspendu : tes scores et tes messages ne sont plus enregistrés.');
+}
+/* Réserve le pseudo (renvoie 'ok', 'taken', 'locked' ou 'offline') */
+async function claimName(pseudo){
+  const fs = FS(); if (!fs || !DB.uid) return 'offline';
+  const key = nameKey(pseudo);
+  try {
+    if (NAMES.mine) return NAMES.mine.key === key ? 'ok' : 'locked';
+    const o = await fs.doc('owners/' + DB.uid).get();
+    if (o.exists){ const v = o.data(); NAMES.mine = {key:v.key, pseudo:v.pseudo}; return v.key === key ? 'ok' : 'locked'; }
+    const n = await fs.doc('names/' + key).get();
+    if (n.exists && n.data().uid !== DB.uid) return 'taken';
+    const b = fs.batch(), at = Date.now();
+    b.set(fs.doc('owners/' + DB.uid), {key, pseudo, at});
+    b.set(fs.doc('names/' + key), {uid:DB.uid, pseudo, at});
+    await b.commit();
+    NAMES.mine = {key, pseudo}; NAMES.mustRename = false;
+    return 'ok';
+  } catch(e){ return e && e.code === 'permission-denied' ? 'taken' : 'offline'; }
+}
+async function pseudoAvailable(pseudo){
+  const fs = FS(); if (!fs) return true;
+  try { const n = await fs.doc('names/' + nameKey(pseudo)).get(); return !n.exists || n.data().uid === DB.uid; } catch(e){ return true; }
+}
+/* Photo de profil : recadrée en carré, réduite à 96 px, enregistrée dans la fiche */
+function makePhoto(file){
+  return new Promise((ok, ko) => {
+    if (!file || !/^image\//.test(file.type)) return ko(new Error('type'));
+    if (file.size > 12e6) return ko(new Error('size'));
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const S = 96, c = document.createElement('canvas'); c.width = c.height = S;
+      const g = c.getContext('2d'), side = Math.min(im.naturalWidth, im.naturalHeight);
+      g.drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) / 2, side, side, 0, 0, S, S);
+      URL.revokeObjectURL(url);
+      let q = .8, out = c.toDataURL('image/jpeg', q);
+      while (out.length > 14000 && q > .3){ q -= .1; out = c.toDataURL('image/jpeg', q); }
+      out.length <= 15000 ? ok(out) : ko(new Error('size'));
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); ko(new Error('read')); };
+    im.src = url;
+  });
+}
 function bestRankFor(id){
   if (id && myIds().includes(id)) return myTopRank();
   const p = DB.players.get(id) || localPlayers().get(id);
@@ -2223,6 +2343,7 @@ function titlesFor(id){
 /* titre de la saison en cours (s'il existe) + trophées des saisons passées */
 const allTitlesHTML = (id, ri) => titleHTML(ri) + pastTitlesHTML(titlesFor(id));
 function refreshIdentity(){
+  const ab = $('#admBtn'); if (ab) ab.hidden = !ADMIN_ME;
   renderProfChip(); renderLive();
   if (VIEW === 'board') renderBoard(BOARD_TAB, false, false);
   if (CHAT.open) renderChat(false);
@@ -2238,15 +2359,23 @@ function renderProfChip(){
     <span class="pname">${nameHTML(p.pseudo, myId)}</span>${levelBadge(getProg().xp, true)}${ri >= 0 ? emblem(ri) : ''}</button>`;
 }
 
-function openProfile(after){
+function openProfile(after, notice){
   const p = getProfile() || {pseudo:'', color:COLORS[0]};
-  let color = p.color;
+  let color = p.color, photo = p.photo || '';
+  const locked = !!(NAMES.mine && !NAMES.mustRename);
   const wrap = document.createElement('div');
   wrap.className = 'modal';
   wrap.innerHTML = `<form class="box glass" id="profForm" autocomplete="off">
     <h2>${getProfile() ? 'Mon profil' : 'Inscription'}</h2>
-    <p class="muted">Ton pseudo apparaît au classement avec le rang de chaque partie.</p>
-    <div class="field"><label for="pp">Pseudo</label><input id="pp" maxlength="16" value="${esc(p.pseudo)}" placeholder="3 à 16 caractères"></div>
+    ${notice ? `<p class="notice">${esc(notice)}</p>` : `<p class="muted">Ton pseudo apparaît au classement avec le rang de chaque partie.</p>`}
+    <div class="prof-photo">
+      <span class="pp-prev" id="ppPrev">${photo ? `<img src="${photo}" alt="">` : esc((p.pseudo || '?')[0].toUpperCase())}</span>
+      <div><label class="btn" for="ppFile">${photo ? 'Changer la photo' : 'Ajouter une photo'}</label><input id="ppFile" type="file" accept="image/*" hidden>
+        <button class="linkbtn" type="button" id="ppDel" ${photo ? '' : 'hidden'}>Retirer</button>
+        <p class="muted small" style="margin:6px 0 0">Visible par tous les joueurs. Pas de photo choquante : l’admin peut la retirer.</p></div>
+    </div>
+    <div class="field"><label for="pp">Pseudo</label><input id="pp" maxlength="16" value="${esc(p.pseudo)}" placeholder="3 à 16 caractères" ${locked ? 'readonly aria-readonly="true"' : ''}>
+      <small class="muted" id="ppHelp">${locked ? 'Ton pseudo est à toi pour toujours : il ne peut plus être changé.' : 'Attention : une fois choisi, ton pseudo est définitif et personne d’autre ne pourra le prendre.'}</small></div>
     <div class="field"><label>Couleur</label><div class="swatches">${COLORS.map(c => `<button type="button" class="sw" style="--av:${c}" data-c="${c}" aria-label="Couleur ${c}" aria-pressed="${c === color}"></button>`).join('')}</div></div>
     ${window.GEO_ARENA_CONFIG && DB.uid ? `<p class="muted small">Ton identifiant joueur : <code style="user-select:all;font-family:var(--mono)">${esc(DB.uid)}</code></p>` : ''}
     <p class="err" id="perr"></p>
@@ -2262,12 +2391,23 @@ function openProfile(after){
     const sw = e.target.closest('.sw');
     if (sw){ color = sw.dataset.c; wrap.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', String(x === sw))); }
   });
-  $('#profForm', wrap).addEventListener('submit', e => {
+  $('#ppFile', wrap).addEventListener('change', async ev => {
+    const f = ev.target.files && ev.target.files[0]; if (!f) return;
+    try { photo = await makePhoto(f); $('#ppPrev', wrap).innerHTML = `<img src="${photo}" alt="">`; $('#ppDel', wrap).hidden = false; $('#perr', wrap).textContent = ''; }
+    catch(err){ $('#perr', wrap).textContent = 'Image illisible ou trop lourde. Essaie une photo JPEG ou PNG.'; }
+  });
+  $('#ppDel', wrap).addEventListener('click', () => { photo = ''; $('#ppPrev', wrap).textContent = (($('#pp', wrap).value || '?')[0] || '?').toUpperCase(); $('#ppDel', wrap).hidden = true; });
+  $('#profForm', wrap).addEventListener('submit', async e => {
     e.preventDefault();
-    const v = $('#pp', wrap).value.trim();
-    const perr = pseudoError(v); if (perr){ $('#perr', wrap).textContent = perr; return; }
+    const v = (locked ? NAMES.mine.pseudo : $('#pp', wrap).value.trim());
+    const perr = locked ? '' : (pseudoFormatError(v) || pseudoError(v)); if (perr){ $('#perr', wrap).textContent = perr; return; }
+    const btn = $('#profForm button[type=submit]', wrap); btn.disabled = true;
+    if (!locked && FS() && DB.uid){
+      const r = await claimName(v);
+      if (r !== 'ok'){ btn.disabled = false; $('#perr', wrap).textContent = r === 'taken' ? `« ${v} » est déjà pris. Choisis un autre pseudo.` : r === 'locked' ? 'Ton pseudo est définitif.' : 'Connexion impossible : réessaie dans un instant.'; return; }
+    }
     const prev = getProfile();
-    store.set(LS.profile, {id:prev ? prev.id : 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), pseudo:v.slice(0, 16), color});
+    store.set(LS.profile, {id:prev ? prev.id : 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), pseudo:v.slice(0, 16), color, ...(photo ? {photo} : {})});
     close(); renderProfChip(); syncProfileToDB(); pushPresence();
     if (VIEW === 'home') renderHome();
     if (after) after();
@@ -2517,6 +2657,110 @@ function createMap(host, opt){
 let VIEW = 'home', DIFFK = store.get(LS.diff, 'moyen'), GLOBE = null;
 if (!DIFF[DIFFK]) DIFFK = 'moyen';
 
+let CONFIG = {};
+function renderAnnounce(){
+  const el = $('#announce'); if (!el) return;
+  const t = typeof CONFIG.announce === 'string' ? CONFIG.announce.slice(0, 280) : '';
+  const seen = store.get('ga2-ann-seen', '');
+  el.hidden = !t || seen === t;
+  el.innerHTML = t ? `<span>${esc(t)}</span><button class="linkbtn" data-act="ann-close" aria-label="Masquer l’annonce">Masquer</button>` : '';
+}
+const ADM = {tab:'joueurs', q:'', confirm:null, busy:false, names:null};
+async function admAction(kind, uid, extra){
+  const fs = FS(); if (!fs || !ADMIN_ME) return;
+  const FV = firebase.firestore.FieldValue;
+  ADM.busy = true;
+  try {
+    if (kind === 'photo') await fs.doc('players/' + uid).update({photo:FV.delete()});
+    else if (kind === 'scores') await fs.doc('players/' + uid).update({best:{}, titles:{}, daily:FV.delete()});
+    else if (kind === 'rename'){
+      const o = await fs.doc('owners/' + uid).get(); const v = o.exists ? o.data() : null;
+      const b = fs.batch(); b.delete(fs.doc('owners/' + uid));
+      if (v && v.key) b.set(fs.doc('names/' + v.key), {uid:'__reserve__', pseudo:v.pseudo, at:Date.now()});
+      await b.commit();
+    }
+    else if (kind === 'free'){ const b = fs.batch(); b.delete(fs.doc('names/' + uid)); await b.commit(); }
+    else if (kind === 'ban') await fs.doc('bans/' + uid).set({at:Date.now(), pseudo:extra || ''});
+    else if (kind === 'unban') await fs.doc('bans/' + uid).delete();
+    else if (kind === 'delete'){ const b = fs.batch(); b.delete(fs.doc('players/' + uid)); b.delete(fs.doc('chat/' + uid)); await b.commit(); }
+    else if (kind === 'msg'){
+      const c = await fs.doc('chat/' + uid).get(); if (c.exists){ const v = c.data(); await fs.doc('chat/' + uid).set({...v, msgs:(v.msgs || []).filter(m => m.t !== extra)}); }
+    }
+    else if (kind === 'announce') await fs.doc('meta/config').set({...CONFIG, announce:extra || '', at:Date.now()});
+    else if (kind === 'reset-all'){
+      const snap = await fs.collection('players').get();
+      for (const d of snap.docs) await d.ref.update({best:{}, titles:{}, daily:FV.delete()});
+    }
+    toast('<b>Fait.</b>');
+  } catch(e){ toast('Action refusée : ' + esc(e.code || e.message || 'erreur')); }
+  ADM.busy = false; ADM.confirm = null;
+  if (VIEW === 'admin') renderAdmin();
+}
+async function renderAdmin(){
+  if (!ADMIN_ME){ renderHome(); return; }
+  VIEW = 'admin'; stopGame(); if (GLOBE) GLOBE.stop();
+  const fs = FS();
+  if (fs && DB.uid) fs.doc('meta/admins').set({ids:[DB.uid]}).catch(() => {});
+  let bans = new Set(), owners = new Map(), names = [];
+  if (fs){
+    try { const [b, o, n] = await Promise.all([fs.collection('bans').get(), fs.collection('owners').get(), fs.collection('names').get()]);
+      b.docs.forEach(d => bans.add(d.id)); o.docs.forEach(d => owners.set(d.id, d.data())); names = n.docs.map(d => ({key:d.id, ...d.data()})); } catch(e){}
+  }
+  if (VIEW !== 'admin') return;
+  const players = [...DB.players.entries()];
+  const online = onlineList();
+  const games = players.reduce((a, [, p]) => a + (p.games || 0), 0);
+  const today = players.filter(([, p]) => p.daily && p.daily.d === dayKey()).length;
+  const q = nameKey(ADM.q);
+  const rows = players.filter(([id, p]) => !q || nameKey(p.pseudo).includes(q) || id.toLowerCase().includes(q))
+    .sort((a, b) => (b[1].updated || 0) - (a[1].updated || 0) || (b[1].xp || 0) - (a[1].xp || 0));
+  const btn = (kind, uid, label, danger, extra) => { const k = kind + ':' + uid + ':' + (extra || ''); const armed = ADM.confirm === k;
+    return `<button class="btn small${danger ? ' danger' : ''}${armed ? ' armed' : ''}" data-act="adm" data-k="${esc(k)}">${armed ? 'Confirmer ?' : label}</button>`; };
+  const msgs = [];
+  CHAT.docs && CHAT.docs.forEach((c, uid) => (c.msgs || []).forEach(m => msgs.push({uid, pseudo:c.pseudo, color:c.color, t:m.t, x:m.x})));
+  msgs.sort((a, b) => b.t - a.t);
+  app.innerHTML = `<section class="admin">
+    <div class="adm-head"><div><h1>Panneau de configuration</h1><p class="muted">Visible uniquement par toi. Les actions sont protégées côté serveur : personne d’autre ne peut les faire.</p></div>${VERIF}<span class="adm">Admin</span></div>
+    <div class="carnet-stats">
+      <div><b>${players.length}</b><span>joueurs inscrits</span></div>
+      <div><b>${online.length}</b><span>en ligne maintenant</span></div>
+      <div><b>${fmt(games)}</b><span>parties classées</span></div>
+      <div><b>${today}</b><span>au défi du jour</span></div>
+      <div><b>${names.filter(n => n.uid !== '__reserve__').length}</b><span>pseudos réservés</span></div>
+      <div><b>${bans.size}</b><span>comptes suspendus</span></div>
+    </div>
+    <div class="tabs adm-tabs" role="group">${[['joueurs', 'Joueurs'], ['chat', 'Chat'], ['pseudos', 'Pseudos'], ['site', 'Site et saison']].map(([k, l]) => `<button class="tab" data-act="adm-tab" data-v="${k}" aria-pressed="${ADM.tab === k}">${l}</button>`).join('')}</div>
+    ${ADM.tab === 'joueurs' ? `
+      <div class="adm-search"><input id="admQ" type="search" placeholder="Chercher un pseudo ou un identifiant…" value="${esc(ADM.q)}"></div>
+      <div class="glass tablewrap"><table class="lb adm-table"><thead><tr><th>Joueur</th><th>Niveau</th><th>Parties</th><th>Meilleur rang</th><th>Vu le</th><th>Actions</th></tr></thead><tbody>
+      ${rows.map(([id, p]) => { const br = bestRankFor(id); const own = owners.get(id); const banned = bans.has(id);
+        return `<tr class="${banned ? 'banned' : ''}"><td><span class="who">${avatarHTML(p.pseudo, p.color, br)}<span class="namecol"><span>${nameHTML(p.pseudo, id)}${banned ? ' <span class="fake">suspendu</span>' : ''}</span><small class="muted mono">${esc(id.slice(0, 10))}…${own ? '' : ' · pseudo non réservé'}</small></span></span></td>
+          <td>${levelOf(p.xp || 0).L}</td><td>${p.games || 0}</td><td><span class="rk">${br >= 0 ? emblem(br) + ' ' + RANKS[br].n : '–'}</span></td><td class="muted small">${p.updated ? new Date(p.updated).toLocaleDateString('fr-FR', {day:'numeric', month:'short'}) : ''}</td>
+          <td><div class="adm-acts">${id === DB.uid ? '<span class="muted small">toi</span>' : `${p.photo ? btn('photo', id, 'Retirer la photo') : ''}${btn('scores', id, 'Scores à zéro')}${own ? btn('rename', id, 'Forcer un nouveau pseudo') : ''}${banned ? btn('unban', id, 'Lever la suspension') : btn('ban', id, 'Suspendre', true, p.pseudo)}${btn('delete', id, 'Supprimer', true)}`}</div></td></tr>`; }).join('') || '<tr><td colspan="6" class="muted">Aucun joueur.</td></tr>'}
+      </tbody></table></div>` : ''}
+    ${ADM.tab === 'chat' ? `
+      <div class="glass tablewrap"><table class="lb adm-table"><tbody>${msgs.slice(0, 80).map(m => `<tr><td class="muted small">${new Date(m.t).toLocaleString('fr-FR', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}</td><td>${nameHTML(m.pseudo, m.uid)}</td><td class="adm-msg">${esc(m.x)}</td><td><div class="adm-acts">${btn('msg', m.uid, 'Supprimer', true, m.t)}</div></td></tr>`).join('') || '<tr><td class="muted">Aucun message.</td></tr>'}</tbody></table></div>` : ''}
+    ${ADM.tab === 'pseudos' ? `
+      <p class="muted">Chaque pseudo appartient à un seul compte. « Réservé » : bloqué après un changement forcé, personne ne peut le reprendre tant que tu ne le libères pas.</p>
+      <div class="glass tablewrap"><table class="lb adm-table"><thead><tr><th>Pseudo</th><th>Propriétaire</th><th>Depuis</th><th></th></tr></thead><tbody>${names.sort((a, b) => (b.at || 0) - (a.at || 0)).map(n => `<tr><td><b>${esc(n.pseudo || n.key)}</b></td><td class="muted small mono">${n.uid === '__reserve__' ? 'réservé' : esc(String(n.uid).slice(0, 10)) + '…'}</td><td class="muted small">${n.at ? new Date(n.at).toLocaleDateString('fr-FR') : ''}</td><td><div class="adm-acts">${n.uid === '__reserve__' ? btn('free', n.key, 'Libérer') : ''}</div></td></tr>`).join('') || '<tr><td class="muted">Aucun pseudo.</td></tr>'}</tbody></table></div>` : ''}
+    ${ADM.tab === 'site' ? `
+      <div class="glass panel">
+        <h3>Annonce sur le site</h3>
+        <p class="muted small">Un bandeau affiché en haut de toutes les pages pour tous les joueurs (280 caractères).</p>
+        <textarea id="admAnn" maxlength="280" rows="3" placeholder="Ex. : Nouveau mode Survie ! Qui tiendra le plus longtemps ?">${esc(CONFIG.announce || '')}</textarea>
+        <div class="actions"><button class="btn primary" data-act="adm-ann">Publier l’annonce</button><button class="btn" data-act="adm-ann-off">Retirer l’annonce</button></div>
+      </div>
+      <div class="glass panel">
+        <h3>${SEASON}</h3>
+        <p class="muted small">Fin le ${seasonEndLabel()} (${seasonLeft()}). La saison suivante démarre toute seule.</p>
+        <p class="muted small">Remise à zéro manuelle : efface les records, titres et défis de tous les joueurs. Les pseudos, niveaux, succès et photos restent.</p>
+        <div class="actions">${btn('reset-all', 'all', 'Remettre tous les scores à zéro', true)}</div>
+      </div>` : ''}
+  </section>`;
+  const qi = $('#admQ'); if (qi){ qi.addEventListener('input', () => { ADM.q = qi.value; clearTimeout(ADM.qt); ADM.qt = setTimeout(() => { renderAdmin().then(() => { const n = $('#admQ'); if (n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); }); }
+  pushPresence();
+}
+
 function renderCarnet(){
   VIEW = 'carnet'; stopGame(); if (GLOBE) GLOBE.stop();
   const p = getProg(), lv = levelOf(p.xp), prof = getProfile(), best = myBest(), ri = myTopRank();
@@ -2525,7 +2769,7 @@ function renderCarnet(){
   const date = t => new Date(t).toLocaleDateString('fr-FR', {day:'numeric', month:'short'}) + ' · ' + new Date(t).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
   app.innerHTML = `<section class="carnet">
     <div class="carnet-head">
-      <div class="ch-id">${prof ? avatarHTML(prof.pseudo, prof.color, ri) : ''}<div><h1>${prof ? nameHTML(prof.pseudo, DB.uid || prof.id) : 'Mon carnet'}</h1><p class="muted">Niveau ${lv.L} · ${levelName(lv.L)} · ${fmt(p.xp)} XP au total</p></div></div>
+      <div class="ch-id">${prof ? avatarHTML(prof.pseudo, prof.color, ri) : ''}<div><h1>${prof ? nameHTML(prof.pseudo, DB.uid || prof.id) : 'Mon carnet'}</h1><p class="muted">Niveau ${lv.L} · ${levelName(lv.L)} · ${fmt(p.xp)} XP au total</p>${ADMIN_ME ? '<button class="btn adm-btn small" data-act="admin" style="margin-top:8px">Panneau admin</button>' : ''}<button class="btn small" data-act="profile" style="margin-top:8px">Modifier ma photo</button></div></div>
       <div class="ch-lvl"><span class="lvl-big">${lv.L}</span><div class="xp-bar"><i style="width:${(lv.into / lv.need * 100).toFixed(1)}%"></i></div><small class="muted">${fmt(lv.need - lv.into)} XP avant le niveau ${lv.L + 1}</small></div>
     </div>
     <div class="carnet-stats">
@@ -3743,10 +3987,11 @@ async function renderEnd(){
       <p class="err" id="ierr"></p><button class="btn primary" type="submit">M’inscrire au classement</button></form>`;
     let color = COLORS[0];
     box.addEventListener('click', e => { const sw = e.target.closest('.sw'); if (sw){ color = sw.dataset.c; box.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', String(x === sw))); } });
-    $('#inlineReg').addEventListener('submit', e => {
+    $('#inlineReg').addEventListener('submit', async e => {
       e.preventDefault();
       const v = $('#ip').value.trim();
-      const ierr = pseudoError(v); if (ierr){ $('#ierr').textContent = ierr; return; }
+      const ierr = pseudoFormatError(v) || pseudoError(v); if (ierr){ $('#ierr').textContent = ierr; return; }
+      if (FS() && DB.uid){ const r = await claimName(v); if (r !== 'ok'){ $('#ierr').textContent = r === 'taken' ? `« ${v} » est déjà pris. Choisis un autre pseudo.` : 'Connexion impossible : réessaie dans un instant.'; return; } }
       store.set(LS.profile, {id:'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), pseudo:v.slice(0, 16), color});
       showSaved();
       pushPresence({m:g.mode.id, d:g.dk, sc:total, r:ri});
@@ -3864,6 +4109,18 @@ document.addEventListener('click', e => {
   else if (a === 'mode') startGame(b.dataset.id);
   else if (a === 'daily') startGame(dailyInfo().mode.id, true);
   else if (a === 'carnet') renderCarnet();
+  else if (a === 'admin') renderAdmin();
+  else if (a === 'adm-tab'){ ADM.tab = b.dataset.v; ADM.confirm = null; renderAdmin(); }
+  else if (a === 'adm'){
+    if (ADM.busy) return;
+    const k = b.dataset.k;
+    if (ADM.confirm !== k){ ADM.confirm = k; renderAdmin(); return; }
+    const [kind, uid, ...rest] = k.split(':'); const extra = rest.join(':');
+    admAction(kind, uid, kind === 'msg' ? +extra : extra);
+  }
+  else if (a === 'adm-ann') admAction('announce', '', ($('#admAnn') || {}).value || '');
+  else if (a === 'adm-ann-off') admAction('announce', '', '');
+  else if (a === 'ann-close'){ store.set('ga2-ann-seen', CONFIG.announce || ''); renderAnnounce(); }
   else if (a === 'choice') chooseFlag(b.dataset.k);
   else if (a === 'guess'){ if (G && G.guess && !G.answered) onPick(G.guess.ll, null, G.guess.sp); }
   else if (a === 'step'){ if (G && !G.answered && EXP) EXP.step(b.dataset.dir); }

@@ -4,23 +4,52 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && request.auth.uid in ['J332rLInfGPex6kaqLo6RwIQQdd2']; }
-    // Le pseudo « Nitrox » est réservé à l'administrateur.
-    function pseudoOk() { return isAdmin() || !request.resource.data.pseudo.lower().matches('^nitrox$'); }
+    function notBanned() { return !exists(/databases/$(database)/documents/bans/$(request.auth.uid)); }
+    // Le pseudo écrit doit être celui que ce compte a réservé (un pseudo = un seul compte, définitif).
+    function ownsPseudo() { return request.resource.data.pseudo.lower() == get(/databases/$(database)/documents/owners/$(request.auth.uid)).data.key; }
+    function photoOk() { return !('photo' in request.resource.data)
+      || (request.resource.data.photo is string && request.resource.data.photo.size() < 16000
+          && request.resource.data.photo.matches('^data:image/(jpeg|webp);base64,[A-Za-z0-9+/=]+$')); }
 
-    // Scores : tout le monde lit, chacun n'écrit que sa propre fiche.
+    // Fiches joueurs : tout le monde lit, chacun n'écrit que la sienne ; l'admin peut modérer.
     match /players/{uid} {
       allow read: if true;
-      allow write: if signedIn() && request.auth.uid == uid
-                   && request.resource.data.pseudo is string && request.resource.data.pseudo.size() <= 16 && pseudoOk();
+      allow write: if isAdmin() || (signedIn() && request.auth.uid == uid && notBanned()
+                   && request.resource.data.pseudo is string && request.resource.data.pseudo.size() <= 16
+                   && ownsPseudo() && photoOk());
       allow delete: if isAdmin();
     }
     // Chat : un document par joueur avec ses 30 derniers messages.
     match /chat/{uid} {
       allow read: if true;
-      allow write: if signedIn() && request.auth.uid == uid
+      allow write: if isAdmin() || (signedIn() && request.auth.uid == uid && notBanned()
                    && request.resource.data.msgs is list && request.resource.data.msgs.size() <= 30
-                   && (!('pseudo' in request.resource.data) || pseudoOk());
+                   && (!('pseudo' in request.resource.data) || ownsPseudo()));
       allow delete: if isAdmin();
+    }
+    // Pseudos réservés : la clé est le pseudo en minuscules, créée une seule fois avec la fiche « owners ».
+    match /names/{key} {
+      allow read: if true;
+      allow create: if isAdmin() || (signedIn() && notBanned()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.pseudo is string
+                    && request.resource.data.pseudo.size() >= 3 && request.resource.data.pseudo.size() <= 16
+                    && key == request.resource.data.pseudo.lower()
+                    && getAfter(/databases/$(database)/documents/owners/$(request.auth.uid)).data.key == key);
+      allow update, delete: if isAdmin();
+    }
+    // Un compte = un seul pseudo, jamais modifiable par le joueur.
+    match /owners/{uid} {
+      allow read: if true;
+      allow create: if isAdmin() || (signedIn() && request.auth.uid == uid && notBanned()
+                    && request.resource.data.key is string
+                    && getAfter(/databases/$(database)/documents/names/$(request.resource.data.key)).data.uid == uid);
+      allow update, delete: if isAdmin();
+    }
+    // Comptes suspendus : seul l'admin écrit.
+    match /bans/{uid} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
     // Joueurs en ligne : un document par onglet ouvert.
     match /presence/{id} {
@@ -28,7 +57,7 @@ service cloud.firestore {
       allow write: if signedIn() && id.matches(request.auth.uid + '_.*');
       allow delete: if isAdmin();
     }
-    // Liste des admins (badge certifié) : seul l'admin peut la modifier.
+    // Réglages du site (annonce, liste des admins) : seul l'admin écrit.
     match /meta/{doc} {
       allow read: if true;
       allow write: if isAdmin();
