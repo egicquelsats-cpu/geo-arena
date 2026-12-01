@@ -8,7 +8,7 @@
 <meta name="description" content="Latitudo : jeu de géographie gratuit. Régions, départements et villes de France, pays et capitales du monde sur de vraies cartes. Chrono, combos, rangs de Bronze à Légende et classement en direct.">
 <meta name="keywords" content="jeu de géographie, quiz géographie, départements français, régions de France, capitales du monde, capitales européennes, pays du monde, carte interactive">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#061A23">
+<meta name="theme-color" content="#163A8C">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="site.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -32,7 +32,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <style>
@@ -1004,20 +1004,188 @@ tr.banned{opacity:.6}
 .ptitle.tmaster{font-family:var(--display);font-weight:800;font-size:.8rem;letter-spacing:.02em;text-transform:none;color:#1a1200;border:0;background:linear-gradient(90deg,#FFC145,#FFF1B0,#7FD6C8,#FFC145);background-size:300% 100%;animation:mastershine 3s linear infinite;box-shadow:0 0 12px rgba(255,193,69,.45)}
 @keyframes mastershine{to{background-position:300% 0}}
 @media (prefers-reduced-motion:reduce){.ptitle.tmaster{animation:none}}
+
+/* =====================================================================
+   Identité « Cyanotype » : bleu de Prusse, tracés blancs, balise fluo
+   ===================================================================== */
+:root{
+  --deep:#0B2160; --sea:#163A8C; --sea-2:#1D47A6; --cy:#163A8C;
+  --ink:#F4F7FF; --muted:#B4C3F2; --faint:rgba(255,255,255,.12); --line:rgba(255,255,255,.34); --contour:rgba(255,255,255,.55);
+  --accent:#E6FF4F; --accent-2:#F2FF9A; --accent-ink:#0B2160; --cyan:#9FE7FF; --gold:#E6FF4F; --good:#55F0B0; --bad:#FF6B57;
+  --glass:#14348A; --land:#F4F7FF; --land-hi:#FFFFFF; --coast:#163A8C;
+  --display:"Archivo","Arial",sans-serif; --body:"Archivo","Arial",sans-serif; --sans:"Archivo","Arial",sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+html{background:#163A8C}
+body{font-family:var(--body);background-color:#163A8C;
+  background-image:linear-gradient(rgba(255,255,255,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.075) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px),radial-gradient(1200px 800px at 80% 0%,#1E4AB0,transparent 70%);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px,100% 100%;background-attachment:fixed;background-position:-1px -1px;background-repeat:repeat,repeat,repeat,repeat,no-repeat}
+.kin span:last-child{color:#fff;-webkit-text-stroke:0}
+.kin span:last-child:hover{color:var(--accent)}
+h1,h2,h3,.brand,.q-prompt,.zt-txt b,.daily h2,.sec-head h2,.atlas-head h2{font-family:var(--display);font-stretch:118%;letter-spacing:-.01em}
+.glass,.panel,.qcard,.scard,.res,.how-item,.rw,.tablewrap,.carnet-stats,.ach,.rec,.xp-strip,.modal .box,.chat{background:#14348A!important;border:1.5px solid rgba(255,255,255,.38)!important;border-radius:6px!important;box-shadow:6px 6px 0 rgba(11,33,96,.55)!important;backdrop-filter:none!important}
+.top::before{background:rgba(22,58,140,.92);border-bottom:1.5px solid rgba(255,255,255,.3);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;color:#fff}
+.brand .logo{width:40px;height:36px;color:#fff;overflow:visible}
+.brand .logo-eq{stroke-dasharray:40;stroke-dashoffset:0;transition:stroke-dashoffset .6s}
+.brand:hover .logo-eq{animation:eqdraw .8s ease}
+.brand:hover .logo-dot{animation:dotpulse .8s ease}
+@keyframes eqdraw{0%{stroke-dashoffset:40}100%{stroke-dashoffset:0}}
+@keyframes dotpulse{50%{transform:translateX(3px);r:4.4}}
+.wordmark{font-family:var(--display);font-weight:850;font-stretch:125%;font-size:1.25rem;letter-spacing:.06em;text-transform:uppercase}
+.btn{border-radius:999px;border:1.5px solid rgba(255,255,255,.75);background:transparent;color:#fff;font-weight:650;box-shadow:none}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:4px 4px 0 #0B2160}
+.btn.primary:hover{background:var(--accent-2);transform:translate(-1px,-1px);box-shadow:5px 5px 0 #0B2160}
+.btn.primary:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0B2160}
+.season-pill{background:var(--accent)!important;color:var(--accent-ink)!important;font-family:var(--display)!important;font-stretch:118%!important;border-radius:999px!important}
+.mono{font-family:var(--mono)}
+
+/* Héros */
+.cy-hero{position:relative;display:block;min-height:min(86vh,820px);padding:46px 0 30px;overflow:visible}
+.cy-globe{position:absolute;right:-6%;top:-20px;width:min(64vw,760px);aspect-ratio:1;z-index:0;pointer-events:auto}
+.cy-globe canvas{width:100%;height:100%;display:block;cursor:grab}
+.cy-coords{position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;margin:0 0 10px;padding:6px 12px;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;font-family:var(--mono);font-size:.82rem;color:var(--muted);background:rgba(11,33,96,.5)}
+.cy-coords .cy-dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.cy-coords:has(.live){color:#fff}.cy-coords:has(.live) .cy-dot{background:var(--accent);box-shadow:0 0 0 4px rgba(230,255,79,.25)}
+.kin{position:relative;z-index:1;margin:0;font-family:var(--display);font-weight:900;font-size:clamp(4rem,14.5vw,13.5rem);line-height:.82;letter-spacing:-.02em;color:#fff;display:flex;flex-wrap:nowrap;user-select:none;mix-blend-mode:normal}
+.kin span{display:inline-block;font-stretch:125%;animation:kinIn 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k) * 70ms);transition:font-stretch .35s cubic-bezier(.2,.8,.2,1),color .2s,transform .35s}
+.kin span:hover{font-stretch:62%;color:var(--accent);transform:translateY(-.06em)}
+@keyframes kinIn{0%{font-stretch:62%;opacity:0;transform:translateY(.35em)}60%{opacity:1}100%{font-stretch:125%;transform:none}}
+.cy-under{position:relative;z-index:2;max-width:560px;margin-top:26px}
+.cy-hero .lede{font-size:1.15rem;color:#E1E8FF;line-height:1.5;margin:0 0 22px;animation:fadein .8s .7s both}
+.cy-hero .hero-cta{animation:fadein .8s .85s both}
+.cy-hero .hero-me{animation:fadein .8s 1s both}
+.cy-hero .hero-season{position:relative;z-index:2;margin:26px 0 0;color:var(--muted);display:flex;align-items:center;gap:10px}
+.hero-txt,.globe-wrap{display:none}
+
+/* Carte d'embarquement */
+.pass{--gx:50%;--gy:50%;display:grid;grid-template-columns:minmax(0,1fr) 230px;border-radius:14px;overflow:hidden;color:#0B2160;background:radial-gradient(500px 300px at var(--gx) var(--gy),rgba(255,255,255,.9),transparent 70%),#F4F7FF;box-shadow:10px 10px 0 #0B2160;transition:transform .2s ease-out;transform-style:preserve-3d;will-change:transform}
+.pass-main{padding:22px 26px;position:relative}
+.pass-top{display:flex;justify-content:space-between;font-weight:700;font-size:.86rem;color:#3B57A8;border-bottom:1.5px dashed rgba(11,33,96,.3);padding-bottom:10px}
+.pass-route{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:end;margin:16px 0 14px}
+.pass-route small,.pass-meta small{display:block;font-size:.74rem;color:#5B6FA8;font-weight:600}
+.pass-route b{display:block;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:clamp(1.6rem,3.4vw,2.6rem);line-height:.95;color:#0B2160}
+.pass-route .to{text-align:right}
+.pass-plane{width:100%;height:24px;color:#163A8C;margin-bottom:8px}
+.pass-plane .pp{animation:fly 4s ease-in-out infinite}
+@keyframes fly{0%{transform:translateX(-130px);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(6px);opacity:0}}
+.pass-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border-top:1.5px dashed rgba(11,33,96,.3);padding-top:12px}
+.pass-meta b{font-family:var(--mono);font-size:1rem;color:#0B2160}
+.pass-note{margin:12px 0 0;font-size:.86rem;color:#3B57A8}
+.pass-stub{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:10px;padding:20px;background:#E6FF4F;border-left:2px dashed #0B2160}
+.pass-stub::before,.pass-stub::after{content:"";position:absolute;left:-13px;width:24px;height:24px;border-radius:50%;background:#163A8C}
+.pass-stub::before{top:-12px}.pass-stub::after{bottom:-12px}
+.stub-n{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;color:#0B2160}
+.stub-n b{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:2.6rem;line-height:1}
+.stub-score b{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:2rem;color:#0B2160}.stub-score small{margin-left:6px;color:#3B57A8}
+.pass-stub .btn{border-color:#0B2160;color:#0B2160}
+.pass-stub .btn.primary{background:#0B2160;color:#E6FF4F;border-color:#0B2160;box-shadow:none}
+.barcode{display:block;height:38px;margin-top:4px;background:repeating-linear-gradient(90deg,#0B2160 0 2px,transparent 2px 4px,#0B2160 4px 5px,transparent 5px 8px,#0B2160 8px 11px,transparent 11px 12px)}
+.daily-sec,.daily{display:none}
+
+/* Tableau des départs */
+.kin-h{font-family:var(--display);font-weight:900;font-stretch:125%;font-size:clamp(2.6rem,6vw,4.6rem);line-height:.88;margin:0 0 8px}
+.zone-tab{border-radius:8px;border:1.5px solid rgba(255,255,255,.45);background:rgba(11,33,96,.4)}
+.zone-tab .ref{border-radius:6px;width:auto;padding:0 8px;height:30px;border-color:#fff;color:#fff;font-weight:600}
+.zone-tab[aria-selected="true"]{background:#fff;border-color:#fff;color:#0B2160;box-shadow:5px 5px 0 #0B2160}
+.zone-tab[aria-selected="true"] .ref{background:#0B2160;color:var(--accent);border-color:#0B2160}
+.zone-tab[aria-selected="true"] small{color:#3B57A8}
+.zone-panel{border:1.5px solid rgba(255,255,255,.55);border-radius:8px;overflow:hidden;background:#0B2160;box-shadow:8px 8px 0 rgba(11,33,96,.6)}
+.dep-cols,.dep-row{display:grid;grid-template-columns:70px minmax(0,1.6fr) 110px 110px minmax(0,1fr) 150px;gap:14px;align-items:center;padding:0 18px}
+.dep-cols{padding-top:12px;padding-bottom:10px;font-size:.72rem;font-weight:700;color:#E6FF4F;border-bottom:1.5px solid rgba(255,255,255,.25);background:#0A1C52}
+.dep-group{display:flex;align-items:baseline;gap:12px;padding:16px 18px 8px;border-top:1.5px solid rgba(255,255,255,.18)}
+.dep-group:first-of-type{border-top:0}
+.dep-group .g-ref{font-family:var(--mono);color:var(--accent);font-size:.8rem}
+.dep-group b{font-family:var(--display);font-stretch:118%;font-weight:800;font-size:1.15rem}
+.dep-group small{color:var(--muted);font-size:.84rem}
+.dep-row{position:relative;width:100%;min-height:64px;border:0;border-top:1px solid rgba(255,255,255,.08);background:transparent;color:#fff;text-align:left;cursor:pointer;overflow:hidden;transition:background .2s}
+.dep-row:hover{background:#163A8C}
+.dep-row::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent);transform:scaleY(0);transition:transform .2s}
+.dep-row:hover::after{transform:scaleY(1)}
+.flap{display:inline-flex;font-family:var(--mono);font-weight:600;letter-spacing:.02em}
+.flap .fl{display:inline-block;min-width:.62em;text-align:center}
+.flap .fl.spin{color:var(--accent);animation:flp .08s linear}
+@keyframes flp{0%{transform:rotateX(70deg)}100%{transform:rotateX(0)}}
+.d-ref .flap{font-size:.95rem;color:var(--accent);background:#0A1C52;border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:3px 6px}
+.d-dest{display:flex;flex-direction:column;min-width:0}
+.d-dest b.flap{font-size:1.02rem;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.d-dest small{color:var(--muted);font-size:.84rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-type,.d-dur{font-size:.86rem;color:#DCE4FF}
+.d-rec{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--muted);border:0!important;padding:0!important;margin:0!important}
+.d-rec svg{width:26px;height:26px;flex:none}
+.d-go{justify-self:end;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1.5px solid #fff;font-weight:700;font-size:.86rem;transition:background .2s,color .2s}
+.d-go svg{width:18px;height:18px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.dep-row:hover .d-go{background:var(--accent);border-color:var(--accent);color:#0B2160}
+.dep-row:hover .d-go svg{transform:translateX(5px) rotate(-8deg)}
+.levels{border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:rgba(11,33,96,.5)}
+.diff.lvl[aria-pressed="true"]{background:#fff;color:#0B2160}
+.diff.lvl[aria-pressed="true"] .mult,.diff.lvl[aria-pressed="true"] .cap{color:#3B57A8}
+
+/* Rangs */
+.rw{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:18px!important}
+.rw .emblem{width:124px!important;height:124px!important;margin:-10px 0 0 -14px;transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.rw:hover .emblem{transform:rotate(-8deg) scale(1.08)}
+.rw b{font-family:var(--display);font-stretch:118%;font-weight:850;font-size:1.3rem}
+.rw-sym{font-weight:700;color:var(--accent)}
+.rw-mean{color:#E1E8FF;font-size:.92rem;line-height:1.35}
+.rw .thr{font-size:.78rem;color:var(--muted);margin-top:4px;text-align:left;font-family:var(--body)}
+.rw.cur{border-color:var(--accent)!important;box-shadow:6px 6px 0 #0B2160,0 0 0 3px rgba(230,255,79,.35)!important}
+.emblem .e-rays{transform-origin:50px 50px;animation:raysSpin 18s linear infinite}
+@keyframes raysSpin{to{transform:rotate(360deg)}}
+.emblem.t5,.emblem.t6,.emblem.t7{filter:drop-shadow(0 0 6px rgba(255,255,255,.35))}
+
+/* Jeu */
+.stage{background:#163A8C!important;border:1.5px solid rgba(255,255,255,.6)!important;border-radius:10px!important;box-shadow:8px 8px 0 #0B2160!important;
+  background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px)!important;background-size:40px 40px!important}
+.map .area{fill:#F4F7FF;stroke:#163A8C}
+.map .regline,.map .outline{stroke:#163A8C}
+.map .grat{stroke:rgba(255,255,255,.14)}
+.map .sphere{fill:rgba(11,33,96,.35);stroke:rgba(255,255,255,.5)}
+.map .nb{fill:rgba(255,255,255,.2);stroke:rgba(255,255,255,.4)}
+.map .area.target{fill:var(--accent);stroke:#0B2160;filter:none}
+.map .area.hit{fill:var(--good);stroke:#0B2160}
+.q-prompt .hl{color:var(--accent)}
+.lvl-badge{background:rgba(230,255,79,.16);border-color:rgba(230,255,79,.6);color:var(--accent)}
+.e-mini,.gc-mini{background:#0B2160}
+.mini .m-land{fill:#F4F7FF;stroke:#163A8C}
+.mini .m-hi,.mini .m-dot{fill:var(--accent)}
+.announce{background:var(--accent);color:#0B2160}
+.bottom-nav{background:rgba(22,58,140,.97)!important;border-top:1.5px solid rgba(255,255,255,.35)!important}
+.bottom-nav button{color:#DCE4FF}
+
+@media (max-width:980px){
+  .cy-hero{min-height:auto;padding-top:20px}
+  .cy-globe{position:relative;right:auto;top:auto;width:min(92vw,520px);margin:0 auto -60px;display:block}
+  .kin{font-size:clamp(3rem,15vw,8rem)}
+  .dep-cols{display:none}
+  .dep-row{grid-template-columns:62px minmax(0,1fr) auto;grid-template-areas:"ref dest go" "ref meta meta";row-gap:2px;padding:12px 14px}
+  .d-ref{grid-area:ref}.d-dest{grid-area:dest}.d-go{grid-area:go}
+  .d-type,.d-dur{display:none}
+  .d-rec{grid-area:meta}
+  .pass{grid-template-columns:1fr}
+  .pass-stub{border-left:0;border-top:2px dashed #0B2160}
+  .pass-stub::before,.pass-stub::after{display:none}
+  .pass-meta{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  .d-go{padding:6px 10px;font-size:0;gap:0}.d-go svg{width:20px;height:20px}
+  .d-dest b.flap{font-size:.9rem}
+  .pass-route{grid-template-columns:1fr}.pass-route .to{text-align:left}.pass-plane{display:none}
+}
+@media (prefers-reduced-motion:reduce){.kin span,.pass-plane .pp,.emblem .e-rays{animation:none}.kin span{font-stretch:125%}}
 </style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas><div class="aurora" aria-hidden="true"></div>
 <header class="top">
   <button class="brand" data-act="home" aria-label="Accueil Latitudo">
-    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs>
-      <linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD877"/><stop offset=".55" stop-color="#FFC145"/><stop offset="1" stop-color="#C98A12"/></linearGradient>
-      <linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17566A"/><stop offset="1" stop-color="#06202A"/></linearGradient></defs>
-      <path d="M20 2 L36 11 V29 L20 38 L4 29 V11 Z" fill="url(#lgA)"/>
-      <path d="M20 6 L32.5 13 V27 L20 34 L7.5 27 V13 Z" fill="url(#lgB)"/>
-      <circle cx="20" cy="20" r="8.5" fill="none" stroke="#7FD6C8" stroke-width="1.4"/><ellipse cx="20" cy="20" rx="3.6" ry="8.5" fill="none" stroke="#7FD6C8" stroke-width="1" opacity=".7"/><path d="M11.5 20 H28.5" stroke="#7FD6C8" stroke-width="1" opacity=".7"/>
-      <path d="M20 9.5c-2.7 0-4.7 2-4.7 4.6 0 3.4 4.7 8.4 4.7 8.4s4.7-5 4.7-8.4c0-2.6-2-4.6-4.7-4.6z" fill="#ffb547" stroke="#050d22" stroke-width="1.2"/><circle cx="20" cy="14" r="1.6" fill="#050d22"/></svg>
-    <span>LATI<em>TUDO</em></span>
+    <svg class="logo" viewBox="0 0 44 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="2.4"/>
+      <path d="M8.6 12.5 Q20 9.6 31.4 12.5 M8.6 27.5 Q20 30.4 31.4 27.5" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
+      <path class="logo-eq" d="M3 20 H39" stroke="#E6FF4F" stroke-width="3.4" stroke-linecap="round"/>
+      <circle class="logo-dot" cx="39" cy="20" r="3.4" fill="#E6FF4F"/>
+    </svg>
+    <span class="wordmark">Latitudo</span>
   </button>
   <nav class="nav">
     <button class="btn hide-s" data-act="play">Jouer</button>
@@ -1704,104 +1872,74 @@ function starPts(n, R, r, cx = 50, cy = 50, rot = -90){
 }
 /* Emblèmes de compétition : métal biseauté, ailes, gemme, couronne selon le rang.
    m = 4 teintes de métal (clair, moyen, sombre, reflet), g = gemme. */
-const TIERS = [
-  {m:['#ffd9b5','#d0864c','#6b3212','#f0b07c'], g:['#ffe2c7','#ff8a3d'], shape:'shield', wings:0, icon:'chev'},
-  {m:['#ffffff','#c9d2de','#6a768a','#eef2f8'], g:['#ffffff','#9fc4ff'], shape:'shield', wings:1, icon:'chev'},
-  {m:['#fff4b0','#f2b928','#8a5806','#ffe079'], g:['#fffbe0','#ffcf3d'], shape:'shield', wings:2, icon:'star', laurel:true},
-  {m:['#e8fffb','#63d9c9','#14625d','#b0f5ec'], g:['#ffffff','#5ff0ff'], shape:'hex', wings:2, icon:'gem'},
-  {m:['#eaf4ff','#6eaaff','#173a99','#b3d4ff'], g:['#ffffff','#7cc0ff'], shape:'gem', wings:3, icon:'facets'},
-  {m:['#f3e6ff','#aa78ff','#43169c','#d6bbff'], g:['#ffffff','#c79bff'], shape:'crest', wings:3, icon:'compass', crown:1},
-  {m:['#ffe3ea','#ff4f80','#7d0c2e','#ffa0b8'], g:['#ffffff','#ff7aa0'], shape:'crest', wings:4, icon:'compass', crown:2},
-  {m:['#fff8c8','#ffb21f','#a43400','#ffe485'], g:['#ffffff','#ffd86b'], shape:'crest', wings:4, icon:'compass', crown:3, rays:true, prism:true}
+/* Emblèmes : la progression d'un explorateur, un instrument par rang */
+const MEDALS = [
+  {sym:'La Boussole',       mean:'Tu trouves ton nord.',                  m:['#FFE0BE','#D08A4E','#6A3413','#F3B37B'], frame:'coin'},
+  {sym:'La Longue-vue',     mean:'Tu vois plus loin que l’horizon.',       m:['#FFFFFF','#C9D2DF','#5F6B80','#EEF2F8'], frame:'milled'},
+  {sym:'Le Sextant',        mean:'Tu fais le point grâce aux étoiles.',    m:['#FFF6C0','#F2BA2A','#8A5806','#FFE07A'], frame:'rose'},
+  {sym:'La Rose des vents', mean:'Toutes les directions t’obéissent.',     m:['#E6FFFA','#5FD6C6','#125E58','#B0F5EC'], frame:'octo'},
+  {sym:'La Sphère armillaire', mean:'Tu comprends la mécanique du monde.', m:['#EAF3FF','#6AA8FF','#163A99','#B6D6FF'], frame:'gem'},
+  {sym:'La Caravelle',      mean:'Tu pars là où la carte s’arrête.',       m:['#F3E7FF','#A877FF','#42179A','#D8BEFF'], frame:'laurel'},
+  {sym:'L’Étoile polaire',  mean:'Les autres se guident sur toi.',         m:['#FFE4EB','#FF5283','#7C0C2E','#FFA3BA'], frame:'star'},
+  {sym:'Atlas',             mean:'Tu portes le monde sur tes épaules.',    m:['#FFF8C8','#FFB21F','#A43400','#FFE485'], frame:'sun'}
 ];
-const SHAPES = {
-  shield:'M50 10 L80 21 V47 C80 68 66 82 50 91 C34 82 20 68 20 47 V21 Z',
-  hex:'M50 8 L82 26 V64 L50 92 L18 64 V26 Z',
-  gem:'M33 13 H67 L87 40 L50 93 L13 40 Z'
-};
-function emblem(i, div = 0){
-  const T = TIERS[i] || TIERS[0], id = 'em' + (EID++);
-  const [m0, m1, m2, m3] = T.m;
-  const shape = T.shape === 'crest' ? null : SHAPES[T.shape];
-  const crestPts = starPts(12, 45, 37, 50, 52, -90);
-  const outer = shape ? `<path d="${shape}"` : `<polygon points="${crestPts}"`;
-  const inner = (fill, extra = '') => shape
-    ? `<path d="${shape}" transform="translate(50 52) scale(.76) translate(-50 -52)" fill="${fill}" ${extra}/>`
-    : `<polygon points="${crestPts}" transform="translate(50 52) scale(.76) translate(-50 -52)" fill="${fill}" ${extra}/>`;
-  const defs = `<defs>
-    <linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m0}"/><stop offset=".38" stop-color="${m1}"/><stop offset=".72" stop-color="${m2}"/><stop offset="1" stop-color="${m3}"/></linearGradient>
-    <linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${m2}"/><stop offset="1" stop-color="#070b18"/></linearGradient>
-    <radialGradient id="${id}g" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="${T.g[0]}"/><stop offset=".55" stop-color="${T.g[1]}"/><stop offset="1" stop-color="${m2}"/></radialGradient>
-    <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    ${T.prism ? `<linearGradient id="${id}p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6b0"/><stop offset=".3" stop-color="#ff9d2e"/><stop offset=".55" stop-color="#ff4f8a"/><stop offset=".8" stop-color="#7d6bff"/><stop offset="1" stop-color="#4fd8ff"/></linearGradient>` : ''}
-  </defs>`;
-  // rayons (Légende)
-  let rays = '';
-  if (T.rays){
-    let r = '';
-    for (let k = 0; k < 16; k++){
-      const a = k * Math.PI / 8, a1 = a - .07, a2 = a + .07;
-      r += `<path d="M${(50 + 26 * Math.cos(a1)).toFixed(1)} ${(52 + 26 * Math.sin(a1)).toFixed(1)} L${(50 + 64 * Math.cos(a)).toFixed(1)} ${(52 + 64 * Math.sin(a)).toFixed(1)} L${(50 + 26 * Math.cos(a2)).toFixed(1)} ${(52 + 26 * Math.sin(a2)).toFixed(1)} Z"/>`;
-    }
-    rays = `<g class="e-rays" fill="url(#${id}p)" opacity=".75">${r}</g>`;
+const TIERS = MEDALS;
+const PT = (n, ro, ri, cx = 50, cy = 50, rot = -90) => Array.from({length:n * 2}, (_, k) => { const a = (rot + k * 180 / n) * Math.PI / 180, r = k % 2 ? ri : ro; return (cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1); }).join(' ');
+const POLY = (n, r, rot = -90) => Array.from({length:n}, (_, k) => { const a = (rot + k * 360 / n) * Math.PI / 180; return (50 + r * Math.cos(a)).toFixed(1) + ',' + (50 + r * Math.sin(a)).toFixed(1); }).join(' ');
+function glyph(i, ink, acc){
+  const W = '#fff', st = `stroke="${W}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
+  switch (i){
+    case 0: return `<circle cx="50" cy="50" r="19" ${st}/><path d="M50 26v5M50 69v5M26 50h5M69 50h5" ${st}/><path d="M50 33 L56 50 L50 67 L44 50Z" fill="${W}"/><path d="M50 33 L56 50 L44 50Z" fill="#FF5A4E"/><circle cx="50" cy="50" r="2.6" fill="${ink}"/>`;
+    case 1: return `<g transform="rotate(-26 50 48)"><rect x="25" y="42" width="17" height="12" rx="2" fill="${W}"/><rect x="41" y="40.5" width="19" height="15" rx="2" fill="${W}"/><rect x="59" y="38.5" width="13" height="19" rx="2.5" fill="${acc}" stroke="${W}" stroke-width="2"/><path d="M27 48h13M43 48h15" stroke="${ink}" stroke-width="1.4" opacity=".5"/></g><path d="M51 58 L40 76 M51 58 L51 78 M51 58 L62 76" ${st}/>`;
+    case 2: return `<path d="M50 25 L31 66 M50 25 L69 66" ${st}/><path d="M31 66 A40 40 0 0 0 69 66" ${st}/><path d="M31 66 A40 40 0 0 0 69 66" stroke="${W}" stroke-width="7" stroke-dasharray="1 3.2" fill="none" opacity=".7"/><path d="M50 25 L60 69" stroke="${acc}" stroke-width="3" stroke-linecap="round"/><rect x="45" y="20" width="10" height="7" rx="1.5" fill="${W}"/><rect x="33" y="40" width="11" height="5" rx="1.5" fill="${W}" transform="rotate(-20 38 42)"/>`;
+    case 3: return `<polygon points="${PT(4, 15, 4, 50, 50, -45)}" fill="${W}" opacity=".45"/><polygon points="${PT(4, 26, 6.5)}" fill="${W}"/><path d="M50 24 L56.5 50 L50 76Z M24 50 L50 43.5 L76 50Z" fill="${acc}" opacity=".9"/><circle cx="50" cy="50" r="3" fill="${ink}"/>`;
+    case 4: return `<circle cx="50" cy="48" r="19" ${st}/><ellipse cx="50" cy="48" rx="19" ry="6.5" ${st} transform="rotate(-22 50 48)"/><ellipse cx="50" cy="48" rx="6.5" ry="19" ${st}/><path d="M40 25 L60 71" stroke="${acc}" stroke-width="2.6" stroke-linecap="round"/><circle cx="50" cy="48" r="4.5" fill="${acc}"/><path d="M42 76 H58 M50 67 V76" ${st}/>`;
+    case 5: return `<path d="M50 28 V62" ${st}/><path d="M50 27 L60 29.5 L50 32Z" fill="#FF5A4E"/><path d="M52 33 Q68 39 52 46Z M52 48 Q71 54 52 61Z" fill="${W}"/><path d="M48 36 Q35 44 48 54Z" fill="${acc}"/><path d="M27 62 H73 L65 72 H35Z" fill="${W}"/><path d="M26 78 q6 -4 12 0 t12 0 t12 0 t12 0" ${st} stroke-width="2"/>`;
+    case 6: return `<path d="M34 70 L40 62 L48 64 L56 58 L62 61" stroke="${W}" stroke-width="1.2" stroke-dasharray="2 2.5" fill="none" opacity=".75"/>${[[34,70],[40,62],[48,64],[56,58],[62,61]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="${W}"/>`).join('')}<polygon points="${PT(4, 25, 4.5, 50, 40)}" fill="${W}"/><polygon points="${PT(4, 11, 3, 50, 40, -45)}" fill="${acc}"/>`;
+    default: return `<circle cx="50" cy="38" r="15" fill="${acc}" stroke="${W}" stroke-width="2.4"/><ellipse cx="50" cy="38" rx="6" ry="15" fill="none" stroke="${W}" stroke-width="1.6"/><path d="M35 38 H65" stroke="${W}" stroke-width="1.6"/><circle cx="50" cy="61" r="4.6" fill="${W}"/><path d="M33 52 Q37 67 44 67 H56 Q63 67 67 52" ${st}/><path d="M44 67 L41 80 M56 67 L59 80" ${st}/>`;
   }
-  // ailes
-  let wings = '';
-  if (T.wings){
-    const n = T.wings + 1;
-    let f = '';
-    for (let k = 0; k < n; k++){
-      const ang = (-48 + k * (70 / Math.max(1, n - 1))) * Math.PI / 180;
-      const len = 30 + T.wings * 4 - k * 3.5;
-      const ax = 70, ay = 44 + k * 4;
-      const tx = ax + len * Math.cos(ang), ty = ay + len * Math.sin(ang);
-      const bx = ax + (len * .55) * Math.cos(ang + .32), by = ay + (len * .55) * Math.sin(ang + .32);
-      f += `<path d="M${ax} ${ay} L${tx.toFixed(1)} ${ty.toFixed(1)} L${bx.toFixed(1)} ${by.toFixed(1)} Z"/>`;
-    }
-    const wing = `<g fill="url(#${id}m)" stroke="${m2}" stroke-width="1.2" stroke-linejoin="round">${f}</g>`;
-    wings = `<g class="e-wings">${wing}<g transform="translate(100 0) scale(-1 1)">${wing}</g></g>`;
-  }
-  // lauriers (Or)
-  let laurel = '';
-  if (T.laurel){
-    for (let side = -1; side <= 1; side += 2) for (let k = 0; k < 5; k++){
-      const a = (115 + k * 17) * Math.PI / 180;
-      const x = 50 - side * 42 * Math.cos(a), y = 56 + 38 * Math.sin(a);
-      laurel += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="6" ry="2.8" transform="rotate(${side * (60 - k * 18)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#${id}m)" stroke="${m2}" stroke-width=".8"/>`;
-    }
-  }
-  // icône centrale
-  const ic = {
-    chev:`<path d="M38 50 L50 60 L62 50" fill="none" stroke="url(#${id}g)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 40 L50 50 L62 40" fill="none" stroke="url(#${id}g)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="${i >= 1 ? 1 : .35}"/>`,
-    star:`<polygon points="${starPts(5, 15, 6.5, 50, 53)}" fill="url(#${id}g)" stroke="#fff" stroke-opacity=".6" stroke-width="1"/>`,
-    gem:`<path d="M50 36 L63 52 L50 68 L37 52 Z" fill="url(#${id}g)" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/><path d="M37 52 H63 M50 36 V68" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>`,
-    facets:`<path d="M40 40 H60 L68 50 L50 70 L32 50 Z" fill="url(#${id}g)" stroke="#fff" stroke-opacity=".7" stroke-width="1.2" stroke-linejoin="round"/><path d="M32 50 H68 M40 40 L45 50 L50 40 L55 50 L60 40 M45 50 L50 70 L55 50" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>`,
-    compass:`<circle cx="50" cy="52" r="17" fill="#070b18" fill-opacity=".55" stroke="url(#${id}g)" stroke-width="1.5"/><polygon points="${starPts(4, 15, 4, 50, 52)}" fill="url(#${id}g)"/><polygon points="${starPts(4, 9, 2.5, 50, 52, -45)}" fill="#fff" fill-opacity=".75"/>`
-  }[T.icon];
-  // couronne
-  let crown = '';
-  if (T.crown){
-    const h = 8 + T.crown * 3;
-    const top = 12 - h;
-    crown = `<g class="e-crown"><path d="M32 14 L35 ${top + 4} L42 ${top + 9} L50 ${top} L58 ${top + 9} L65 ${top + 4} L68 14 Z" fill="url(#${id}m)" stroke="${m2}" stroke-width="1.3" stroke-linejoin="round"/>
-      <circle cx="50" cy="${top + 1}" r="2.6" fill="url(#${id}g)" stroke="#fff" stroke-width=".6"/>${T.crown >= 2 ? `<circle cx="35" cy="${top + 4}" r="1.9" fill="url(#${id}g)"/><circle cx="65" cy="${top + 4}" r="1.9" fill="url(#${id}g)"/>` : ''}</g>`;
-  }
-  // divisions (III = 1 losange, I = 3)
-  let pips = '';
-  if (div){
-    const filled = 4 - div;
-    for (let k = 0; k < 3; k++){
-      const x = 38 + k * 12;
-      pips += `<path d="M${x} 101 L${x + 4.5} 105.5 L${x} 110 L${x - 4.5} 105.5 Z" fill="${k < filled ? `url(#${id}g)` : '#0b1224'}" stroke="${m1}" stroke-width="1.2"/>`;
-    }
-  }
-  const rim = T.prism ? `url(#${id}p)` : m3;
-  return `<svg class="emblem t${i}" viewBox="-14 -16 128 130" aria-hidden="true">${defs}${rays}${wings}${laurel}
-    ${outer} fill="url(#${id}m)" stroke="${rim}" stroke-width="${T.prism ? 3 : 2}" stroke-linejoin="round"/>
-    ${inner(`url(#${id}d)`, `stroke="${m3}" stroke-opacity=".8" stroke-width="2"`)}
-    ${ic}${crown}
-    ${outer} fill="url(#${id}s)" pointer-events="none"/>${pips}</svg>`;
 }
+function emblem(i, div = 0){
+  const T = MEDALS[i] || MEDALS[0], id = 'em' + (EID++);
+  const [m0, m1, m2, m3] = T.m, ink = '#0B2160';
+  const defs = `<defs>
+    <linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m0}"/><stop offset=".45" stop-color="${m1}"/><stop offset="1" stop-color="${m2}"/></linearGradient>
+    <radialGradient id="${id}f" cx=".4" cy=".32" r=".8"><stop offset="0" stop-color="${m1}"/><stop offset=".55" stop-color="${m2}"/><stop offset="1" stop-color="${ink}"/></radialGradient>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${id}p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF6B0"/><stop offset=".33" stop-color="#FFB21F"/><stop offset=".66" stop-color="#FF5283"/><stop offset="1" stop-color="#9FE7FF"/></linearGradient>
+  </defs>`;
+  const M = `url(#${id}m)`, F = `url(#${id}f)`, S = `url(#${id}s)`;
+  let back = '', frame = '', face = '', top = '';
+  const coin = (r = 40, rf = 32) => { frame = `<circle cx="50" cy="50" r="${r}" fill="${M}" stroke="${m3}" stroke-width="1.5"/>`; face = `<circle cx="50" cy="50" r="${rf}" fill="${F}" stroke="${m3}" stroke-opacity=".7" stroke-width="1.5"/>`; };
+  switch (T.frame){
+    case 'coin': coin(); break;
+    case 'milled': coin(39, 31); back = `<polygon points="${PT(36, 44, 40)}" fill="${M}" stroke="${m2}" stroke-width=".8"/>`; break;
+    case 'rose': coin(37, 30); back = `<polygon points="${PT(8, 50, 30)}" fill="${M}" stroke="${m2}" stroke-width="1" opacity=".95"/>`; break;
+    case 'octo': frame = `<polygon points="${POLY(8, 43, -67.5)}" fill="${M}" stroke="${m3}" stroke-width="1.5"/>`; face = `<polygon points="${POLY(8, 34, -67.5)}" fill="${F}" stroke="${m3}" stroke-opacity=".7" stroke-width="1.5"/>`; back = `<polygon points="${PT(4, 52, 30, 50, 50, -90)}" fill="${M}" opacity=".7"/>`; break;
+    case 'gem': frame = `<polygon points="50,4 90,30 78,90 22,90 10,30" fill="${M}" stroke="${m3}" stroke-width="1.5" stroke-linejoin="round"/><path d="M50 4 L50 18 M90 30 L77 36 M78 90 L68 79 M22 90 L32 79 M10 30 L23 36" stroke="${m0}" stroke-width="1.2" opacity=".8"/>`; face = `<circle cx="50" cy="52" r="29" fill="${F}" stroke="${m3}" stroke-opacity=".7" stroke-width="1.5"/>`; break;
+    case 'laurel': {
+      coin(37, 30);
+      let lv = '';
+      for (let k = 0; k < 7; k++){ const a = (120 + k * 17) * Math.PI / 180, x = 50 + 45 * Math.cos(a), y = 50 + 45 * Math.sin(a), rot = (120 + k * 17) + 90;
+        lv += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.4" ry="8" transform="rotate(${rot - 25} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }
+      back = `<g fill="${M}" stroke="${m2}" stroke-width=".8">${lv}<g transform="translate(100 0) scale(-1 1)">${lv}</g></g><path d="M34 84 L26 102 L34 97 L38 104 L44 88Z M66 84 L74 102 L66 97 L62 104 L56 88Z" fill="${m1}" stroke="${m2}" stroke-width="1"/>`;
+      break; }
+    case 'star': frame = `<polygon points="${PT(8, 47, 36, 50, 50, -90)}" fill="${M}" stroke="${m3}" stroke-width="1.5" stroke-linejoin="round"/>`; face = `<circle cx="50" cy="50" r="30" fill="${F}" stroke="${m3}" stroke-opacity=".7" stroke-width="1.5"/>`;
+      back = `<g class="e-rays" opacity=".55"><polygon points="${PT(8, 58, 20, 50, 50, -67.5)}" fill="${M}"/></g>`; break;
+    default: {
+      frame = `<polygon points="${PT(8, 46, 36, 50, 50, -90)}" fill="${M}" stroke="url(#${id}p)" stroke-width="2.5" stroke-linejoin="round"/>`; face = `<circle cx="50" cy="50" r="30" fill="${F}" stroke="url(#${id}p)" stroke-width="2"/>`;
+      let r = ''; for (let k = 0; k < 24; k++){ const a = k * Math.PI / 12, a1 = a - .06, a2 = a + .06;
+        r += `<path d="M${(50 + 30 * Math.cos(a1)).toFixed(1)} ${(50 + 30 * Math.sin(a1)).toFixed(1)} L${(50 + (k % 2 ? 56 : 64) * Math.cos(a)).toFixed(1)} ${(50 + (k % 2 ? 56 : 64) * Math.sin(a)).toFixed(1)} L${(50 + 30 * Math.cos(a2)).toFixed(1)} ${(50 + 30 * Math.sin(a2)).toFixed(1)}Z"/>`; }
+      back = `<g class="e-rays" fill="url(#${id}p)" opacity=".8">${r}</g>`;
+      top = [36, 50, 64].map((x, k) => `<polygon points="${PT(5, k === 1 ? 7 : 5, k === 1 ? 3 : 2.2, x, k === 1 ? -6 : -1)}" fill="${m0}" stroke="${m2}" stroke-width=".8"/>`).join('');
+    }
+  }
+  let pips = '';
+  if (div){ const filled = 4 - div; for (let k = 0; k < 3; k++){ const x = 38 + k * 12; pips += `<path d="M${x} 99 L${x + 4.5} 103.5 L${x} 108 L${x - 4.5} 103.5 Z" fill="${k < filled ? m1 : ink}" stroke="${m0}" stroke-width="1.2"/>`; } }
+  const shine = T.frame === 'gem' ? `<polygon points="50,4 90,30 78,90 22,90 10,30" fill="${S}"/>` : T.frame === 'octo' ? `<polygon points="${POLY(8, 43, -67.5)}" fill="${S}"/>` : T.frame === 'star' || T.frame === 'sun' ? `<polygon points="${PT(8, 46, 36)}" fill="${S}"/>` : `<circle cx="50" cy="50" r="38" fill="${S}"/>`;
+  return `<svg class="emblem t${i}" viewBox="-14 -16 128 130" role="img" aria-label="${RANKS[i] ? RANKS[i].n : ''} · ${T.sym}">${defs}${back}${frame}${face}${glyph(i, ink, m3)}<g pointer-events="none">${shine}</g>${top}${pips}</svg>`;
+}
+
 function rankFull(score){
   const i = rankIdx(score), r = RANKS[i], nx = RANKS[i + 1];
   let div = 0;
@@ -1829,8 +1967,9 @@ function pastTitlesHTML(titles, max = 3){
   return Object.entries(titles || {}).map(([k, v]) => [+k, v]).filter(([k, v]) => k < SEASON_NUM && v >= 5)
     .sort((a, b) => b[0] - a[0]).slice(0, max).map(([k, v]) => titleHTML(v, k).replace('class="ptitle', 'class="ptitle past')).join('');
 }
-const REWARDS = ['Emblème Bronze', 'Cadre d’avatar argenté', 'Cadre doré et lauriers', 'Cadre platine', 'Cadre diamant scintillant',
+const REWARDS_OLD = ['Emblème Bronze', 'Cadre d’avatar argenté', 'Cadre doré et lauriers', 'Cadre platine', 'Cadre diamant scintillant',
   `Titre « Master · ${SEASON} » bleu`, `Titre « Grand Master · ${SEASON} » rose`, `Titre « Légende · ${SEASON} » rouge et cadre légendaire`];
+const REWARDS = ['Ta première médaille', 'Cadre d’avatar argenté', 'Cadre doré', 'Cadre turquoise', 'Cadre bleu scintillant', `Titre « Master · ${SEASON} »`, `Titre « Grand Master · ${SEASON} »`, `Titre « Légende · ${SEASON} » et médaille animée`];
 
 /* =====================================================================
    Son
@@ -2884,38 +3023,51 @@ function renderHome(){
       <span class="e-txt"><span class="e-name">${esc(m.name)}</span><span class="e-desc">${esc(m.desc)}</span><span class="e-best mode-best" data-best="${m.id}"></span></span>
       <span class="e-kind">${m.explore ? '360°' : m.type === 'map' ? 'Carte' : m.type === 'choice' ? 'QCM' : 'Saisie'}</span></button>`;
   app.innerHTML = `
-  <section class="hero">
-    <div class="hero-txt">
-      <p class="hero-season"><span class="season-pill">${SEASON}</span> se termine dans ${seasonLeft().replace(/^encore /, '')}</p>
-      <h1><span>Vise juste,</span><span>réponds vite.</span></h1>
-      <p class="lede">${MODES.length} épreuves de géographie sur de vraies cartes et de vraies photos de rue. Chaque kilomètre d’écart et chaque seconde perdue te coûtent des points. Grimpe de Bronze à Légende.</p>
+  <section class="hero cy-hero">
+    <div class="cy-globe"><canvas id="globe" aria-label="Globe terrestre en rotation, fais-le tourner" role="img"></canvas></div>
+    <p class="cy-coords"><span class="cy-dot"></span><span id="coords">Survole le globe</span></p>
+    <h1 class="kin" aria-label="Latitudo">${'LATITUDO'.split('').map((c, k) => `<span style="--k:${k}" aria-hidden="true">${c}</span>`).join('')}</h1>
+    <div class="cy-under">
+      <p class="lede">${MODES.length} épreuves de géographie sur de vraies cartes et de vraies photos de rue. Vise juste, réponds vite, grimpe de la Boussole jusqu’à Atlas.</p>
       <div class="hero-cta">
-        <button class="btn primary big" data-act="play">Ouvrir l’atlas</button>
+        <button class="btn primary big" data-act="play">Voir les départs</button>
         <button class="btn big" data-act="daily">Défi du jour</button>
         <button class="btn big install-btn" data-act="install" ${canInstall() ? '' : 'hidden'}>Installer l’appli</button>
       </div>
       <p class="hero-me" id="heroMe">${heroMeHTML()}</p>
     </div>
-    <div class="globe-wrap"><canvas id="globe" aria-label="Globe terrestre en rotation, fais-le tourner" role="img"></canvas>
-      <span class="globe-tag t1">48°51′ N 2°21′ E</span><span class="globe-tag t2">Glisse pour faire tourner</span></div>
+    <p class="hero-season"><span class="season-pill">${SEASON}</span> se termine dans ${seasonLeft().replace(/^encore /, '')}</p>
   </section>
 
-  ${(() => { const di = dailyInfo(), mine = dailyMine(); return `<section class="section daily-sec">
-    <div class="daily">
-      <div class="daily-stamp" aria-hidden="true"><b>${di.n}</b><span>défi</span></div>
-      <div class="daily-l"><p class="daily-date">${dlabel} · case ${refOf(di.mode.id)} de l’atlas</p>
-        <h2>${esc(di.mode.name)}</h2>
-        <p class="muted">Les mêmes 10 questions pour tout le monde, niveau Moyen. Seul ton premier essai compte au classement du jour.</p></div>
-      <div class="daily-r">${mine
-        ? `<div class="daily-score"><b>${fmt(mine.score)}</b><span>points aujourd’hui</span></div><div class="daily-btns"><button class="btn primary" data-act="board" data-tab="defi">Classement du jour</button><button class="btn" data-act="daily">S’entraîner</button></div>`
-        : `<button class="btn primary big" data-act="daily">Relever le défi</button>`}
-        <span class="muted small">Nouveau défi dans ${untilMidnight()}</span></div>
+  ${(() => { const di = dailyInfo(), mine = dailyMine(); return `<section class="section pass-sec">
+    <div class="pass" id="pass">
+      <div class="pass-main">
+        <div class="pass-top"><span>Carte d’embarquement</span><span class="mono">Vol LT-${String(di.n).padStart(3, '0')}</span></div>
+        <div class="pass-route">
+          <div><small>Départ</small><b>Ici</b></div>
+          <svg class="pass-plane" viewBox="0 0 160 24" aria-hidden="true"><path d="M2 12 H150" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5"/><path class="pp" d="M140 12 l-10 -6 h3 l7 4 h6 a2 2 0 0 1 0 4 h-6 l-7 4 h-3z" fill="currentColor"/></svg>
+          <div class="to"><small>Destination · case ${refOf(di.mode.id)}</small><b>${esc(SHORT_NAME[di.mode.id] || di.mode.name)}</b></div>
+        </div>
+        <div class="pass-meta">
+          <div><small>Date</small><b>${new Date().toLocaleDateString('fr-FR', {day:'numeric', month:'short', timeZone:'Europe/Paris'})}</b></div>
+          <div><small>Niveau</small><b>Moyen</b></div>
+          <div><small>Questions</small><b>${di.mode.explore ? 5 : 10}</b></div>
+          <div><small>Clôture</small><b>${untilMidnight()}</b></div>
+        </div>
+        <p class="pass-note">Les mêmes questions pour tout le monde. Seul ton premier essai compte au classement du jour.</p>
+      </div>
+      <div class="pass-stub">
+        <span class="stub-n">Défi<b>${di.n}</b></span>
+        ${mine ? `<div class="stub-score"><b>${fmt(mine.score)}</b><small>points</small></div><button class="btn primary" data-act="board" data-tab="defi">Classement du jour</button><button class="btn" data-act="daily">S’entraîner</button>`
+               : `<button class="btn primary big" data-act="daily">Embarquer</button>`}
+        <span class="barcode" aria-hidden="true"></span>
+      </div>
     </div></section>`; })()}
 
   <section class="section atlas" id="modes">
     <div class="atlas-head">
-      <div><h2>Index de l’atlas</h2>
-        <p>Choisis un territoire, puis une épreuve. Le niveau s’applique à toutes les épreuves.</p></div>
+      <div><h2 class="kin-h">Départs</h2>
+        <p>Choisis ton terminal, puis ta destination. Le niveau s’applique à tous les vols.</p></div>
       <div class="levels" role="group" aria-label="Niveau de difficulté">
         ${Object.entries(DIFF).map(([k, d]) => `<button class="diff lvl" data-act="diff" data-v="${k}" aria-pressed="${k === DIFFK}" title="${esc(d.lines.join(' · '))}">
           <b>${d.label}</b><span class="mult">×${String(d.mult).replace('.', ',')}</span><span class="cap">${emblem(rankByName(d.max))} jusqu’à ${d.max}</span></button>`).join('')}
@@ -2923,7 +3075,7 @@ function renderHome(){
     </div>
     <div class="zone-tabs" role="tablist" aria-label="Territoire">
       ${[...ZONES, {id:'hs', n:'HS', name:'Hors-série', sub:'Sans filet, contre la montre'}].map(z => { const cnt = MODES.filter(m => PLACE[m.id] && (z.id === 'hs' ? PLACE[m.id][1] === 'special' : PLACE[m.id][0] === z.id && PLACE[m.id][1] !== 'special')).length;
-        return `<button class="zone-tab" role="tab" data-act="zone" data-v="${z.id}" aria-selected="${ATLAS_ZONE === z.id}"><span class="ref">${z.n}</span><span class="zt-txt"><b>${z.name}</b><small>${cnt} épreuve${cnt > 1 ? 's' : ''}</small></span></button>`; }).join('')}
+        return `<button class="zone-tab" role="tab" data-act="zone" data-v="${z.id}" aria-selected="${ATLAS_ZONE === z.id}"><span class="ref">${z.id === 'hs' ? 'HS' : 'T' + z.n}</span><span class="zt-txt"><b>${z.name}</b><small>${cnt} vol${cnt > 1 ? 's' : ''}</small></span></button>`; }).join('')}
     </div>
     <div class="zone-panel" id="zonePanel">${zonePanelHTML(ATLAS_ZONE)}</div>
   </section>
@@ -2940,11 +3092,12 @@ function renderHome(){
 
   <section class="section">
     <div class="sec-head"><h2>Rangs et récompenses · ${SEASON}</h2><p>Le score final d’une partie fixe ton rang. Bronze à Diamant ont 3 divisions (III, II, I). À partir de Master, tu gagnes un titre de saison affiché à côté de ton pseudo. Le classement repart de zéro tous les 3 mois : la ${SEASON} se termine le ${seasonEndLabel()}, et tes titres restent comme trophées.</p></div>
-    <div class="rewards">${RANKS.map((r, i) => `<div class="rw ${i === ri ? 'cur' : ''}" style="--rc:${r.c}">${emblem(i, i <= 4 ? 1 : 0)}<b>${r.n}</b><span class="thr">${fmt(r.min)} pts et +</span>${i >= 5 ? titleHTML(i) : ''}<p>${REWARDS[i]}</p></div>`).join('')}</div>
+    <div class="rewards">${RANKS.map((r, i) => `<div class="rw ${i === ri ? 'cur' : ''}" style="--rc:${r.c}">${emblem(i, i <= 4 ? 1 : 0)}<b>${r.n}</b><span class="rw-sym">${MEDALS[i].sym}</span><span class="rw-mean">${MEDALS[i].mean}</span><span class="thr">${fmt(r.min)} pts et plus · ${REWARDS[i]}</span>${i >= 5 ? titleHTML(i) : ''}</div>`).join('')}</div>
   </section>
   <div class="credits">Cartes : Natural Earth via world-atlas (pays), Highcharts Map Collection (régions et départements). Les tracés sont simplifiés pour le jeu.
     ${SITE_MODE ? '<div class="legal-links"><a href="quiz-departements-francais.html">Quiz départements</a><a href="quiz-regions-de-france.html">Quiz régions</a><a href="quiz-villes-de-france.html">Quiz villes</a><a href="quiz-pays-du-monde.html">Quiz pays</a><a href="quiz-capitales-du-monde.html">Quiz capitales</a><a href="quiz-capitales-europeennes.html">Capitales européennes</a><a href="quiz-drapeaux-du-monde.html">Quiz drapeaux</a><a href="quiz-prefectures.html">Quiz préfectures</a><a href="quiz-numeros-departements.html">Numéros des départements</a><a href="quiz-monuments-du-monde.html">Merveilles du monde</a><a href="quiz-silhouettes-pays.html">Silhouettes</a></div><div class="legal-links"><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité et cookies</a><a href="#" data-act="consent">Gérer mes choix publicitaires</a></div>' : ''}</div>`;
   updateHomeBest();
+  flapIn($('#zonePanel')); passTilt();
   fillAds();
   pushPresence();
   startGlobe($('#globe'));
@@ -2973,14 +3126,50 @@ function gameCard(m){
     <span class="gc-body"><span class="gc-top"><span class="tref">${refOf(m.id)}</span><span class="gc-kind">${m.explore ? '360°' : m.type === 'map' ? 'Carte' : m.type === 'choice' ? 'QCM' : m.type === 'mix' ? 'Mélange' : 'Saisie'}</span></span>
       <b class="gc-name">${esc(SHORT_NAME[m.id] || m.name)}</b><span class="gc-desc">${esc(SHORT[m.id] || '')}</span><span class="gc-best mode-best" data-best="${m.id}"></span></span></button>`;
 }
-function zonePanelHTML(zone){
-  if (zone === 'hs') return `<div class="skill-row"><div class="sk-head"><span class="ref">HS</span><div><b>Hors-série</b><small>Les épreuves qui ne rentrent dans aucune case.</small></div></div>
-    <div class="gcards">${MODES.filter(m => PLACE[m.id] && PLACE[m.id][1] === 'special').map(gameCard).join('')}</div></div>`;
-  const z = ZONES.find(x => x.id === zone) || ZONES[0];
-  return SKILLS.map(k => { const list = MODES.filter(m => PLACE[m.id] && PLACE[m.id][0] === z.id && PLACE[m.id][1] === k.id); if (!list.length) return '';
-    return `<div class="skill-row"><div class="sk-head"><span class="ref">${k.ref}${z.n}</span><div><b>${k.name}</b><small>${k.sub}</small></div></div>
-      <div class="gcards">${list.map(gameCard).join('')}</div></div>`; }).join('');
+const durOf = m => m.explore ? '5 manches' : m.chrono ? '60 s' : m.survival ? 'sans fin' : '10 questions';
+function depRow(m){
+  return `<button class="dep-row" data-act="mode" data-id="${m.id}">
+    <span class="d-ref"><span class="flap" data-t="${refOf(m.id)}">${refOf(m.id)}</span></span>
+    <span class="d-dest"><b class="flap" data-t="${esc(SHORT_NAME[m.id] || m.name)}">${esc(SHORT_NAME[m.id] || m.name)}</b><small>${esc(SHORT[m.id] || '')}</small></span>
+    <span class="d-type">${m.explore ? 'Photo 360°' : m.type === 'map' ? 'Carte' : m.type === 'choice' ? 'QCM' : m.type === 'mix' ? 'Mélange' : 'Saisie'}</span>
+    <span class="d-dur">${durOf(m)}</span>
+    <span class="d-rec mode-best" data-best="${m.id}"></span>
+    <span class="d-go">Embarquer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12 l-8 -5 h2 l5 3.5 h1.5 a1.5 1.5 0 0 1 0 3 h-1.5 l-5 3.5 h-2z M3 12 h9" fill="currentColor" stroke="currentColor" stroke-width="1.2"/></svg></span></button>`;
 }
+function zonePanelHTML(zone){
+  const head = `<div class="dep-cols" aria-hidden="true"><span>Porte</span><span>Destination</span><span>Type</span><span>Durée</span><span>Ton record</span><span></span></div>`;
+  if (zone === 'hs') return head + `<div class="dep-group"><span class="g-ref">HS</span><b>Hors-série</b><small>Les vols qui ne rentrent dans aucune case.</small></div>${MODES.filter(m => PLACE[m.id] && PLACE[m.id][1] === 'special').map(depRow).join('')}`;
+  const z = ZONES.find(x => x.id === zone) || ZONES[0];
+  return head + SKILLS.map(k => { const list = MODES.filter(m => PLACE[m.id] && PLACE[m.id][0] === z.id && PLACE[m.id][1] === k.id); if (!list.length) return '';
+    return `<div class="dep-group"><span class="g-ref">${k.ref}</span><b>${k.name}</b><small>${k.sub}</small></div>${list.map(depRow).join('')}`; }).join('');
+}
+/* Lettres qui défilent façon panneau à palettes */
+const FLAP_CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+function flapIn(root){
+  if (REDUCED || !root) return;
+  root.querySelectorAll('.flap').forEach((el, n) => {
+    const t = el.dataset.t || el.textContent; if (!t) return;
+    el.textContent = '';
+    const spans = [...t].map(ch => { const sp = document.createElement('span'); sp.className = 'fl'; sp.textContent = ch === ' ' ? ' ' : ch; el.appendChild(sp); return {sp, ch}; });
+    spans.forEach(({sp, ch}, k) => {
+      if (ch === ' ') return;
+      const stop = 6 + Math.floor(Math.random() * 6), delay = n * 35 + k * 22; let c = 0;
+      setTimeout(function tick(){
+        if (!sp.isConnected) return;
+        if (c >= stop){ sp.textContent = ch; sp.classList.remove('spin'); return; }
+        sp.textContent = FLAP_CH[Math.floor(Math.random() * FLAP_CH.length)]; sp.classList.add('spin'); c++;
+        setTimeout(tick, 38);
+      }, delay);
+    });
+  });
+}
+function passTilt(){
+  const p = $('#pass'); if (!p || REDUCED || matchMedia('(hover:none)').matches) return;
+  p.addEventListener('pointermove', e => { const r = p.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    p.style.transform = `perspective(900px) rotateY(${(x * 8).toFixed(2)}deg) rotateX(${(-y * 8).toFixed(2)}deg)`; p.style.setProperty('--gx', ((x + .5) * 100).toFixed(1) + '%'); p.style.setProperty('--gy', ((y + .5) * 100).toFixed(1) + '%'); });
+  p.addEventListener('pointerleave', () => { p.style.transform = ''; });
+}
+
 function renderMinis(){
   const w = 300, h = 150;
   const svgWrap = inner => `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${inner}</svg>`;
@@ -3036,7 +3225,7 @@ function renderMinis(){
 function startGlobe(canvas){
   if (GLOBE) GLOBE.stop();
   if (!canvas) return;
-  let raf = 0, alive = true, rot = [-8, -28], drag = null, last = performance.now();
+  let raf = 0, alive = true, rot = [-8, -28], drag = null, last = performance.now(), born = performance.now();
   const ctx = canvas.getContext('2d');
   const proj = d3.geoOrthographic().clipAngle(90).precision(.6);
   const path = d3.geoPath(proj, ctx);
@@ -3047,26 +3236,28 @@ function startGlobe(canvas){
     const r = canvas.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(10, Math.round(r.width * dpr)), h = Math.max(10, Math.round(r.height * dpr));
     if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
-    const R = Math.min(w, h) * 0.40, cx = w / 2, cy = h / 2;
+    const intro = REDUCED ? 1 : Math.min(1, (now - born) / 1600), ease = 1 - Math.pow(1 - intro, 3);
+    const R = Math.min(w, h) * 0.40 * (.82 + .18 * ease), cx = w / 2, cy = h / 2;
+    ctx.globalAlpha = ease;
     if (!drag && !REDUCED) rot[0] += dt * 0.012;
     proj.scale(R).translate([cx, cy]).rotate(rot);
     ctx.clearRect(0, 0, w, h);
     // halo
     let g = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.35);
-    g.addColorStop(0, 'rgba(127,214,200,.26)'); g.addColorStop(1, 'rgba(127,214,200,0)');
+    g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.16, 0, 2 * Math.PI); ctx.fill();
     // océan
     g = ctx.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R);
-    g.addColorStop(0, '#1E6170'); g.addColorStop(1, '#06222C');
+    g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(11,33,96,.55)');
     ctx.fillStyle = g; ctx.beginPath(); path({type:'Sphere'}); ctx.fill();
-    ctx.strokeStyle = 'rgba(243,238,227,.08)'; ctx.lineWidth = dpr; ctx.beginPath(); path(grat); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = dpr; ctx.beginPath(); path(grat); ctx.stroke();
     if (GEO.land){
-      ctx.fillStyle = '#EADFC4'; ctx.beginPath(); path(GEO.land); ctx.fill();
-      ctx.strokeStyle = 'rgba(120,98,60,.7)'; ctx.lineWidth = .8 * dpr; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); path(GEO.land); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1 * dpr; ctx.stroke();
     }
     // ombre de terminateur
     g = ctx.createRadialGradient(cx - R * .3, cy - R * .35, R * .2, cx, cy, R * 1.02);
-    g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(4,19,26,.6)');
+    g.addColorStop(0, 'rgba(255,255,255,.08)'); g.addColorStop(.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(11,33,96,.35)');
     ctx.fillStyle = g; ctx.beginPath(); path({type:'Sphere'}); ctx.fill();
     // épingles
     const center = [-rot[0], -rot[1]];
@@ -3075,16 +3266,25 @@ function startGlobe(canvas){
       const [x, y] = proj(ll);
       const ph = ((now / 1400) + i * .37) % 1;
       ctx.beginPath(); ctx.arc(x, y, (4 + ph * 16) * dpr, 0, 2 * Math.PI);
-      ctx.strokeStyle = `rgba(255,193,69,${(1 - ph) * .85})`; ctx.lineWidth = 1.5 * dpr; ctx.stroke();
-      ctx.beginPath(); ctx.arc(x, y, 3.6 * dpr, 0, 2 * Math.PI); ctx.fillStyle = '#FFC145'; ctx.fill();
+      ctx.strokeStyle = `rgba(230,255,79,${(1 - ph) * .9})`; ctx.lineWidth = 1.5 * dpr; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 3.6 * dpr, 0, 2 * Math.PI); ctx.fillStyle = '#E6FF4F'; ctx.fill();
       ctx.lineWidth = 1.4 * dpr; ctx.strokeStyle = '#fff'; ctx.stroke();
     });
-    ctx.strokeStyle = 'rgba(243,238,227,.25)'; ctx.lineWidth = 1 * dpr; ctx.beginPath(); path({type:'Sphere'}); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.4 * dpr; ctx.beginPath(); path({type:'Sphere'}); ctx.stroke();
     raf = requestAnimationFrame(frame);
   }
   canvas.onpointerdown = e => { drag = {x:e.clientX, y:e.clientY, r:rot.slice()}; canvas.setPointerCapture(e.pointerId); };
   canvas.onpointermove = e => { if (!drag) return; rot = [drag.r[0] + (e.clientX - drag.x) * .35, clamp(drag.r[1] - (e.clientY - drag.y) * .35, -70, 70)]; };
   canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
+  const fmtC = (v, p, n) => { const a = Math.abs(v), d = Math.floor(a), m = Math.floor((a - d) * 60); return `${d}°${String(m).padStart(2, '0')}′ ${v >= 0 ? p : n}`; };
+  canvas.addEventListener('pointermove', e => {
+    const el = $('#coords'); if (!el) return;
+    const r = canvas.getBoundingClientRect(), dpr = canvas.width / r.width;
+    const ll = proj.invert([(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]);
+    const ok = ll && d3.geoDistance(ll, [-rot[0], -rot[1]]) < Math.PI / 2;
+    el.textContent = ok ? fmtC(ll[1], 'N', 'S') + '  ' + fmtC(ll[0], 'E', 'O') : 'hors du globe';
+    el.classList.toggle('live', !!ok);
+  });
   raf = requestAnimationFrame(frame);
   landP.then(() => {}).catch(() => {});
   GLOBE = {stop(){ alive = false; cancelAnimationFrame(raf); GLOBE = null; }};
@@ -4201,7 +4401,7 @@ document.addEventListener('click', e => {
   else if (a === 'zone'){
     ATLAS_ZONE = b.dataset.v; store.set('ga2-zone', ATLAS_ZONE);
     document.querySelectorAll('.zone-tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.v === ATLAS_ZONE)));
-    const zp = $('#zonePanel'); if (zp){ zp.innerHTML = zonePanelHTML(ATLAS_ZONE); renderMinis(); updateHomeBest(); }
+    const zp = $('#zonePanel'); if (zp){ zp.innerHTML = zonePanelHTML(ATLAS_ZONE); updateHomeBest(); flapIn(zp); }
   }
   else if (a === 'admin') renderAdmin();
   else if (a === 'adm-tab'){ ADM.tab = b.dataset.v; ADM.confirm = null; renderAdmin(); }
