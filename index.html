@@ -872,6 +872,9 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 };
 const LS = {profile:'ga2-profile', players:'ga2-players', sound:'ga2-sound', diff:'ga2-diff', daily:'ga2-daily'};
+/* Remise à zéro générale : les scores gardés dans le navigateur avant cette date sont effacés. */
+const RESET_AT = Date.UTC(2026, 11, 1, 7, 0);
+if ((+store.get('ga2-reset', 0) || 0) < RESET_AT){ try { localStorage.removeItem(LS.players); localStorage.removeItem(LS.daily); } catch(e){} store.set('ga2-reset', RESET_AT); }
 const R_EARTH = 6371;
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
