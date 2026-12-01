@@ -958,6 +958,52 @@ body{
 tr.banned{opacity:.6}
 .mono{font-family:var(--mono)}
 .admin .panel{margin-bottom:14px}
+
+/* ---------- Index : un territoire à la fois ---------- */
+.zone-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 22px}
+.zone-tab{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,42,54,.55);color:var(--ink);cursor:pointer;text-align:left;transition:background .15s,border-color .15s}
+.zone-tab:hover{border-color:rgba(255,193,69,.5)}
+.zone-tab .ref{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-family:var(--mono);font-size:.78rem}
+.zt-txt{display:flex;flex-direction:column}
+.zt-txt b{font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1}
+.zt-txt small{color:var(--muted);font-size:.8rem;margin-top:3px}
+.zone-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.zone-tab[aria-selected="true"] .ref{border-color:var(--accent-ink);color:var(--accent-ink)}
+.zone-tab[aria-selected="true"] small{color:#5a4310}
+.skill-row{margin:0 0 26px}
+.sk-head{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--faint)}
+.sk-head .ref{flex:none;min-width:34px;height:26px;padding:0 6px;border-radius:13px;border:1px solid var(--contour);color:var(--cyan);display:grid;place-items:center;font-family:var(--mono);font-size:.74rem}
+.sk-head b{display:block;font-family:var(--display);font-weight:800;font-size:1.45rem;line-height:1}
+.sk-head small{color:var(--muted);font-size:.86rem}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:12px}
+.gcard{display:flex;flex-direction:column;padding:0;border-radius:14px;border:1px solid var(--line);background:rgba(11,42,54,.6);color:var(--ink);text-align:left;cursor:pointer;overflow:hidden;transition:border-color .15s,background .15s}
+.gcard:hover{border-color:rgba(255,193,69,.6);background:rgba(18,59,74,.7)}
+.gcard:hover .gc-name{color:var(--accent)}
+.gc-mini{display:block;aspect-ratio:2/1;background:rgba(6,26,35,.9);border-bottom:1px solid var(--faint)}
+.gc-mini svg{display:block;width:100%;height:100%}
+.gc-body{display:flex;flex-direction:column;gap:4px;padding:12px 14px 14px}
+.gc-top{display:flex;justify-content:space-between;align-items:center}
+.gc-kind{font-size:.72rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.gc-name{font-family:var(--display);font-weight:800;font-size:1.35rem;line-height:1.05;transition:color .15s}
+.gc-desc{color:#BFD2D0;font-size:.88rem;line-height:1.3}
+.gc-best{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);border:0!important;padding:0!important;margin-top:2px}
+.gc-best svg{width:18px;height:18px}
+.gc-best:empty{display:none}
+.atlas-grid,.hs-band{display:none}
+@media (max-width:760px){
+  .zone-tabs{grid-template-columns:repeat(2,1fr)}
+  .zone-tab{padding:10px 12px}
+  .zt-txt b{font-size:1.25rem}
+  .gcards{grid-template-columns:1fr 1fr;gap:8px}
+  .gc-name{font-size:1.1rem}
+  .gc-desc{font-size:.8rem}
+  .gc-body{padding:9px 10px 11px}
+}
+@media (max-width:380px){.gcards{grid-template-columns:1fr}}
+
+.ptitle.tmaster{font-family:var(--display);font-weight:800;font-size:.8rem;letter-spacing:.02em;text-transform:none;color:#1a1200;border:0;background:linear-gradient(90deg,#FFC145,#FFF1B0,#7FD6C8,#FFC145);background-size:300% 100%;animation:mastershine 3s linear infinite;box-shadow:0 0 12px rgba(255,193,69,.45)}
+@keyframes mastershine{to{background-position:300% 0}}
+@media (prefers-reduced-motion:reduce){.ptitle.tmaster{animation:none}}
 </style>
 </head>
 <body>
@@ -1195,8 +1241,10 @@ const LS = {profile:'ga2-profile', players:'ga2-players', sound:'ga2-sound', dif
 /* ---------- Progression (à vie, ne repart pas à zéro avec les saisons) ---------- */
 const LS_PROG = 'ga2-prog';
 const xpForLevel = L => 400 + 140 * (L - 1);
-function levelOf(xp){ let L = 1, need = xpForLevel(1), x = xp; while (x >= need){ x -= need; L++; need = xpForLevel(L); } return {L, into:x, need}; }
-const LEVEL_NAMES = [[1,'Touriste'],[5,'Randonneur'],[10,'Voyageur'],[15,'Explorateur'],[20,'Navigateur'],[30,'Cartographe'],[40,'Géographe'],[60,'Atlas vivant']];
+const MAX_LEVEL = 100;
+const XP_MAX = (() => { let t = 0; for (let L = 1; L < MAX_LEVEL; L++) t += xpForLevel(L); return t; })();
+function levelOf(xp){ let L = 1, need = xpForLevel(1), x = xp; while (x >= need && L < MAX_LEVEL){ x -= need; L++; need = xpForLevel(L); } if (L >= MAX_LEVEL) return {L:MAX_LEVEL, into:need, need, max:true}; return {L, into:x, need}; }
+const LEVEL_NAMES = [[1,'Touriste'],[5,'Randonneur'],[10,'Voyageur'],[15,'Explorateur'],[20,'Navigateur'],[30,'Cartographe'],[40,'Géographe'],[60,'Atlas vivant'],[100,'Niveau maximum']];
 const levelName = L => LEVEL_NAMES.filter(x => L >= x[0]).pop()[1];
 function getProg(){ const p = store.get(LS_PROG, null) || {}; return {xp:+p.xp || 0, games:+p.games || 0, hits:+p.hits || 0, answers:+p.answers || 0, bestStreak:+p.bestStreak || 0, modes:p.modes || {}, ach:p.ach || {}, hist:Array.isArray(p.hist) ? p.hist : [], days:Array.isArray(p.days) ? p.days : [], survie:+p.survie || 0, chrono:+p.chrono || 0, near:p.near == null ? null : +p.near}; }
 const setProg = p => store.set(LS_PROG, p);
@@ -1224,8 +1272,15 @@ const ACH = [
   {id:'expert', n:'Expert', d:'8 bonnes réponses ou plus en Difficile.', t:c => c.g.dk === 'difficile' && !c.special && c.g.hits >= 8},
   {id:'survivant', n:'Survivant', d:'Tiens 25 questions en Survie.', t:c => c.g.mode.survival && c.g.hits >= 25},
   {id:'sprinteur', n:'Sprinteur', d:'20 drapeaux en Contre-la-montre.', t:c => c.g.mode.chrono && c.g.hits >= 20},
-  {id:'niveau-10', n:'Voyageur confirmé', d:'Atteins le niveau 10.', t:c => levelOf(c.p.xp).L >= 10}
+  {id:'niveau-10', n:'Voyageur confirmé', d:'Atteins le niveau 10.', t:c => levelOf(c.p.xp).L >= 10},
+  {id:'maitre-atlas', n:'Maître de l’Atlas', d:'Débloque tous les autres succès et joue toutes les épreuves. Donne le titre unique « Maître de l’Atlas ».', t:c => ACH.every(a => a.id === 'maitre-atlas' || c.p.ach[a.id]) && MODES.every(m => c.p.modes[m.id])}
 ];
+const MASTER_ACH = 'maitre-atlas';
+function hasMaster(id){
+  if (id && myIds().includes(id)) return !!getProg().ach[MASTER_ACH];
+  const p = DB.players.get(id); return !!(p && Array.isArray(p.ach) && p.ach.includes(MASTER_ACH));
+}
+const masterTitleHTML = id => hasMaster(id) ? '<span class="ptitle tmaster" title="A terminé absolument tout le jeu">Maître de l’Atlas</span>' : '';
 const ACH_ICON = id => { const h = [...id].reduce((a, ch) => a * 31 + ch.charCodeAt(0) & 0xffff, 7); const shapes = ['M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4l2 4.5 5 .5-3.8 3.3 1.1 4.9L12 16.8 7.7 19.2l1.1-4.9L5 11l5-.5z', 'M4 4h16v10l-8 6-8-6z', 'M12 2l9 5v10l-9 5-9-5V7z', 'M3 12l5-8h8l5 8-5 8H8z']; return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${shapes[h % shapes.length]}"/></svg>`; };
 /* Enregistre une partie terminée : XP, historique, succès. Renvoie ce qui a changé pour l'écran de fin. */
 function recordProgress(g, total, ri){
@@ -1838,6 +1893,22 @@ const PLACE = {
   'pays-carte':['monde','carte'], 'cap-carte':['monde','carte'], 'monuments-monde':['monde','carte'], 'drapeaux-carte':['monde','carte'],
   'sommets':['monde','carte'], 'iles':['monde','carte'], 'survie':['monde','special'], 'chrono':['monde','special'],
   'pays-nom':['monde','memoire'], 'cap-monde':['monde','memoire'], 'drapeaux-nom':['monde','oeil'], 'drapeaux-qcm':['monde','oeil'], 'silhouettes':['monde','oeil']};
+const SHORT = {
+  'explorer':'Photo de rue 360° quelque part en France', 'explorer-eu':'Photo de rue 360° quelque part en Europe', 'explorer-monde':'Photo de rue 360° n’importe où sur Terre',
+  'regions':'Clique sur la bonne région', 'departements':'Clique sur le bon département', 'villes':'Pose ton épingle sur la ville', 'monuments-fr':'Place le monument sur la carte',
+  'dep-num':'Tape le numéro du département', 'prefectures':'Tape la préfecture', 'chefs-lieux':'Tape le chef-lieu de la région', 'silhouettes-dep':'Reconnais le département à sa forme',
+  'pays-eu':'Clique sur le bon pays', 'pays-eu-nom':'Tape le nom du pays affiché', 'cap-eu':'Tape la capitale', 'drapeaux-eu':'Reconnais le drapeau',
+  'pays-carte':'Clique sur le bon pays', 'cap-carte':'Trouve le pays de cette capitale', 'monuments-monde':'Place la merveille sur la carte', 'drapeaux-carte':'Clique sur le pays de ce drapeau',
+  'sommets':'Place le sommet ou le volcan', 'iles':'Retrouve l’île sur la carte', 'pays-nom':'Tape le nom du pays affiché', 'cap-monde':'Tape la capitale',
+  'drapeaux-nom':'Reconnais le drapeau', 'drapeaux-qcm':'Choisis le bon drapeau parmi 4', 'silhouettes':'Reconnais le pays à sa forme',
+  'survie':'Une seule erreur et c’est fini', 'chrono':'Un max de drapeaux en 60 secondes'};
+const SHORT_NAME = {'explorer':'Explorer', 'explorer-eu':'Explorer', 'explorer-monde':'Explorer', 'regions':'Régions', 'departements':'Départements', 'villes':'Villes', 'monuments-fr':'Monuments',
+  'dep-num':'Numéros des départements', 'prefectures':'Préfectures', 'chefs-lieux':'Chefs-lieux', 'silhouettes-dep':'Silhouettes des départements',
+  'pays-eu':'Pays d’Europe', 'pays-eu-nom':'Pays d’Europe · saisie', 'cap-eu':'Capitales européennes', 'drapeaux-eu':'Drapeaux d’Europe',
+  'pays-carte':'Pays du monde', 'cap-carte':'Capitales sur la carte', 'monuments-monde':'Merveilles du monde', 'drapeaux-carte':'Drapeaux sur la carte', 'sommets':'Sommets et volcans', 'iles':'Îles du monde',
+  'pays-nom':'Pays du monde · saisie', 'cap-monde':'Capitales du monde', 'drapeaux-nom':'Drapeaux du monde', 'drapeaux-qcm':'Quel drapeau ?', 'silhouettes':'Silhouettes des pays',
+  'survie':'Survie', 'chrono':'Contre-la-montre'};
+let ATLAS_ZONE = store.get('ga2-zone', 'fr');
 const refOf = id => { const p = PLACE[id]; if (!p) return ''; const k = SKILLS.find(x => x.id === p[1]); return k ? k.ref + ZONES.find(z => z.id === p[0]).n : 'HS'; };
 const DAILY_DIFF = 'moyen';
 const DAILY_ORDER_EXTRA = ['silhouettes-dep'];
@@ -2341,7 +2412,7 @@ function titlesFor(id){
   return p ? p.titles || {} : {};
 }
 /* titre de la saison en cours (s'il existe) + trophées des saisons passées */
-const allTitlesHTML = (id, ri) => titleHTML(ri) + pastTitlesHTML(titlesFor(id));
+const allTitlesHTML = (id, ri) => masterTitleHTML(id) + titleHTML(ri) + pastTitlesHTML(titlesFor(id));
 function refreshIdentity(){
   const ab = $('#admBtn'); if (ab) ab.hidden = !ADMIN_ME;
   renderProfChip(); renderLive();
@@ -2687,6 +2758,11 @@ async function admAction(kind, uid, extra){
       const c = await fs.doc('chat/' + uid).get(); if (c.exists){ const v = c.data(); await fs.doc('chat/' + uid).set({...v, msgs:(v.msgs || []).filter(m => m.t !== extra)}); }
     }
     else if (kind === 'announce') await fs.doc('meta/config').set({...CONFIG, announce:extra || '', at:Date.now()});
+    else if (kind === 'unlock-me'){
+      const p = getProg(); p.xp = Math.max(p.xp, XP_MAX); ACH.forEach(a => { if (!p.ach[a.id]) p.ach[a.id] = Date.now(); }); MODES.forEach(m => { if (!p.modes[m.id]) p.modes[m.id] = 0; }); setProg(p);
+      await fs.doc('players/' + DB.uid).set({xp:p.xp, ach:Object.keys(p.ach)}, {merge:true});
+      renderProfChip();
+    }
     else if (kind === 'reset-all'){
       const snap = await fs.collection('players').get();
       for (const d of snap.docs) await d.ref.update({best:{}, titles:{}, daily:FV.delete()});
@@ -2755,6 +2831,11 @@ async function renderAdmin(){
         <p class="muted small">Fin le ${seasonEndLabel()} (${seasonLeft()}). La saison suivante démarre toute seule.</p>
         <p class="muted small">Remise à zéro manuelle : efface les records, titres et défis de tous les joueurs. Les pseudos, niveaux, succès et photos restent.</p>
         <div class="actions">${btn('reset-all', 'all', 'Remettre tous les scores à zéro', true)}</div>
+      </div>
+      <div class="glass panel">
+        <h3>Mon compte admin</h3>
+        <p class="muted small">Niveau ${MAX_LEVEL} et tous les succès, titre « Maître de l’Atlas » compris. Tes scores au classement ne changent pas.</p>
+        <div class="actions">${btn('unlock-me', 'me', 'Tout débloquer sur mon compte')}</div>
       </div>` : ''}
   </section>`;
   const qi = $('#admQ'); if (qi){ qi.addEventListener('input', () => { ADM.q = qi.value; clearTimeout(ADM.qt); ADM.qt = setTimeout(() => { renderAdmin().then(() => { const n = $('#admQ'); if (n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); }); }
@@ -2770,7 +2851,7 @@ function renderCarnet(){
   app.innerHTML = `<section class="carnet">
     <div class="carnet-head">
       <div class="ch-id">${prof ? avatarHTML(prof.pseudo, prof.color, ri) : ''}<div><h1>${prof ? nameHTML(prof.pseudo, DB.uid || prof.id) : 'Mon carnet'}</h1><p class="muted">Niveau ${lv.L} · ${levelName(lv.L)} · ${fmt(p.xp)} XP au total</p>${ADMIN_ME ? '<button class="btn adm-btn small" data-act="admin" style="margin-top:8px">Panneau admin</button>' : ''}<button class="btn small" data-act="profile" style="margin-top:8px">Modifier ma photo</button></div></div>
-      <div class="ch-lvl"><span class="lvl-big">${lv.L}</span><div class="xp-bar"><i style="width:${(lv.into / lv.need * 100).toFixed(1)}%"></i></div><small class="muted">${fmt(lv.need - lv.into)} XP avant le niveau ${lv.L + 1}</small></div>
+      <div class="ch-lvl"><span class="lvl-big">${lv.L}</span><div class="xp-bar"><i style="width:${(lv.into / lv.need * 100).toFixed(1)}%"></i></div><small class="muted">${lv.max ? 'Niveau maximum atteint' : fmt(lv.need - lv.into) + ' XP avant le niveau ' + (lv.L + 1)}</small></div>
     </div>
     <div class="carnet-stats">
       <div><b>${fmt(p.games)}</b><span>parties</span></div>
@@ -2834,23 +2915,17 @@ function renderHome(){
   <section class="section atlas" id="modes">
     <div class="atlas-head">
       <div><h2>Index de l’atlas</h2>
-        <p>Chaque épreuve a sa case, comme dans un atlas : le territoire en colonne, le type d’épreuve en ligne.</p></div>
+        <p>Choisis un territoire, puis une épreuve. Le niveau s’applique à toutes les épreuves.</p></div>
       <div class="levels" role="group" aria-label="Niveau de difficulté">
         ${Object.entries(DIFF).map(([k, d]) => `<button class="diff lvl" data-act="diff" data-v="${k}" aria-pressed="${k === DIFFK}" title="${esc(d.lines.join(' · '))}">
           <b>${d.label}</b><span class="mult">×${String(d.mult).replace('.', ',')}</span><span class="cap">${emblem(rankByName(d.max))} jusqu’à ${d.max}</span></button>`).join('')}
       </div>
     </div>
-    <div class="atlas-grid">
-      <div class="ax corner" style="grid-column:1;grid-row:1"><span>Territoire</span><span>Épreuve</span></div>
-      ${SKILLS.map((k, r) => `<div class="ax arow" style="grid-column:1;grid-row:${r + 2}"><span class="ref">${k.ref}</span><b>${k.name}</b><small>${k.sub}</small></div>`).join('')}
-      ${ZONES.map((z, c) => `<div class="ax acol" style="grid-column:${c + 2};grid-row:1"><span class="ref">${z.n}</span><b>${z.name}</b><small>${z.sub}</small></div>
-        ${SKILLS.map((k, r) => { const list = MODES.filter(m => PLACE[m.id] && PLACE[m.id][0] === z.id && PLACE[m.id][1] === k.id);
-          return `<div class="cell" style="grid-column:${c + 2};grid-row:${r + 2}"><span class="cell-ref">${k.ref}${z.n}<em>${k.name}</em></span>${list.map(entry).join('')}</div>`; }).join('')}`).join('')}
+    <div class="zone-tabs" role="tablist" aria-label="Territoire">
+      ${[...ZONES, {id:'hs', n:'HS', name:'Hors-série', sub:'Sans filet, contre la montre'}].map(z => { const cnt = MODES.filter(m => PLACE[m.id] && (z.id === 'hs' ? PLACE[m.id][1] === 'special' : PLACE[m.id][0] === z.id && PLACE[m.id][1] !== 'special')).length;
+        return `<button class="zone-tab" role="tab" data-act="zone" data-v="${z.id}" aria-selected="${ATLAS_ZONE === z.id}"><span class="ref">${z.n}</span><span class="zt-txt"><b>${z.name}</b><small>${cnt} épreuve${cnt > 1 ? 's' : ''}</small></span></button>`; }).join('')}
     </div>
-    <div class="hs-band">
-      <div class="hs-head"><span class="ref">HS</span><b>Hors-série</b><small>Les épreuves qui ne rentrent dans aucune case : tout le monde, sans filet, contre la montre.</small></div>
-      <div class="hs-list">${MODES.filter(m => PLACE[m.id] && PLACE[m.id][1] === 'special').map(entry).join('')}</div>
-    </div>
+    <div class="zone-panel" id="zonePanel">${zonePanelHTML(ATLAS_ZONE)}</div>
   </section>
 
   ${adSlotHTML('home')}
@@ -2888,10 +2963,24 @@ function updateHomeBest(){
   const best = myBest();
   document.querySelectorAll('[data-best]').forEach(el => {
     const b = best[el.dataset.best];
-    el.innerHTML = b ? `${emblem(rankIdx(b.score))}<span>Record <b>${fmt(b.score)}</b> · ${RANKS[rankIdx(b.score)].n}</span>` : '<span>Pas encore joué</span>';
+    el.innerHTML = b ? `${emblem(rankIdx(b.score))}<span>Record <b>${fmt(b.score)}</b> · ${RANKS[rankIdx(b.score)].n}</span>` : '';
   });
 }
 const miniPin = p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="18" style="fill:none;stroke:#ffb547;stroke-width:2;stroke-dasharray:4 4"/><g transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})"><path d="M0 0 C-3 -5 -6 -8 -6 -11 A6 6 0 1 1 6 -11 C6 -8 3 -5 0 0Z" fill="#ff5b3a" stroke="#fff" stroke-width="1.2"/></g>`;
+function gameCard(m){
+  return `<button class="gcard" data-act="mode" data-id="${m.id}">
+    <span class="gc-mini mini loading" data-mini="${m.id}"></span>
+    <span class="gc-body"><span class="gc-top"><span class="tref">${refOf(m.id)}</span><span class="gc-kind">${m.explore ? '360°' : m.type === 'map' ? 'Carte' : m.type === 'choice' ? 'QCM' : m.type === 'mix' ? 'Mélange' : 'Saisie'}</span></span>
+      <b class="gc-name">${esc(SHORT_NAME[m.id] || m.name)}</b><span class="gc-desc">${esc(SHORT[m.id] || '')}</span><span class="gc-best mode-best" data-best="${m.id}"></span></span></button>`;
+}
+function zonePanelHTML(zone){
+  if (zone === 'hs') return `<div class="skill-row"><div class="sk-head"><span class="ref">HS</span><div><b>Hors-série</b><small>Les épreuves qui ne rentrent dans aucune case.</small></div></div>
+    <div class="gcards">${MODES.filter(m => PLACE[m.id] && PLACE[m.id][1] === 'special').map(gameCard).join('')}</div></div>`;
+  const z = ZONES.find(x => x.id === zone) || ZONES[0];
+  return SKILLS.map(k => { const list = MODES.filter(m => PLACE[m.id] && PLACE[m.id][0] === z.id && PLACE[m.id][1] === k.id); if (!list.length) return '';
+    return `<div class="skill-row"><div class="sk-head"><span class="ref">${k.ref}${z.n}</span><div><b>${k.name}</b><small>${k.sub}</small></div></div>
+      <div class="gcards">${list.map(gameCard).join('')}</div></div>`; }).join('');
+}
 function renderMinis(){
   const w = 300, h = 150;
   const svgWrap = inner => `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${inner}</svg>`;
@@ -3910,7 +3999,7 @@ async function renderEnd(){
     <div class="xp-strip${lvUp ? ' up' : ''}">
       <div class="xp-lvl"><span class="lvl-big" id="lvlNum">${PR.before.L}</span><span class="lvl-name">${levelName(PR.after.L)}</span></div>
       <div class="xp-main">
-        <div class="xp-row"><b>+${fmt(PR.gain)} XP</b><span class="muted">${lvUp ? `Niveau ${PR.after.L} atteint !` : `${fmt(PR.after.need - PR.after.into)} XP avant le niveau ${PR.after.L + 1}`}</span></div>
+        <div class="xp-row"><b>+${fmt(PR.gain)} XP</b><span class="muted">${lvUp ? `Niveau ${PR.after.L} atteint !` : PR.after.max ? 'Niveau maximum' : `${fmt(PR.after.need - PR.after.into)} XP avant le niveau ${PR.after.L + 1}`}</span></div>
         <div class="xp-bar"><i id="xpBar" style="width:${(PR.before.into / PR.before.need * 100).toFixed(1)}%"></i></div>
       </div>
       <button class="btn" data-act="carnet">Mon carnet</button>
@@ -4109,6 +4198,11 @@ document.addEventListener('click', e => {
   else if (a === 'mode') startGame(b.dataset.id);
   else if (a === 'daily') startGame(dailyInfo().mode.id, true);
   else if (a === 'carnet') renderCarnet();
+  else if (a === 'zone'){
+    ATLAS_ZONE = b.dataset.v; store.set('ga2-zone', ATLAS_ZONE);
+    document.querySelectorAll('.zone-tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.v === ATLAS_ZONE)));
+    const zp = $('#zonePanel'); if (zp){ zp.innerHTML = zonePanelHTML(ATLAS_ZONE); renderMinis(); updateHomeBest(); }
+  }
   else if (a === 'admin') renderAdmin();
   else if (a === 'adm-tab'){ ADM.tab = b.dataset.v; ADM.confirm = null; renderAdmin(); }
   else if (a === 'adm'){
