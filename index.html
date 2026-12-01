@@ -2327,9 +2327,7 @@ function renderHome(){
         <button class="btn big" data-act="daily">Défi du jour</button>
         <button class="btn big install-btn" data-act="install" ${canInstall() ? '' : 'hidden'}>Installer l’appli</button>
       </div>
-      <p class="hero-me">${p
-          ? `${avatarHTML(p.pseudo, p.color, ri)} ${nameHTML(p.pseudo, DB.uid || p.id)} <span class="muted">${ri >= 0 ? 'meilleur rang ' + RANKS[ri].n : 'pas encore classé cette saison'}</span> ${allTitlesHTML(DB.uid || p.id, ri)}`
-          : `<button class="linkbtn" data-act="profile">Crée ton profil</button> <span class="muted">pour entrer au classement</span>`}</p>
+      <p class="hero-me" id="heroMe">${heroMeHTML()}</p>
     </div>
     <div class="globe-wrap"><canvas id="globe" aria-label="Globe terrestre en rotation, fais-le tourner" role="img"></canvas>
       <span class="globe-tag t1">48°51′ N 2°21′ E</span><span class="globe-tag t2">Glisse pour faire tourner</span></div>
@@ -2389,7 +2387,14 @@ function renderHome(){
     document.querySelectorAll('.mini').forEach(el => { el.classList.remove('loading'); el.innerHTML = '<span class="muted small">Cartes indisponibles</span>'; });
   });
 }
+function heroMeHTML(){
+  const p = getProfile(), ri = myTopRank();
+  return p
+    ? `${avatarHTML(p.pseudo, p.color, ri)} ${DB.uid || !SITE_MODE ? nameHTML(p.pseudo, DB.uid || p.id) : '<span class="pn">' + esc(p.pseudo) + '</span>'} <span class="muted">${ri >= 0 ? 'meilleur rang ' + RANKS[ri].n : 'pas encore classé cette saison'}</span> ${allTitlesHTML(DB.uid || p.id, ri)}`
+    : `<button class="linkbtn" data-act="profile">Crée ton profil</button> <span class="muted">pour entrer au classement</span>`;
+}
 function updateHomeBest(){
+  const hm = $('#heroMe'); if (hm) hm.innerHTML = heroMeHTML();
   const best = myBest();
   document.querySelectorAll('[data-best]').forEach(el => {
     const b = best[el.dataset.best];
