@@ -479,6 +479,31 @@ svg.map.clickable{cursor:crosshair}
 .legal-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
 .legal-links a{color:var(--muted)}
 .hof{margin-bottom:12px}
+.cat-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px;position:sticky;top:64px;z-index:5;padding:8px 0;background:linear-gradient(var(--bg,#030817) 70%,transparent)}
+.cat-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(190,220,255,.05);color:var(--ink);text-decoration:none;font-weight:600;font-size:.9rem;transition:background .15s,border-color .15s}
+.cat-chip:hover{background:rgba(255,181,71,.12);border-color:rgba(255,181,71,.5)}
+.cat-chip span{font-family:var(--mono);font-size:.72rem;color:var(--muted);background:rgba(0,0,0,.25);border-radius:999px;padding:1px 7px}
+.group-label{scroll-margin-top:130px}
+.group-label small{display:block;margin-top:4px;font-family:var(--sans,system-ui);font-size:.82rem;letter-spacing:0;text-transform:none;color:var(--muted);font-weight:400}
+.tabgroups{display:grid;gap:10px;margin:4px 0 18px}
+.tabgroup{display:flex;gap:10px;align-items:flex-start}
+.tg-label{flex:0 0 78px;padding-top:9px;font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tabgroup .tabs{margin:0}
+.tag.choice{background:rgba(160,120,255,.16);color:#c9b5ff}
+.q-flagwrap,.q-shapewrap{display:block;margin:2px 0 10px}
+.q-flag{display:block;height:74px;width:auto;max-width:200px;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.18);transition:height .3s}
+.q-flag.small{height:40px}
+.q-shape{display:block;width:170px;height:124px}
+.q-shape path{fill:#ffb547;stroke:#fff3d6;stroke-width:1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;width:min(980px,100%);margin:0 auto;align-items:stretch}
+.choice{position:relative;display:grid;place-items:center;padding:10px;border-radius:16px;border:2px solid var(--line);cursor:pointer;transition:transform .12s,border-color .15s,box-shadow .15s;min-height:96px}
+.choice:hover:not(:disabled){transform:translateY(-3px);border-color:rgba(255,181,71,.7);box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.choice img{width:100%;max-width:150px;aspect-ratio:4/3;object-fit:cover;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+.choice kbd{position:absolute;top:6px;left:8px;font-size:.66rem;opacity:.7}
+.choice.good{border-color:#3ee0a8;box-shadow:0 0 0 3px rgba(62,224,168,.35)}
+.choice.bad{border-color:#ff5b3a;opacity:.7}
+.choice:disabled{cursor:default}
+@media (max-width:640px){.choices{grid-template-columns:repeat(2,1fr)}.choices .skip{grid-column:1/-1}.choice{min-height:80px}.q-flag{height:56px}.q-shape{width:130px;height:96px}.tabgroup{flex-direction:column;gap:4px}.tg-label{padding:0}}
 .new-chip{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:.62rem;letter-spacing:.08em;background:linear-gradient(90deg,#ffb547,#ff6a4d);color:#1a0d05;vertical-align:2px}
 .stage.explore{background:#000}
 .pano{position:absolute;inset:0;z-index:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none}
@@ -949,13 +974,26 @@ const MODES = [
   {id:'explorer',       group:'Explorer', name:'Explorer · France', short:'Explorer FR',     type:'map', view:'france', explore:true, scope:'fr', desc:'Lâché dans une rue de France : regarde autour de toi, avance, repère les indices, puis place ton épingle sur la vue satellite.'},
   {id:'explorer-eu',    group:'Explorer', name:'Explorer · Europe', short:'Explorer Europe', type:'map', view:'france', explore:true, scope:'eu', desc:'De Lisbonne à Varsovie : panneaux, plaques, langue, végétation… Devine le pays, puis la ville.'},
   {id:'explorer-monde', group:'Explorer', name:'Explorer · Monde',  short:'Explorer Monde',  type:'map', view:'france', explore:true, scope:'monde', desc:'N’importe où sur la planète. Sens de circulation, écritures, paysages : à toi de jouer les détectives.'},
-  {id:'regions',    group:'France', name:'Régions de France',     short:'Régions',       type:'map',  view:'france', desc:'Clique dans la bonne région. Dedans : précision totale. À côté : des points selon la distance.'},
-  {id:'departements', group:'France', name:'Départements',      short:'Départements',  type:'map',  view:'france', layer:'deps', desc:'Du 01 Ain au 95 Val-d’Oise : clique sur le bon département, par son nom ou par son numéro.'},
-  {id:'villes',     group:'France', name:'Villes de France',      short:'Villes',        type:'map',  view:'france', desc:'Pose ton épingle au plus près de la ville. Chaque kilomètre compte.'},
-  {id:'pays-carte', group:'Monde',  name:'Pays du monde',         short:'Pays · carte',  type:'map',  view:'world',  desc:'Trouve le pays sur la carte du monde. Zoome pour viser les plus petits.'},
-  {id:'pays-nom',   group:'Monde',  name:'Pays du monde',         short:'Pays · saisie', type:'type', view:'world',  desc:'Un pays s’allume sur la carte. Écris son nom avant tout le monde.'},
-  {id:'cap-eu',     group:'Monde',  name:'Capitales européennes', short:'Capitales UE',  type:'type', view:'europe', desc:'Le pays s’allume sur la carte d’Europe. Tape sa capitale.'},
-  {id:'cap-monde',  group:'Monde',  name:'Capitales du monde',    short:'Capitales',     type:'type', view:'world',  desc:'De Lima à Oulan-Bator : écris la capitale du pays affiché.'}
+  {id:'regions',      group:'France',   name:'Régions de France',     short:'Régions',        type:'map',    view:'france', desc:'Clique dans la bonne région. Dedans : précision totale. À côté : des points selon la distance.'},
+  {id:'departements', group:'France',   name:'Départements',          short:'Départements',   type:'map',    view:'france', layer:'deps', desc:'Du 01 Ain au 95 Val-d’Oise : clique sur le bon département, par son nom ou par son numéro.'},
+  {id:'dep-num',      group:'France',   name:'Numéros des départements', short:'N° départements', type:'type', view:'france', layer:'deps', desc:'Le Cantal ? 15. Tape le numéro du département. En Difficile, c’est aussi l’inverse : le numéro, puis le nom.'},
+  {id:'prefectures',  group:'France',   name:'Préfectures',           short:'Préfectures',    type:'type',   view:'france', layer:'deps', desc:'Le département s’allume : tape sa préfecture. De Bourg-en-Bresse à Cergy.'},
+  {id:'chefs-lieux',  group:'France',   name:'Chefs-lieux de région', short:'Chefs-lieux',    type:'type',   view:'france', desc:'La région s’allume : tape son chef-lieu. 13 régions, 13 capitales régionales.'},
+  {id:'villes',       group:'France',   name:'Villes de France',      short:'Villes',         type:'map',    view:'france', desc:'Pose ton épingle au plus près de la ville. Chaque kilomètre compte.'},
+  {id:'monuments-fr', group:'France',   name:'Monuments de France',   short:'Monuments FR',   type:'map',    view:'france', desc:'Mont-Saint-Michel, pont du Gard, dune du Pilat… Place le site sur la carte.'},
+  {id:'pays-eu',      group:'Europe',   name:'Pays d’Europe',         short:'Europe · carte', type:'map',    view:'europe', desc:'Clique sur le bon pays d’Europe, de l’Islande à Chypre. Zoome pour Malte ou le Liechtenstein.'},
+  {id:'pays-eu-nom',  group:'Europe',   name:'Pays d’Europe · saisie', short:'Europe · saisie', type:'type', view:'europe', desc:'Un pays d’Europe s’allume : écris son nom le plus vite possible.'},
+  {id:'cap-eu',       group:'Europe',   name:'Capitales européennes', short:'Capitales UE',   type:'type',   view:'europe', desc:'Le pays s’allume sur la carte d’Europe. Tape sa capitale.'},
+  {id:'pays-carte',   group:'Monde',    name:'Pays du monde',         short:'Pays · carte',   type:'map',    view:'world',  desc:'Trouve le pays sur la carte du monde. Zoome pour viser les plus petits.'},
+  {id:'pays-nom',     group:'Monde',    name:'Pays du monde · saisie', short:'Pays · saisie', type:'type',   view:'world',  desc:'Un pays s’allume sur la carte. Écris son nom avant tout le monde.'},
+  {id:'cap-monde',    group:'Monde',    name:'Capitales du monde',    short:'Capitales',      type:'type',   view:'world',  desc:'De Lima à Oulan-Bator : écris la capitale du pays affiché.'},
+  {id:'cap-carte',    group:'Monde',    name:'Capitales sur la carte', short:'Capitales · carte', type:'map', view:'world', desc:'Ouagadougou, Canberra, Astana… Clique sur le pays dont c’est la capitale.'},
+  {id:'silhouettes',  group:'Monde',    name:'Silhouettes',           short:'Silhouettes',    type:'type',   view:'world',  desc:'Juste la forme du pays, sans carte autour. Reconnais-le et écris son nom.'},
+  {id:'monuments-monde', group:'Monde', name:'Merveilles du monde',   short:'Merveilles',     type:'map',    view:'world',  desc:'Machu Picchu, Taj Mahal, Petra… Pose ton épingle au bon endroit de la planète.'},
+  {id:'drapeaux-nom', group:'Drapeaux', name:'Drapeaux du monde',     short:'Drapeaux',       type:'type',   view:'world',  desc:'Un drapeau, un pays. Tape son nom avant la fin du chrono.'},
+  {id:'drapeaux-eu',  group:'Drapeaux', name:'Drapeaux d’Europe',     short:'Drapeaux UE',    type:'type',   view:'europe', desc:'Bleu-blanc-rouge, mais dans quel ordre ? Les drapeaux de tous les pays d’Europe.'},
+  {id:'drapeaux-qcm', group:'Drapeaux', name:'Quel drapeau ?',        short:'Drapeaux · QCM', type:'choice', view:'world',  desc:'Un pays, quatre drapeaux : choisis le bon. Les pièges se ressemblent de plus en plus.'},
+  {id:'drapeaux-carte', group:'Drapeaux', name:'Drapeaux sur la carte', short:'Drapeaux · carte', type:'map', view:'world', desc:'Un drapeau s’affiche : clique sur son pays sur la carte du monde.'}
 ];
 const modeById = id => MODES.find(m => m.id === id);
 
@@ -1081,6 +1119,58 @@ const C_RAW = [
 ];
 const COUNTRIES = C_RAW.map(([key, name, cap, cont, tier, nAl, cAl]) => ({key, name, cap, cont, tier, nameAl:nAl || [], capAl:cAl || [], f:null}));
 const countryByKey = new Map(COUNTRIES.map(c => [c.key, c]));
+/* Codes ISO alpha-2 (drapeaux) */
+const ISO2 = {'250':'fr','276':'de','724':'es','380':'it','826':'gb','620':'pt','056':'be','528':'nl','756':'ch','300':'gr','616':'pl','643':'ru','040':'at','372':'ie','752':'se','578':'no','208':'dk','246':'fi','804':'ua','203':'cz','348':'hu','642':'ro','352':'is','191':'hr','100':'bg','688':'rs','442':'lu','703':'sk','705':'si','070':'ba','008':'al','499':'me','807':'mk','440':'lt','428':'lv','233':'ee','112':'by','498':'md','470':'mt','196':'cy','020':'ad','438':'li',
+  '156':'cn','356':'in','392':'jp','410':'kr','764':'th','704':'vn','360':'id','792':'tr','682':'sa','364':'ir','586':'pk','368':'iq','376':'il','398':'kz','496':'mn','608':'ph','458':'my','524':'np','004':'af','408':'kp','784':'ae','050':'bd','144':'lk','760':'sy','422':'lb','702':'sg','104':'mm','116':'kh','418':'la','400':'jo','414':'kw','634':'qa','512':'om','887':'ye','048':'bh','268':'ge','051':'am','031':'az','860':'uz','795':'tm','762':'tj','417':'kg','064':'bt','096':'bn','626':'tl',
+  '818':'eg','504':'ma','012':'dz','788':'tn','710':'za','566':'ng','404':'ke','450':'mg','686':'sn','180':'cd','231':'et','120':'cm','434':'ly','729':'sd','466':'ml','288':'gh','024':'ao','834':'tz','508':'mz','706':'so','562':'ne','148':'td','478':'mr','854':'bf','204':'bj','768':'tg','324':'gn','624':'gw','694':'sl','430':'lr','270':'gm','178':'cg','266':'ga','226':'gq','140':'cf','728':'ss','232':'er','262':'dj','800':'ug','646':'rw','108':'bi','454':'mw','894':'zm','716':'zw','516':'na','072':'bw','426':'ls','748':'sz','480':'mu','132':'cv',
+  '840':'us','124':'ca','484':'mx','076':'br','032':'ar','152':'cl','604':'pe','170':'co','192':'cu','862':'ve','068':'bo','218':'ec','858':'uy','600':'py','332':'ht','388':'jm','591':'pa','188':'cr','320':'gt','340':'hn','222':'sv','558':'ni','084':'bz','214':'do','044':'bs','780':'tt','328':'gy','740':'sr','036':'au','554':'nz','598':'pg','242':'fj','090':'sb','548':'vu'};
+const FLAG = key => ISO2[key] ? `https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/${ISO2[key]}.svg` : '';
+/* Préfectures de métropole */
+const PREF = {'01':'Bourg-en-Bresse','02':'Laon','03':'Moulins','04':'Digne-les-Bains','05':'Gap','06':'Nice','07':'Privas','08':'Charleville-Mézières','09':'Foix','10':'Troyes','11':'Carcassonne','12':'Rodez','13':'Marseille','14':'Caen','15':'Aurillac','16':'Angoulême','17':'La Rochelle','18':'Bourges','19':'Tulle','2A':'Ajaccio','2B':'Bastia',
+  '21':'Dijon','22':'Saint-Brieuc','23':'Guéret','24':'Périgueux','25':'Besançon','26':'Valence','27':'Évreux','28':'Chartres','29':'Quimper','30':'Nîmes','31':'Toulouse','32':'Auch','33':'Bordeaux','34':'Montpellier','35':'Rennes','36':'Châteauroux','37':'Tours','38':'Grenoble','39':'Lons-le-Saunier','40':'Mont-de-Marsan',
+  '41':'Blois','42':'Saint-Étienne','43':'Le Puy-en-Velay','44':'Nantes','45':'Orléans','46':'Cahors','47':'Agen','48':'Mende','49':'Angers','50':'Saint-Lô','51':'Châlons-en-Champagne','52':'Chaumont','53':'Laval','54':'Nancy','55':'Bar-le-Duc','56':'Vannes','57':'Metz','58':'Nevers','59':'Lille','60':'Beauvais',
+  '61':'Alençon','62':'Arras','63':'Clermont-Ferrand','64':'Pau','65':'Tarbes','66':'Perpignan','67':'Strasbourg','68':'Colmar','69':'Lyon','70':'Vesoul','71':'Mâcon','72':'Le Mans','73':'Chambéry','74':'Annecy','75':'Paris','76':'Rouen','77':'Melun','78':'Versailles','79':'Niort','80':'Amiens',
+  '81':'Albi','82':'Montauban','83':'Toulon','84':'Avignon','85':'La Roche-sur-Yon','86':'Poitiers','87':'Limoges','88':'Épinal','89':'Auxerre','90':'Belfort','91':'Évry-Courcouronnes','92':'Nanterre','93':'Bobigny','94':'Créteil','95':'Cergy'};
+const PREF_AL = {'91':['Évry','Evry'], '95':['Pontoise','Cergy-Pontoise'], '08':['Charleville'], '51':['Châlons'], '43':['Le Puy']};
+/* Monuments et sites (nom, lon, lat, niveau, lieu) */
+const MONU_FR = [
+  ['la tour Eiffel',2.2945,48.8584,1,'Paris'],['le Mont-Saint-Michel',-1.5115,48.6361,1,'Manche'],['le château de Versailles',2.1204,48.8049,1,'Yvelines'],['le pont du Gard',4.5354,43.9475,1,'Gard'],
+  ['la cité de Carcassonne',2.3634,43.2063,1,'Aude'],['le château de Chambord',1.5171,47.6163,1,'Loir-et-Cher'],['la dune du Pilat',-1.2130,44.5893,1,'Gironde'],['le viaduc de Millau',3.0225,44.0775,1,'Aveyron'],
+  ['le mont Blanc',6.8652,45.8326,1,'Haute-Savoie'],['les plages du Débarquement',-0.8600,49.3700,1,'Calvados'],['Disneyland Paris',2.7836,48.8722,1,'Seine-et-Marne'],
+  ['le palais des Papes',4.8075,43.9508,2,'Avignon'],['la cathédrale de Strasbourg',7.7509,48.5818,2,'Bas-Rhin'],['les gorges du Verdon',6.3300,43.7600,2,'Alpes-de-Haute-Provence'],['la grotte de Lascaux',1.1755,45.0539,2,'Dordogne'],
+  ['la cathédrale de Reims',4.0341,49.2537,2,'Marne'],['les falaises d’Étretat',0.2063,49.7076,2,'Seine-Maritime'],['le château de Chenonceau',1.0703,47.3249,2,'Indre-et-Loire'],['les arènes de Nîmes',4.3597,43.8349,2,'Gard'],
+  ['le puy de Dôme',2.9644,45.7725,2,'Puy-de-Dôme'],['Notre-Dame-de-la-Garde',5.3713,43.2840,2,'Marseille'],['le lac d’Annecy',6.1700,45.8500,2,'Haute-Savoie'],
+  ['la pointe du Raz',-4.7395,48.0390,3,'Finistère'],['le sanctuaire de Lourdes',-0.0573,43.0977,3,'Hautes-Pyrénées'],['les calanques de Marseille',5.4500,43.2100,3,'Bouches-du-Rhône'],['le cirque de Gavarnie',-0.0094,42.7334,3,'Hautes-Pyrénées'],
+  ['Fort Boyard',-1.2139,45.9997,3,'Charente-Maritime'],['le Futuroscope',0.3683,46.6697,3,'Vienne'],['le château du Haut-Kœnigsbourg',7.3446,48.2495,3,'Bas-Rhin'],['le pont de Normandie',0.2741,49.4344,3,'Seine-Maritime'],
+  ['Rocamadour',1.6176,44.7993,3,'Lot'],['Saint-Émilion',-0.1557,44.8940,3,'Gironde'],['l’aiguille du Midi',6.8874,45.8786,3,'Haute-Savoie'],['la cathédrale de Chartres',1.4876,48.4478,3,'Eure-et-Loir'],['la baie de Somme',1.6000,50.2200,3,'Somme']
+].map(([name, lon, lat, tier, where]) => ({name, lon, lat, tier, where}));
+const MONU_W = [
+  ['la statue de la Liberté',-74.0445,40.6892,1,'États-Unis'],['le Colisée',12.4922,41.8902,1,'Italie'],['le Taj Mahal',78.0421,27.1751,1,'Inde'],['la Grande Muraille',116.0167,40.3594,1,'Chine'],
+  ['les pyramides de Gizeh',31.1342,29.9792,1,'Égypte'],['le Machu Picchu',-72.5450,-13.1631,1,'Pérou'],['le Christ Rédempteur',-43.2105,-22.9519,1,'Brésil'],['l’opéra de Sydney',151.2153,-33.8568,1,'Australie'],
+  ['Big Ben',-0.1246,51.5007,1,'Royaume-Uni'],['la Sagrada Família',2.1744,41.4036,1,'Espagne'],['le Burj Khalifa',55.2744,25.1972,1,'Émirats arabes unis'],['le mont Fuji',138.7274,35.3606,1,'Japon'],
+  ['l’Acropole',23.7257,37.9715,1,'Grèce'],['le Golden Gate',-122.4783,37.8199,1,'États-Unis'],['l’Everest',86.9250,27.9881,1,'Népal · Chine'],
+  ['Petra',35.4444,30.3285,2,'Jordanie'],['Angkor Vat',103.8670,13.4125,2,'Cambodge'],['Chichén Itzá',-88.5686,20.6843,2,'Mexique'],['la place Rouge',37.6208,55.7539,2,'Russie'],
+  ['la tour de Pise',10.3966,43.7230,2,'Italie'],['le mont Rushmore',-103.4591,43.8791,2,'États-Unis'],['les chutes du Niagara',-79.0742,43.0799,2,'Canada · États-Unis'],['le Grand Canyon',-112.1129,36.1069,2,'États-Unis'],
+  ['le Kilimandjaro',37.3556,-3.0674,2,'Tanzanie'],['Uluru',131.0369,-25.3444,2,'Australie'],['Stonehenge',-1.8262,51.1789,2,'Royaume-Uni'],['Sainte-Sophie',28.9800,41.0086,2,'Turquie'],['la Cité interdite',116.3972,39.9169,2,'Chine'],
+  ['les moaï de l’île de Pâques',-109.3497,-27.1127,3,'Chili'],['les chutes Victoria',25.8572,-17.9243,3,'Zambie · Zimbabwe'],['les chutes d’Iguazú',-54.4367,-25.6953,3,'Argentine · Brésil'],['l’Alhambra',-3.5881,37.1761,3,'Espagne'],
+  ['le château de Neuschwanstein',10.7498,47.5576,3,'Allemagne'],['Borobudur',110.2038,-7.6079,3,'Indonésie'],['la baie d’Ha Long',107.1839,20.9101,3,'Vietnam'],['la montagne de la Table',18.4039,-33.9628,3,'Afrique du Sud'],
+  ['le salar d’Uyuni',-67.4891,-20.1338,3,'Bolivie'],['l’Atomium',4.3417,50.8949,3,'Belgique'],['la Cappadoce',34.8300,38.6400,3,'Turquie'],['les pyramides de Teotihuacan',-98.8433,19.6925,3,'Mexique']
+].map(([name, lon, lat, tier, where]) => ({name, lon, lat, tier, where}));
+/* Silhouette d'un pays (on garde les grandes îles, on enlève les territoires lointains minuscules) */
+function shapeSVG(f, w = 150, h = 110){
+  let g = f.geometry;
+  if (g && g.type === 'MultiPolygon'){
+    const polys = g.coordinates.map(c => ({c, a:d3.geoArea({type:'Polygon', coordinates:c})}));
+    const mx = Math.max(...polys.map(p => p.a));
+    const main = polys.reduce((a, b) => b.a > a.a ? b : a);
+    const c0 = d3.geoCentroid({type:'Polygon', coordinates:main.c});
+    g = {type:'MultiPolygon', coordinates:polys.filter(p => p.a >= mx * .06 && d3.geoDistance(c0, d3.geoCentroid({type:'Polygon', coordinates:p.c})) < .5).map(p => p.c)};
+  }
+  const ff = {type:'Feature', geometry:g};
+  const c = d3.geoCentroid(ff);
+  const pr = d3.geoAzimuthalEqualArea().rotate([-c[0], -c[1]]).fitExtent([[6, 6], [w - 6, h - 6]], ff);
+  return `<svg class="q-shape" viewBox="0 0 ${w} ${h}" aria-label="Silhouette du pays"><path d="${d3.geoPath(pr)(ff)}"/></svg>`;
+}
 const CAPITAL_DOTS = [[2.35,48.86],[139.69,35.69],[-47.88,-15.79],[31.24,30.04],[149.13,-35.28],[-75.70,45.42],[77.21,28.61],[-58.38,-34.60],[-77.04,-12.05],[37.62,55.75],[28.05,-26.2],[100.5,13.75]];
 
 /* =====================================================================
@@ -1351,7 +1441,7 @@ const DB = {db:null, uid:null, canWrite:null, status:'off', players:new Map()};
    Chaque jour (heure de Paris) : un mode, niveau Moyen, les mêmes 10 questions pour tout le monde.
    Seul le premier essai du jour compte au classement du jour. */
 const DAILY_DIFF = 'moyen';
-const DAILY_ORDER = ['departements', 'cap-monde', 'explorer', 'regions', 'pays-carte', 'villes', 'cap-eu', 'pays-nom'];
+const DAILY_ORDER = ['departements', 'cap-monde', 'explorer', 'regions', 'pays-carte', 'villes', 'cap-eu', 'pays-nom', 'drapeaux-nom', 'prefectures', 'monuments-monde', 'silhouettes', 'explorer-eu', 'dep-num', 'drapeaux-qcm', 'pays-eu', 'monuments-fr', 'cap-carte', 'explorer-monde', 'chefs-lieux', 'drapeaux-carte', 'drapeaux-eu', 'pays-eu-nom'];
 function dayKey(t = Date.now()){ return new Date(t).toLocaleDateString('sv-SE', {timeZone:'Europe/Paris'}); }
 function dailyInfo(){
   const key = dayKey();
@@ -2052,7 +2142,8 @@ if (!DIFF[DIFFK]) DIFFK = 'moyen';
 function renderHome(){
   VIEW = 'home'; stopGame();
   const p = getProfile(), ri = myTopRank();
-  const groups = ['Explorer', 'France', 'Monde'];
+  const groups = ['Explorer', 'France', 'Europe', 'Monde', 'Drapeaux'];
+  const GROUP_INFO = {Explorer:'Photos de rue 360°, comme si tu y étais', France:'Régions, départements, préfectures, villes, monuments', Europe:'Pays et capitales du continent', Monde:'Pays, capitales, silhouettes, merveilles', Drapeaux:'Tous les drapeaux du monde'};
   app.innerHTML = `
   <section class="hero">
     <div>
@@ -2090,11 +2181,12 @@ function renderHome(){
         <p>${d.lines.join(' · ')}</p>
         <span class="cap">${emblem(rankByName(d.max))} Rang max : ${d.max}</span></button>`).join('')}
     </div>
-    ${groups.map(g => `<div class="group-label">${g === 'Explorer' ? 'Explorer <span class="new-chip">Nouveau</span>' : g}</div>
+    <nav class="cat-nav" aria-label="Catégories">${groups.map(g => `<a href="#cat-${g}" class="cat-chip">${g}<span>${MODES.filter(m => m.group === g).length}</span></a>`).join('')}</nav>
+    ${groups.map(g => `<div class="group-label" id="cat-${g}">${g}${g === 'Drapeaux' || g === 'Explorer' ? ' <span class="new-chip">Nouveau</span>' : ''}<small>${GROUP_INFO[g]}</small></div>
       <div class="modes">${MODES.filter(m => m.group === g).map(m => `<button class="mode" data-act="mode" data-id="${m.id}">
         <div class="mini loading" data-mini="${m.id}"></div>
         <div class="mode-body">
-          <div class="mode-row"><h3>${m.name}</h3><span class="tag ${m.type}">${m.type === 'map' ? 'Carte cliquable' : 'Saisie'}</span></div>
+          <div class="mode-row"><h3>${m.name}</h3><span class="tag ${m.type}">${m.explore ? '360°' : m.type === 'map' ? 'Carte cliquable' : m.type === 'choice' ? 'QCM' : 'Saisie'}</span></div>
           <p>${m.desc}</p>
           <div class="mode-best" data-best="${m.id}"></div>
         </div></button>`).join('')}</div>`).join('')}
@@ -2115,7 +2207,7 @@ function renderHome(){
     <div class="rewards">${RANKS.map((r, i) => `<div class="rw ${i === ri ? 'cur' : ''}" style="--rc:${r.c}">${emblem(i, i <= 4 ? 1 : 0)}<b>${r.n}</b><span class="thr">${fmt(r.min)} pts et +</span>${i >= 5 ? titleHTML(i) : ''}<p>${REWARDS[i]}</p></div>`).join('')}</div>
   </section>
   <div class="credits">Cartes : Natural Earth via world-atlas (pays), Highcharts Map Collection (régions et départements). Les tracés sont simplifiés pour le jeu.
-    ${SITE_MODE ? '<div class="legal-links"><a href="quiz-departements-francais.html">Quiz départements</a><a href="quiz-regions-de-france.html">Quiz régions</a><a href="quiz-villes-de-france.html">Quiz villes</a><a href="quiz-pays-du-monde.html">Quiz pays</a><a href="quiz-capitales-du-monde.html">Quiz capitales</a><a href="quiz-capitales-europeennes.html">Capitales européennes</a></div><div class="legal-links"><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité et cookies</a><a href="#" data-act="consent">Gérer mes choix publicitaires</a></div>' : ''}</div>`;
+    ${SITE_MODE ? '<div class="legal-links"><a href="quiz-departements-francais.html">Quiz départements</a><a href="quiz-regions-de-france.html">Quiz régions</a><a href="quiz-villes-de-france.html">Quiz villes</a><a href="quiz-pays-du-monde.html">Quiz pays</a><a href="quiz-capitales-du-monde.html">Quiz capitales</a><a href="quiz-capitales-europeennes.html">Capitales européennes</a><a href="quiz-drapeaux-du-monde.html">Quiz drapeaux</a><a href="quiz-prefectures.html">Quiz préfectures</a><a href="quiz-numeros-departements.html">Numéros des départements</a><a href="quiz-monuments-du-monde.html">Merveilles du monde</a><a href="quiz-silhouettes-pays.html">Silhouettes</a></div><div class="legal-links"><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité et cookies</a><a href="#" data-act="consent">Gérer mes choix publicitaires</a></div>' : ''}</div>`;
   updateHomeBest();
   fillAds();
   pushPresence();
@@ -2142,7 +2234,24 @@ function renderMinis(){
   const eu = d3.geoConicConformal().parallels([40, 60]).rotate([-14, 0]).fitExtent([[6, 6], [w - 6, h - 6]], {type:'MultiPoint', coordinates:[[-11, 36], [32, 36], [-11, 66], [32, 66]]});
   const eup = d3.geoPath(eu);
   const occ = GEO.regions.find(r => r.name === 'Occitanie');
+  const flagsRow = keys => keys.map((k, i) => `<image href="${FLAG(k)}" x="${18 + (i % 3) * 92}" y="${i < 3 ? 14 : 80}" width="80" height="58" preserveAspectRatio="none" style="filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))"/>`).join('');
+  const star = p => `<path transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})" d="M0 -7 L2 -2 L7 -2 L3 1 L4.5 6.5 L0 3.3 L-4.5 6.5 L-3 1 L-7 -2 L-2 -2Z" fill="#ffd166" stroke="#1a0d05" stroke-width=".6"/>`;
+  const hiWorld = key => { const c = countryByKey.get(key); return `<path class="m-land" d="${wpath(GEO.land)}"/>` + (c && c.f ? `<path class="m-hi" d="${wpath(c.f)}"/>` : ''); };
+  const hiEu = key => { const c = countryByKey.get(key); return `<path class="m-land" d="${eup(GEO.land)}"/>` + (c && c.f ? `<path class="m-hi" d="${eup(c.f)}"/>` : ''); };
   const draw = {
+    'dep-num': () => GEO.regions.map(r => `<path class="m-land" d="${frp(r.f)}"/>`).join('') + `<text x="${w / 2}" y="${h / 2 + 16}" text-anchor="middle" style="font:800 46px var(--mono,monospace);fill:#ffb547;paint-order:stroke;stroke:#071a3d;stroke-width:6px">15</text>`,
+    'prefectures': () => GEO.regions.map(r => `<path class="m-land" d="${frp(r.f)}"/>`).join('') + Object.entries({Quimper:[-4.1, 48.0], Mende:[3.5, 44.52], Laon:[3.62, 49.56], Gap:[6.08, 44.56], Auch:[0.59, 43.65], Vesoul:[6.15, 47.62]}).map(([n, ll]) => { const p = fr(ll); return `<circle class="m-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4"/>`; }).join(''),
+    'chefs-lieux': () => GEO.regions.map(r => `<path class="${r.name === 'Bretagne' ? 'm-hi' : 'm-land'}" d="${frp(r.f)}"/>`).join('') + (() => { const p = fr([-1.68, 48.11]); return `<circle class="m-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4"/>`; })(),
+    'monuments-fr': () => `<path class="m-land" d="${frp(GEO.frOutline)}"/>` + MONU_FR.filter(m => m.tier === 1).map(m => star(fr([m.lon, m.lat]))).join(''),
+    'monuments-monde': () => `<path class="m-land" d="${wpath(GEO.land)}"/>` + MONU_W.filter(m => m.tier === 1).map(m => star(wp([m.lon, m.lat]))).join(''),
+    'pays-eu': () => hiEu('276'),
+    'pays-eu-nom': () => hiEu('616'),
+    'cap-carte': () => hiWorld('854') + (() => { const p = wp([-1.52, 12.37]); return `<circle class="m-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4"/>`; })(),
+    'silhouettes': () => { const c = countryByKey.get('380'); return c && c.f ? shapeSVG(c.f, w, h).replace(/^<svg[^>]*>|<\/svg>$/g, '').replace('<path ', '<path class="m-hi" ') : ''; },
+    'drapeaux-nom': () => flagsRow(['076', '392', '124', '404', '356', '484']),
+    'drapeaux-eu': () => flagsRow(['250', '380', '276', '372', '056', '642']),
+    'drapeaux-qcm': () => flagsRow(['642', '148', '360', '616']) + `<circle cx="${18 + 40}" cy="${14 + 29}" r="16" fill="#3ee0a8" stroke="#fff" stroke-width="2"/><path d="M${49} ${43} l6 6 l11 -12" fill="none" stroke="#04261a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    'drapeaux-carte': () => hiWorld('076') + `<image href="${FLAG('076')}" x="196" y="12" width="88" height="64" style="filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))"/>`,
     'explorer-eu': () => `<path class="m-land" d="${eup(GEO.land)}"/>` + miniPin(eu([10.5, 50.5])),
     'explorer-monde': () => `<path class="m-land" d="${wpath(GEO.land)}"/>` + miniPin(wp([100.5, 13.75])),
     'explorer': () => `<path class="m-land" d="${frp(GEO.frOutline)}"/>` + (() => { const p = fr([4.83, 45.76]); return `<circle class="m-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="18" style="fill:none;stroke:#ffb547;stroke-width:2;stroke-dasharray:4 4"/><g transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})"><path d="M0 0 C-3 -5 -6 -8 -6 -11 A6 6 0 1 1 6 -11 C6 -8 3 -5 0 0Z" fill="#ff5b3a" stroke="#fff" stroke-width="1.2"/></g>`; })(),
@@ -2565,13 +2674,53 @@ function buildQuestions(mode, dk){
         label:byNum ? 'le n° ' + x.code : dk === 'difficile' ? x.name : full,
         hint:dk === 'facile' ? 'Région : ' + x.region : '', fact:x.region};
     });
+  } else if (mode.id === 'dep-num' || mode.id === 'prefectures'){
+    pool = GEO.deps.filter(x => x.code && d.tiers.includes(x.tier)).map(x => {
+      const reg = dk === 'facile' ? 'Région : ' + x.region : '';
+      if (mode.id === 'prefectures'){
+        const a = PREF[x.code] || '';
+        return {kind:'typed', key:x.key, f:x.f, name:`${x.name} (${x.code})`, answer:a, answers:[a, ...(PREF_AL[x.code] || [])], prompt:`Préfecture de <span class="hl">${esc(x.name)}</span> ?`, ph:'Nom de la préfecture…',
+          hint:dk === 'facile' ? pattern(a, true) : dk === 'moyen' ? 'Commence par « ' + a[0] + ' »' : '', fact:x.region};
+      }
+      if (dk === 'difficile' && RNG() < .5)
+        return {kind:'typed', key:x.key, f:x.f, name:x.code, answer:x.name, answers:[x.name], prompt:`Quel département porte le n° <span class="hl">${esc(x.code)}</span> ?`, ph:'Nom du département…', hint:'', fact:x.region};
+      return {kind:'typed', key:x.key, f:x.f, name:x.name, answer:x.code, answers:[x.code, x.code.replace(/^0/, '')], prompt:`Numéro de <span class="hl">${esc(x.name)}</span> ?`, ph:'Numéro…', hint:reg, fact:x.region, num:true};
+    });
+  } else if (mode.id === 'chefs-lieux'){
+    pool = GEO.regions.map(r => ({kind:'typed', key:r.key, f:r.f, name:r.name, answer:r.cap, answers:[r.cap], prompt:`Chef-lieu de <span class="hl">${esc(r.name)}</span> ?`, ph:'Nom de la ville…',
+      hint:dk === 'facile' ? pattern(r.cap, true) : dk === 'moyen' ? 'Commence par « ' + r.cap[0] + ' »' : '', fact:''}));
+  } else if (mode.id === 'monuments-fr' || mode.id === 'monuments-monde'){
+    const W = mode.id === 'monuments-monde';
+    pool = (W ? MONU_W : MONU_FR).filter(c => d.tiers.includes(c.tier) || (dk === 'difficile' && c.tier === 1 && RNG() < .3)).map(c => ({kind:'city', name:c.name, ll:[c.lon, c.lat],
+      label:c.name, hint:dk === 'facile' ? (W ? 'Pays : ' : 'Où : ') + c.where : '', fact:c.where, K:W ? d.cityK * 15 : d.cityK * 1.2, hitKm:W ? d.cityHit * 8 : d.cityHit}));
   } else if (mode.id === 'villes'){
     pool = CITIES.filter(c => d.tiers.includes(c.tier)).map(c => ({kind:'city', name:c.name, ll:[c.lon, c.lat], hint:dk === 'facile' && c.region ? 'Région : ' + c.region : '', fact:c.region ? c.region : ''}));
   } else {
-    const list = COUNTRIES.filter(c => d.tiers.includes(c.tier) && (mode.id !== 'cap-eu' || c.cont === 'EU') && (mode.id === 'cap-eu' || mode.id === 'cap-monde' ? true : !!c.f));
+    const euOnly = ['cap-eu', 'pays-eu', 'pays-eu-nom', 'drapeaux-eu'].includes(mode.id);
+    const flagMode = mode.id.startsWith('drapeaux');
+    const tiersOk = c => euOnly ? (dk === 'facile' ? c.tier === 1 : dk === 'moyen' ? c.tier <= 2 : true) : d.tiers.includes(c.tier);
+    const sameName = c => { const a = clean(c.cap), b = clean(c.name); return a.includes(b) || b.includes(a); };
+    const list = COUNTRIES.filter(c => tiersOk(c) && (!euOnly || c.cont === 'EU') && (mode.id !== 'cap-carte' || !sameName(c)) && (mode.id === 'cap-eu' || mode.id === 'cap-monde' ? true : !!c.f) && (!flagMode || ISO2[c.key]));
     pool = list.map(c => {
+      const flagImg = `<img class="q-flag" src="${FLAG(c.key)}" alt="Drapeau à deviner" draggable="false">`;
+      if (mode.id === 'cap-carte') return {kind:'area', key:c.key, f:c.f, name:c.name, prompt:`Dans quel pays se trouve <span class="hl">${esc(c.cap)}</span> ?`, hint:dk === 'facile' ? 'Continent : ' + CONT[c.cont] : '', fact:'Capitale : ' + c.cap};
+      if (mode.id === 'drapeaux-carte') return {kind:'area', key:c.key, f:c.f, name:c.name, prompt:`<span class="q-flagwrap">${flagImg}</span>Où est ce pays ?`, hint:dk === 'facile' ? 'Continent : ' + CONT[c.cont] : '', fact:'Capitale : ' + c.cap};
+      if (mode.id === 'pays-eu') return {kind:'area', key:c.key, f:c.f, name:c.name, hint:dk === 'facile' ? 'Capitale : ' + c.cap : '', fact:'Capitale : ' + c.cap};
+      if (mode.id === 'drapeaux-qcm'){
+        const same = COUNTRIES.filter(o => o !== c && ISO2[o.key] && (dk === 'facile' ? true : o.cont === c.cont));
+        const others = shuffle(same.length >= 3 ? same : COUNTRIES.filter(o => o !== c && ISO2[o.key])).slice(0, 3);
+        const opts = shuffle([c, ...others]).map(o => o.key);
+        return {kind:'choice', key:c.key, f:c.f, name:c.name, answer:c.name, opts, prompt:`Drapeau de <span class="hl">${esc(c.name)}</span> ?`, hint:dk === 'facile' ? 'Continent : ' + CONT[c.cont] : '', fact:'Capitale : ' + c.cap};
+      }
+      if (mode.id === 'drapeaux-nom' || mode.id === 'drapeaux-eu' || mode.id === 'silhouettes'){
+        const answers = [c.name, ...c.nameAl];
+        const sil = mode.id === 'silhouettes';
+        return {kind:'typed', key:c.key, f:c.f, name:c.name, answer:c.name, answers, noHi:true,
+          prompt:sil ? `<span class="q-shapewrap">${shapeSVG(c.f)}</span>Quel est ce pays ?` : `<span class="q-flagwrap">${flagImg}</span>À quel pays est ce drapeau ?`, ph:'Nom du pays…',
+          hint:dk === 'facile' ? pattern(c.name, true) + '  ·  ' + CONT[c.cont] : dk === 'moyen' ? 'Commence par « ' + c.name[0] + ' »' : '', fact:'Capitale : ' + c.cap, cont:c.cont};
+      }
       if (mode.id === 'pays-carte') return {kind:'area', key:c.key, f:c.f, name:c.name, hint:dk === 'facile' ? 'Continent : ' + CONT[c.cont] : '', fact:'Capitale : ' + c.cap};
-      const isCap = mode.id !== 'pays-nom';
+      const isCap = mode.id !== 'pays-nom' && mode.id !== 'pays-eu-nom';
       const answer = isCap ? c.cap : c.name;
       const answers = [answer, ...(isCap ? c.capAl : c.nameAl)];
       let hint = '';
@@ -2709,16 +2858,27 @@ function showQuestion(){
       <button class="btn skip glass" type="button" data-act="skip" title="Échap">Passer</button>
       <button class="btn primary" type="button" data-act="guess" id="guessBtn" disabled>Place ton épingle</button></div>`;
     G.limit = d.tPhoto;
+  } else if (mode.type === 'choice'){
+    prompt.innerHTML = q.prompt;
+    m.setClickable(false);
+    if (q.f){ m.area(q.key, 'target'); m.zoomFeature(q.f, 3.2, 10); }
+    dock.innerHTML = `<div class="choices">${q.opts.map((k, i) => `<button class="choice glass" type="button" data-act="choice" data-k="${k}"><img src="${FLAG(k)}" alt="Drapeau ${i + 1}" draggable="false"><kbd>${i + 1}</kbd></button>`).join('')}
+      <button class="btn skip glass" type="button" data-act="skip" title="Échap">Passer</button></div>`;
+    G.limit = d.tType;
   } else if (mode.type === 'map'){
-    prompt.innerHTML = (q.kind === 'city' ? 'Place ' : 'Trouve ') + `<span class="hl">${esc(q.label || q.name)}</span>`;
+    prompt.innerHTML = q.prompt || (q.kind === 'city' ? 'Place ' : 'Trouve ') + `<span class="hl">${esc(q.label || q.name)}</span>`;
     m.setClickable(true);
     m.reset(450);
     dock.innerHTML = `<div class="tipbar"><div class="tip glass">Clique sur la carte · molette ou pincement pour zoomer</div><button class="btn skip glass" type="button" data-act="skip" title="Échap">Suivant ›</button></div>`;
     G.limit = d.tMap;
   } else {
-    prompt.innerHTML = mode.id === 'pays-nom' ? 'Quel est ce pays ?' : `Capitale de <span class="hl">${esc(q.name)}</span> ?`;
+    prompt.innerHTML = q.prompt || (mode.id === 'pays-nom' || mode.id === 'pays-eu-nom' ? 'Quel est ce pays ?' : `Capitale de <span class="hl">${esc(q.name)}</span> ?`);
     m.setClickable(false);
-    if (q.f){
+    if (q.noHi) m.reset(400);
+    else if (q.f && mode.view === 'france'){
+      m.area(q.key, 'target'); m.reset(400);
+      setTimeout(() => { if (G && !G.answered && q === G.qs[G.i] && m.isTiny(q.f)) m.mark({type:'ring', ll:d3.geoCentroid(q.f), r:18}); }, 500);
+    } else if (q.f){
       m.area(q.key, 'target');
       if (mode.view === 'europe'){
         const eb = m.boundsLL([[-24, 35], [44, 35], [-24, 70], [44, 70], [10, 71], [10, 34]]);
@@ -2733,7 +2893,7 @@ function showQuestion(){
     } else m.reset(400);
     const maxTries = 3;
     dock.innerHTML = `<form class="ansform glass" id="ansform" autocomplete="off">
-      <input id="ans" type="text" placeholder="${mode.id === 'pays-nom' ? 'Nom du pays…' : 'Nom de la capitale…'}" aria-label="Ta réponse" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done">
+      <input id="ans" type="text" placeholder="${q.ph || (mode.id === 'pays-nom' || mode.id === 'pays-eu-nom' ? 'Nom du pays…' : 'Nom de la capitale…')}" aria-label="Ta réponse" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"${q.num ? ' inputmode="text"' : ''}>
       <span class="tries" id="tries">${maxTries} essais</span>
       <button class="btn primary" type="submit">Valider</button>
       <button class="btn skip" type="button" data-act="skip" id="skipBtn" title="Échap">Suivant ›</button></form>`;
@@ -2789,15 +2949,17 @@ function onPick(ll, pt, sp){
     detail = `Tu étais ${q.place ? 'à <b>' + esc(q.place) + '</b>' : '<b>ici</b>'}${q.region ? ' <span class="muted">(' + esc(q.region) + ')</span>' : ''}. Ton épingle : <b>${fmt(dist)} km</b>.${q.credit ? ` <span class="muted small">Photo ${esc(q.credit)}</span>` : ''}`;
   } else if (q.kind === 'city'){
     dist = d3.geoDistance(ll, q.ll) * R_EARTH;
-    P = Math.exp(-dist / d.cityK);
-    hit = dist <= d.cityHit;
+    P = Math.exp(-dist / (q.K || d.cityK));
+    hit = dist <= (q.hitKm || d.cityHit);
     m.line(ll, q.ll);
     m.mark2([{type:'pin', ll:q.ll, cls:'pin-true', label:q.name}, {type:'pin', ll, cls:'pin-you'}, {type:'label', ll:d3.geoInterpolate(ll, q.ll)(.5), label:fmt(dist) + ' km'}]);
-    title = hit ? (dist < 10 ? 'Dans le mille !' : 'Bien placé !') : P > .05 ? 'Pas loin…' : 'Raté';
+    if (G.mode.view !== 'france'){ const a = m.proj(ll), b = m.proj(q.ll); if (a && b) m.zoomToBounds([[Math.min(a[0], b[0]), Math.min(a[1], b[1])], [Math.max(a[0], b[0]), Math.max(a[1], b[1])]], 6, 800, 1.6); }
+    title = hit ? (dist < (q.hitKm ? q.hitKm / 5 : 10) ? 'Dans le mille !' : 'Bien placé !') : P > .05 ? 'Pas loin…' : 'Raté';
     detail = `Ton épingle est à <b>${fmt(dist)} km</b> de ${esc(q.name)}${q.fact ? ' <span class="muted">(' + esc(q.fact) + ')</span>' : ''}.`;
   } else {
     const inside = d3.geoContains(q.f, ll);
     const isWorld = G.mode.view !== 'france';
+    if (G.mode.id === 'drapeaux-carte' || G.mode.id === 'cap-carte'){ const im = $('.q-flag'); if (im) im.classList.add('small'); }
     let near = null;
     if (inside){ P = 1; hit = true; }
     else {
@@ -2831,9 +2993,19 @@ function onPick(ll, pt, sp){
   finish({P, hit, S, sec, title, detail, sp, short:q.kind === 'city' || q.kind === 'photo' ? fmt(dist) + ' km' : hit ? 'Trouvé' : fmt(dist) + ' km'});
 }
 
+function revealCountry(q){ if (q.noHi && q.f && G.mode.view !== 'france') G.map.zoomFeature(q.f, 3, 8); }
+function chooseFlag(k){
+  if (!G || G.answered) return;
+  const q = G.qs[G.i], S = speedNow(), sec = elapsed(), ok = k === q.key;
+  document.querySelectorAll('.choice').forEach(b => { b.disabled = true; if (b.dataset.k === q.key) b.classList.add('good'); else if (b.dataset.k === k) b.classList.add('bad'); });
+  G.map.area(q.key, ok ? 'hit' : 'reveal');
+  const picked = countryByKey.get(k);
+  setTimeout(() => finish(ok ? {P:1, hit:true, S, sec, title:sec < 2.5 ? 'Éclair !' : 'Exact !', detail:`C’est bien le drapeau de <b>${esc(q.name)}</b>. <span class="muted">${esc(q.fact || '')}</span>`, short:'Trouvé'}
+    : {P:0, hit:false, S:0, sec, title:'Raté', detail:`Tu as choisi le drapeau de <b>${esc(picked ? picked.name : '?')}</b>. Celui de ${esc(q.name)} est encadré en vert.`, short:'Raté'}), ok ? 450 : 1100);
+}
 function typedCorrect(){
   const q = G.qs[G.i], S = speedNow(), sec = elapsed();
-  G.map.area(q.key, 'hit');
+  G.map.area(q.key, 'hit'); revealCountry(q);
   const P = 1 - 0.25 * G.attempts;
   finish({P, hit:true, S, sec, title:sec < 3 ? 'Éclair !' : 'Exact !', detail:`<b>${esc(q.answer)}</b>${q.fact ? ' · <span class="muted">' + esc(q.fact) + '</span>' : ''}${G.attempts ? ' · ' + G.attempts + ' erreur' + (G.attempts > 1 ? 's' : '') : ''}`, short:'Trouvé'});
 }
@@ -2841,7 +3013,7 @@ function typedWrong(v){
   G.attempts++;
   const q = G.qs[G.i];
   if (G.attempts >= 3){
-    G.map.area(q.key, 'reveal');
+    G.map.area(q.key, 'reveal'); revealCountry(q);
     finish({P:0, hit:false, S:0, sec:elapsed(), title:'Raté', detail:`La réponse était <b>${esc(q.answer)}</b>. Tu as écrit « ${esc(v)} ».`, short:'Raté'});
     return;
   }
@@ -2858,7 +3030,8 @@ function skipTyped(){
   m.setClickable(false);
   if (q.kind === 'city') m.mark({type:'pin', ll:q.ll, cls:'pin-true', label:q.name});
   else if (q.kind === 'photo'){ $('#maphost').classList.add('big'); setTimeout(() => m.reveal(q.ll, q.place || 'Ici'), 380); }
-  else if (q.f){ m.area(q.key, 'reveal'); if (G.mode.type === 'map' && G.mode.view !== 'france') m.zoomFeature(q.f, 3, 8); }
+  else if (q.f){ m.area(q.key, 'reveal'); if ((G.mode.type !== 'type' || q.noHi) && G.mode.view !== 'france') m.zoomFeature(q.f, 3, 8); }
+  if (q.kind === 'choice') document.querySelectorAll('.choice').forEach(b => { b.disabled = true; if (b.dataset.k === q.key) b.classList.add('good'); });
   const ans = q.kind === 'typed' ? q.answer : q.kind === 'photo' ? (q.place || 'ici') : q.name;
   finish({P:0, hit:false, S:0, sec:elapsed(), skip:true, title:'Passé', detail:`La réponse était <b>${esc(ans)}</b>.`, short:'Passé'});
 }
@@ -2868,7 +3041,8 @@ function onTimeout(){
   m.setClickable(false);
   if (q.kind === 'city'){ m.mark({type:'pin', ll:q.ll, cls:'pin-true', label:q.name}); }
   else if (q.kind === 'photo'){ $('#maphost').classList.add('big'); setTimeout(() => m.reveal(q.ll, q.place || 'Ici'), 380); }
-  else if (q.f){ m.area(q.key, 'reveal'); if (G.mode.type === 'map' && G.mode.view !== 'france') m.zoomFeature(q.f, 3, 8); }
+  else if (q.f){ m.area(q.key, 'reveal'); if ((G.mode.type !== 'type' || q.noHi) && G.mode.view !== 'france') m.zoomFeature(q.f, 3, 8); }
+  if (q.kind === 'choice') document.querySelectorAll('.choice').forEach(b => { b.disabled = true; if (b.dataset.k === q.key) b.classList.add('good'); });
   const ans = q.kind === 'typed' ? q.answer : q.kind === 'photo' ? (q.place || 'ici') : q.name;
   finish({P:0, hit:false, S:0, sec:G.limit, timeout:true, title:'Temps écoulé', detail:`La réponse était <b>${esc(ans)}</b>.`, short:'Temps'});
 }
@@ -2917,7 +3091,7 @@ function finish(r){
   pushPresence();
   const cls = r.hit ? 'hit' : pts > 0 ? 'part' : 'miss';
   const q = G.qs[G.i];
-  G.log.push({name:q.kind === 'photo' ? (q.place || 'Lieu mystère') + (q.region ? ' · ' + q.region : '') : q.kind === 'typed' && G.mode.id !== 'pays-nom' ? q.name + ' → ' + q.answer : q.name, cls, pts, sec:r.sec, short:r.short, timeout:!!r.timeout});
+  G.log.push({name:q.kind === 'photo' ? (q.place || 'Lieu mystère') + (q.region ? ' · ' + q.region : '') : q.kind === 'typed' && q.name !== q.answer && G.mode.id !== 'pays-nom' && G.mode.id !== 'pays-eu-nom' ? q.name + ' → ' + q.answer : q.name, cls, pts, sec:r.sec, short:r.short, timeout:!!r.timeout});
   sfx(cls === 'hit' ? 'good' : cls === 'part' ? 'part' : 'bad');
   const label = r.skip ? 'PASSÉ' : r.timeout ? 'TROP TARD !' : cls === 'miss' ? 'RATÉ !' : cls === 'part' ? (r.P > .6 ? 'PRESQUE !' : 'PAS LOIN') : r.S >= .8 ? 'PARFAIT !' : r.S >= .55 ? 'EXCELLENT !' : 'BIEN JOUÉ';
   fx(cls, r.sp || null, label, cls === 'hit' ? G.streak : 0);
@@ -3157,7 +3331,8 @@ function renderBoard(tab, scroll = true, live = false){
     <div class="sec-head"><h2>Classement · ${SEASON}</h2>${status}</div>
     <p class="season-line"><span class="season-pill">${SEASON}</span> Fin le ${seasonEndLabel()} (${seasonLeft()}). À la fin de la saison, le classement repart de zéro et les titres Master, Grand Master et Légende restent comme trophées.</p>
     <div class="glass online" id="onlinePanel"></div>
-    <div class="tabs" role="group" aria-label="Mode">${tabs.map(t => `<button class="tab" data-act="tab" data-tab="${t.id}" aria-pressed="${t.id === BOARD_TAB}">${esc(t.short)}</button>`).join('')}</div>
+    <div class="tabs" role="group" aria-label="Mode">${tabs.filter(t => !t.group).map(t => `<button class="tab" data-act="tab" data-tab="${t.id}" aria-pressed="${t.id === BOARD_TAB}">${esc(t.short)}</button>`).join('')}</div>
+    <div class="tabgroups">${['Explorer', 'France', 'Europe', 'Monde', 'Drapeaux'].map(g => `<div class="tabgroup"><span class="tg-label">${g}</span><div class="tabs">${MODES.filter(m => m.group === g).map(t => `<button class="tab" data-act="tab" data-tab="${t.id}" aria-pressed="${t.id === BOARD_TAB}">${esc(t.short)}</button>`).join('')}</div></div>`).join('')}</div>
     ${rows.length ? `
       <div class="podium">${pod(rows[1], 1)}${pod(rows[0], 0)}${pod(rows[2], 2)}</div>
       <div class="glass tablewrap"><table class="lb"><thead><tr><th>#</th><th>Joueur</th><th>Rang</th><th class="num">Score</th><th>${BOARD_TAB === 'general' ? 'Modes joués' : 'Niveau'}</th><th>Date</th></tr></thead>
@@ -3190,6 +3365,7 @@ document.addEventListener('click', e => {
   else if (a === 'diff'){ DIFFK = b.dataset.v; store.set(LS.diff, DIFFK); document.querySelectorAll('.diff').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === DIFFK))); }
   else if (a === 'mode') startGame(b.dataset.id);
   else if (a === 'daily') startGame(dailyInfo().mode.id, true);
+  else if (a === 'choice') chooseFlag(b.dataset.k);
   else if (a === 'guess'){ if (G && G.guess && !G.answered) onPick(G.guess.ll, null, G.guess.sp); }
   else if (a === 'step'){ if (G && !G.answered && EXP) EXP.step(b.dataset.dir); }
   else if (a === 'look'){ if (G && !G.answered && EXP){ const q = G.qs[G.i]; EXP.show(q.pic, q.pano); } }
@@ -3206,6 +3382,7 @@ document.addEventListener('keydown', e => {
   if (e.target && e.target.closest && e.target.closest('#chat')){ if (e.key === 'Escape') toggleChat(false); return; }
   if (!G || $('.modal')) return;
   if (e.key === 'Enter' && G.answered){ e.preventDefault(); nextQuestion(); }
+  else if (!G.answered && G.mode.type === 'choice' && /^[1-4]$/.test(e.key) && !(e.target && e.target.closest && e.target.closest('input,textarea'))){ const b = document.querySelectorAll('.choice')[+e.key - 1]; if (b) chooseFlag(b.dataset.k); }
   else if (e.key === 'Enter' && G.mode.explore && G.guess && !(e.target && e.target.closest && e.target.closest('#chat'))){ e.preventDefault(); onPick(G.guess.ll, null, G.guess.sp); }
   else if (e.key === 'Escape' && !G.answered) skipTyped();
 });
