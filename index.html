@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<script>if (/\.github\.io$/.test(location.hostname)) location.replace("https://geo-arena-jeu.netlify.app/" + location.hash);</script>
+<script>if (/(\.github\.io|\.netlify\.app)$/.test(location.hostname)) location.replace("https://latitudo.pages.dev" + (location.hostname.endsWith("github.io") ? "/" : location.pathname) + location.search + location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Latitudo · Jeu de géographie : départements, régions, pays et capitales</title>
 <meta name="description" content="Latitudo : jeu de géographie gratuit. Régions, départements et villes de France, pays et capitales du monde sur de vraies cartes. Chrono, combos, rangs de Bronze à Légende et classement en direct.">
@@ -16,13 +16,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Latitudo">
-<link rel="canonical" href="https://geo-arena-jeu.netlify.app/">
+<link rel="canonical" href="https://latitudo.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Latitudo · Vise juste. Réponds vite.">
 <meta property="og:description" content="Latitudo : jeu de géographie gratuit. Régions, départements et villes de France, pays et capitales du monde sur de vraies cartes. Chrono, combos, rangs de Bronze à Légende et classement en direct.">
-<meta property="og:url" content="https://geo-arena-jeu.netlify.app/">
-<meta property="og:image" content="https://geo-arena-jeu.netlify.app/og.png">
+<meta property="og:url" content="https://latitudo.pages.dev/">
+<meta property="og:image" content="https://latitudo.pages.dev/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -1029,7 +1029,7 @@ window.GEO_ARENA_CONFIG = {
   adminUids: ["J332rLInfGPex6kaqLo6RwIQQdd2"],   // identifiants joueur (affichés dans « Mon profil ») qui portent le badge Admin
   /* Google AdSense : laissez vide tant que le compte n'est pas validé. */
   adsense: { client: "", slots: { home: "", end: "", board: "" } },
-  siteUrl: "https://geo-arena-jeu.netlify.app/"
+  siteUrl: "https://latitudo.pages.dev/"
 };
 if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
 (function(){
@@ -1856,7 +1856,7 @@ function untilMidnight(){
   const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3);
   return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`;
 }
-const SITE_URL = (window.GEO_ARENA_CONFIG && window.GEO_ARENA_CONFIG.siteUrl) || 'https://geo-arena-jeu.netlify.app/';
+const SITE_URL = (window.GEO_ARENA_CONFIG && window.GEO_ARENA_CONFIG.siteUrl) || 'https://latitudo.pages.dev/';
 
 function sanitizePlayer(v){
   if (!v || typeof v !== 'object') return null;
