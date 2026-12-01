@@ -1307,6 +1307,17 @@ h1,h2,h3,.brand,.q-prompt,.zt-txt b,.daily h2,.sec-head h2,.atlas-head h2{font-f
 .outro-coords{display:flex;gap:6px 28px;flex-wrap:wrap;margin-top:26px;font:500 .78rem var(--mono);color:var(--muted)}
 .btn.magnet,.cy-hero .btn.primary{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .2s}
 @media (prefers-reduced-motion:reduce){.tk-track{animation:none;flex-wrap:wrap}.rw.legend::after{animation:none}#app > section{animation:none!important}}
+
+/* Guide d'installation */
+.ig-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}
+.ig-tab{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.ig-tab small{font-weight:500;color:var(--muted)}
+.ig-tab[aria-selected="true"]{background:#fff;color:#0B2160;border-color:#fff}.ig-tab[aria-selected="true"] small{color:#163A8C}
+.ig-steps{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:10px}
+.ig-steps li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;line-height:1.45}
+.ig-n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#0B2160;font-weight:800}
+.ig-ico{width:18px;height:18px;vertical-align:-3px;color:var(--accent)}
+.ig-note{font-size:.88rem;color:var(--muted);border-left:3px solid var(--accent);padding-left:10px}
 </style>
 </head>
 <body>
@@ -2282,12 +2293,36 @@ function fillAds(){
 let SHARE = null, INSTALL_EVT = null;
 const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const STANDALONE = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-function canInstall(){ return SITE_MODE && !STANDALONE() && (!!INSTALL_EVT || IS_IOS); }
+const IS_MAC_SAFARI = !IS_IOS && /Macintosh/.test(navigator.userAgent) && /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|Firefox|OPR/.test(navigator.userAgent);
+function canInstall(){ return SITE_MODE && !STANDALONE() && (!!INSTALL_EVT || IS_IOS || IS_MAC_SAFARI); }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL_EVT = e; document.querySelectorAll('.install-btn').forEach(b => b.hidden = !canInstall()); });
 addEventListener('appinstalled', () => { INSTALL_EVT = null; document.querySelectorAll('.install-btn').forEach(b => b.hidden = true); toast('<b>Latitudo est installé</b> · retrouve-le sur ton écran d’accueil'); });
 async function doInstall(){
   if (INSTALL_EVT){ INSTALL_EVT.prompt(); try { await INSTALL_EVT.userChoice; } catch(e){} INSTALL_EVT = null; document.querySelectorAll('.install-btn').forEach(b => b.hidden = !canInstall()); return; }
-  if (IS_IOS) toast('Sur iPhone : touche <b>Partager</b> <span aria-hidden="true">⎋</span> en bas de Safari, puis <b>« Sur l’écran d’accueil »</b>.');
+  openInstallGuide();
+}
+/* Guide d'installation pour chaque appareil Apple (et les autres) */
+function openInstallGuide(){
+  const ipad = IS_IOS && (/ipad/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  const cur = IS_IOS ? (ipad ? 'ipad' : 'iphone') : IS_MAC_SAFARI ? 'mac' : 'autre';
+  const share = '<svg class="ig-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v9h14v-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const plus = '<svg class="ig-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const tabs = {
+    iphone:{n:'iPhone', steps:[`Ouvre <b>latitudo.pages.dev</b> dans <b>Safari</b>.`, `Touche ${share} <b>Partager</b> (en bas de l’écran, ou dans le menu <b>···</b>).`, `Fais défiler et touche ${plus} <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.`]},
+    ipad:{n:'iPad', steps:[`Ouvre <b>latitudo.pages.dev</b> dans <b>Safari</b>.`, `Touche ${share} <b>Partager</b> en haut à droite.`, `Touche ${plus} <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.`]},
+    mac:{n:'Mac', steps:[`Ouvre <b>latitudo.pages.dev</b> dans <b>Safari</b> (macOS Sonoma ou plus récent).`, `Menu <b>Fichier</b> → <b>Ajouter au Dock</b> (ou ${share} Partager → Ajouter au Dock).`, `Clique sur <b>Ajouter</b> : Latitudo s’ouvre depuis le Dock, le Launchpad ou Spotlight, dans sa propre fenêtre.`]},
+    autre:{n:'Android et PC', steps:[`Ouvre <b>latitudo.pages.dev</b> dans <b>Chrome</b> ou <b>Edge</b>.`, `Touche <b>Installer l’appli</b> sur l’accueil, ou l’icône d’installation dans la barre d’adresse.`, `Sur Android, tu peux aussi passer par le menu <b>⋮</b> → <b>Ajouter à l’écran d’accueil</b>.`]}
+  };
+  const body = k => `<ol class="ig-steps">${tabs[k].steps.map((t, i) => `<li><span class="ig-n">${i + 1}</span><span>${t}</span></li>`).join('')}</ol>`;
+  const w = duelModal(`<p class="duel-code-k">Installer l’appli</p><h2>Latitudo sur tous tes appareils</h2>
+    <p class="muted">Gratuit, sans passer par une boutique : l’appli s’ouvre en plein écran, avec son icône, et se met à jour toute seule.</p>
+    <div class="ig-tabs" role="tablist">${Object.entries(tabs).map(([k, t]) => `<button role="tab" class="ig-tab" data-k="${k}" aria-selected="${k === cur}">${t.n}${k === cur ? ' <small>ton appareil</small>' : ''}</button>`).join('')}</div>
+    <div id="igBody">${body(cur)}</div>
+    <p class="ig-note" id="igNote">L’appli installée a sa propre mémoire, séparée du navigateur. <button class="linkbtn" data-act="profile">Crée ton compte avec ton e-mail</button> avant, puis connecte-toi dans l’appli pour garder ton pseudo et ta progression.</p>
+    <div class="actions">${INSTALL_EVT ? '<button class="btn primary" id="igGo">Installer maintenant</button>' : ''}<button class="btn" data-close>Fermer</button></div>`);
+  w.querySelectorAll('.ig-tab').forEach(b => b.addEventListener('click', () => { w.querySelectorAll('.ig-tab').forEach(x => x.setAttribute('aria-selected', x === b)); $('#igBody', w).innerHTML = body(b.dataset.k); }));
+  if (window.GEO_ACCOUNT) window.GEO_ACCOUNT.info().then(i => { const n = $('#igNote', w); if (n && i && i.email) n.textContent = 'Tu as un compte (' + i.email.replace(/(.).*(@.*)/, '$1…$2') + ') : connecte-toi avec dans l’appli et toute ta progression te suit.'; }).catch(() => {});
+  const go = $('#igGo', w); if (go) go.addEventListener('click', async () => { w.remove(); INSTALL_EVT.prompt(); try { await INSTALL_EVT.userChoice; } catch(e){} INSTALL_EVT = null; });
 }
 async function doShare(){
   if (!SHARE) return;
@@ -3295,7 +3330,7 @@ function renderHome(){
     <div class="outro-coords" aria-hidden="true"><span>48°51′N 2°21′E Paris</span><span>45°45′N 4°50′E Lyon</span><span>43°17′N 5°22′E Marseille</span><span>50°50′N 4°21′E Bruxelles</span><span>46°48′N 71°13′O Québec</span><span>14°41′N 17°26′O Dakar</span></div>
   </section>
   <div class="credits">Cartes : Natural Earth via world-atlas (pays), Highcharts Map Collection (régions et départements). Les tracés sont simplifiés pour le jeu.
-    ${SITE_MODE ? '<div class="legal-links"><a href="quiz-departements-francais.html">Quiz départements</a><a href="quiz-regions-de-france.html">Quiz régions</a><a href="quiz-villes-de-france.html">Quiz villes</a><a href="quiz-pays-du-monde.html">Quiz pays</a><a href="quiz-capitales-du-monde.html">Quiz capitales</a><a href="quiz-capitales-europeennes.html">Capitales européennes</a><a href="quiz-drapeaux-du-monde.html">Quiz drapeaux</a><a href="quiz-prefectures.html">Quiz préfectures</a><a href="quiz-numeros-departements.html">Numéros des départements</a><a href="quiz-monuments-du-monde.html">Merveilles du monde</a><a href="quiz-silhouettes-pays.html">Silhouettes</a></div><div class="legal-links"><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité et cookies</a><a href="#" data-act="consent">Gérer mes choix publicitaires</a></div>' : ''}</div>`;
+    ${SITE_MODE ? '<div class="legal-links"><a href="quiz-departements-francais.html">Quiz départements</a><a href="quiz-regions-de-france.html">Quiz régions</a><a href="quiz-villes-de-france.html">Quiz villes</a><a href="quiz-pays-du-monde.html">Quiz pays</a><a href="quiz-capitales-du-monde.html">Quiz capitales</a><a href="quiz-capitales-europeennes.html">Capitales européennes</a><a href="quiz-drapeaux-du-monde.html">Quiz drapeaux</a><a href="quiz-prefectures.html">Quiz préfectures</a><a href="quiz-numeros-departements.html">Numéros des départements</a><a href="quiz-monuments-du-monde.html">Merveilles du monde</a><a href="quiz-silhouettes-pays.html">Silhouettes</a></div><div class="legal-links"><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité et cookies</a><a href="#" data-act="consent">Gérer mes choix publicitaires</a><a href="#" data-act="install-guide">Installer l’appli (iPhone, iPad, Mac, Android)</a></div>' : ''}</div>`;
   updateHomeBest();
   flapIn($('#zonePanel')); passTilt(); kinetic(); holoCards(); magnets();
   fillAds();
@@ -4853,6 +4888,7 @@ document.addEventListener('click', e => {
   else if (a === 'look'){ if (G && !G.answered && EXP){ const q = G.qs[G.i]; EXP.show(q.pic, q.pano); } }
   else if (a === 'share') doShare();
   else if (a === 'install') doInstall();
+  else if (a === 'install-guide'){ e && e.preventDefault && e.preventDefault(); openInstallGuide(); }
   else if (a === 'next') nextQuestion();
   else if (a === 'skip') skipTyped();
   else if (a === 'profile') openProfile(() => renderChatFoot());
@@ -4898,6 +4934,7 @@ initRoom();
 (() => {
   let q; try { q = new URLSearchParams(location.search); } catch(e){ return; }
   const m = q.get('mode');
+  if (q.has('installer')) setTimeout(openInstallGuide, 900);
   if (q.get('duel')){ const dc = q.get('duel'); setTimeout(() => joinDuel(dc), 1200); }
   if (q.has('defi')) startGame(dailyInfo().mode.id, true);
   else if (m && modeById(m)) startGame(m);
