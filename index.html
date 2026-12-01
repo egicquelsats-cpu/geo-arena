@@ -821,6 +821,111 @@ body{
 .chat{background:rgba(6,26,35,.94)}
 .zoomctl button{border-radius:8px}
 @media (prefers-reduced-motion:reduce){.entry,.e-name{transition:none}}
+
+/* ---------- Progression ---------- */
+.lvl-badge{display:inline-grid;place-items:center;min-width:24px;height:20px;padding:0 6px;margin-left:6px;border-radius:6px;background:rgba(127,214,200,.14);border:1px solid rgba(127,214,200,.45);color:#BFF1E8;font-family:var(--display);font-weight:800;font-size:.82rem;line-height:1;vertical-align:1px}
+.lvl-badge.s{height:18px;min-width:20px;font-size:.76rem;padding:0 5px}
+.xp-strip{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;margin:14px 0;padding:16px 20px;border-radius:14px;border:1px solid var(--line);background:var(--glass)}
+.xp-strip.up{border-color:rgba(127,214,200,.7);box-shadow:0 0 0 3px rgba(127,214,200,.15)}
+.xp-lvl{display:flex;flex-direction:column;align-items:center;min-width:64px}
+.lvl-big{font-family:var(--display);font-weight:900;font-size:2.6rem;line-height:.9;color:#BFF1E8}
+.lvl-big.pop{animation:lvlpop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes lvlpop{0%{transform:scale(1)}50%{transform:scale(1.6);color:var(--accent)}100%{transform:scale(1)}}
+.lvl-name{font-size:.78rem;color:var(--muted)}
+.xp-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.xp-row b{font-family:var(--display);font-weight:900;font-size:1.4rem;color:var(--accent)}
+.xp-bar{height:10px;border-radius:6px;background:rgba(232,241,236,.08);overflow:hidden}
+.xp-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#7FD6C8,#BFF1E8);transition:width .9s cubic-bezier(.3,.8,.3,1)}
+.ach-unlock{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:0 0 14px}
+.ach-card{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,193,69,.55);background:linear-gradient(120deg,rgba(255,193,69,.16),rgba(255,193,69,.03));animation:achin .6s calc(1.2s + var(--i) * .25s) both cubic-bezier(.2,1.3,.4,1)}
+@keyframes achin{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.ach-card small{display:block;color:var(--accent);font-size:.76rem}
+.ach-card b{display:block;font-family:var(--display);font-weight:800;font-size:1.3rem;line-height:1.1}
+.ach-card em{font-style:normal;color:var(--muted);font-size:.85rem}
+.ach-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(255,193,69,.18)}
+.ach-ic svg{width:24px;height:24px;fill:var(--accent)}
+.end-mode{margin:0 0 6px;color:var(--muted);font-size:.92rem}
+.tref{font-family:var(--mono);font-size:.74rem;color:var(--accent);border:1px solid rgba(255,193,69,.5);border-radius:5px;padding:0 5px;margin-right:4px}
+/* Carnet */
+.carnet{padding:28px 0 40px}
+.carnet-head{display:grid;grid-template-columns:1fr minmax(240px,360px);gap:24px;align-items:end;margin-bottom:20px}
+.ch-id{display:flex;gap:16px;align-items:center}
+.ch-id .avatar{width:64px;height:64px;font-size:1.8rem}
+.ch-id h1{font-family:var(--display);font-weight:900;font-size:clamp(2.2rem,5vw,3.4rem);margin:0;line-height:.95}
+.ch-id p{margin:4px 0 0}
+.ch-lvl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.ch-lvl small{grid-column:2}
+.carnet-stats{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--contour);border-radius:12px;overflow:hidden;margin-bottom:28px}
+.carnet-stats>div{padding:16px;border-right:1px solid var(--faint);background:rgba(11,42,54,.5)}
+.carnet-stats>div:last-child{border-right:0}
+.carnet-stats b{display:block;font-family:var(--display);font-weight:900;font-size:2rem;line-height:1}
+.carnet-stats span{color:var(--muted);font-size:.82rem}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:30px}
+.ach{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:12px;border-radius:12px;border:1px dashed var(--line);opacity:.55}
+.ach .ach-ic{grid-row:span 2;width:38px;height:38px;background:rgba(232,241,236,.06)}
+.ach .ach-ic svg{fill:var(--muted)}
+.ach b{font-size:.95rem}.ach small{color:var(--muted);font-size:.78rem;line-height:1.3}
+.ach.on{opacity:1;border-style:solid;border-color:rgba(255,193,69,.5);background:rgba(255,193,69,.06)}
+.ach.on .ach-ic{background:rgba(255,193,69,.18)}.ach.on .ach-ic svg{fill:var(--accent)}
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:30px}
+.rec{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(11,42,54,.5);color:var(--ink);cursor:pointer;text-align:left}
+.rec:hover{border-color:rgba(255,193,69,.5)}
+.rec.off{opacity:.6}
+.rec-n{flex:1;font-weight:600;font-size:.9rem}
+.rec-s{display:flex;align-items:center;gap:6px}.rec-s svg{width:22px;height:22px}.rec-s b{font-family:var(--display);font-weight:800;font-size:1.1rem}
+.hist td{padding:10px 12px}
+/* Hors-série */
+.hs-band{display:grid;grid-template-columns:200px 1fr;margin-top:14px;border:1px solid var(--contour);border-radius:4px;background:repeating-linear-gradient(135deg,rgba(255,193,69,.05) 0 10px,transparent 10px 20px),rgba(6,26,35,.55)}
+.hs-head{padding:14px 16px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--contour);background:rgba(11,42,54,.45)}
+.hs-head .ref{font-family:var(--mono);font-size:.72rem;color:var(--accent);width:30px;height:26px;border:1px solid var(--accent);border-radius:13px;display:grid;place-items:center;margin-bottom:6px}
+.hs-head b{font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1}
+.hs-head small{color:var(--muted);font-size:.82rem;line-height:1.35}
+.hs-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+/* Accueil : une seule séquence d'arrivée */
+.hero h1 span{animation:h1in .9s cubic-bezier(.2,.8,.2,1) both}
+.hero h1 span:last-child{animation-delay:.18s}
+.hero .lede,.hero-cta,.hero-me,.hero-season{animation:fadein .8s .45s both}
+.globe-wrap{animation:globein 1.4s .1s both cubic-bezier(.2,.8,.2,1)}
+@keyframes h1in{from{opacity:0;transform:translateY(.35em);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0 0 -10% 0)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes globein{from{opacity:0;transform:scale(.86) rotate(-8deg)}to{opacity:1;transform:none}}
+/* Barre du bas (téléphone) */
+.bottom-nav{display:none}
+@media (max-width:760px){
+  .bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(6,26,35,.96);border-top:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border:0;background:none;color:var(--muted);font-size:.7rem;font-weight:600;cursor:pointer;border-radius:10px}
+  .bottom-nav button svg{width:22px;height:22px}
+  .bottom-nav button:active{background:rgba(255,193,69,.1);color:var(--accent)}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .nav .btn:not(#soundBtn):not(.chip-prof):not([data-act="chat"]){display:none}
+  .nav [data-act="chat"]{display:none}
+  .carnet-head{grid-template-columns:1fr}
+  .carnet-stats{grid-template-columns:repeat(3,1fr)}
+  .carnet-stats>div:nth-child(3){border-right:0}
+  .carnet-stats>div:nth-child(-n+3){border-bottom:1px solid var(--faint)}
+  .hs-band{grid-template-columns:1fr}.hs-head{border-right:0;border-bottom:1px solid var(--contour)}
+  .hs-list{grid-template-columns:1fr}
+  .xp-strip{grid-template-columns:auto 1fr}.xp-strip .btn{grid-column:1/-1}
+  .chat{bottom:calc(72px + env(safe-area-inset-bottom))}
+  /* Partie plein écran */
+  body.ingame{padding-bottom:0}
+  body.ingame .bottom-nav{display:none}
+  .arena{padding-top:0}
+  body.ingame .top{padding:8px 12px}
+  body.ingame .shell{padding:0 8px 8px}
+  .stage{height:calc(100dvh - 210px);min-height:360px;border-radius:12px}
+  .hud{gap:6px}
+  .qcard{padding:10px 12px!important}
+  .q-prompt{font-size:1.45rem!important}
+  .q-top .chip.ghost,.q-top .linkbtn{font-size:.72rem}
+  .scard{padding:8px 10px!important;min-width:0}
+  .scard small{display:none}
+  .dock .btn{min-height:46px}
+  .ansform input{font-size:16px!important;min-height:48px}
+  .choice{min-height:84px}
+  .zoomctl button{width:42px;height:42px}
+}
+@media (prefers-reduced-motion:reduce){.hero h1 span,.hero .lede,.hero-cta,.hero-me,.hero-season,.globe-wrap,.ach-card,.lvl-big.pop{animation:none}}
 </style>
 </head>
 <body>
@@ -828,17 +933,18 @@ body{
 <header class="top">
   <button class="brand" data-act="home" aria-label="Accueil Géo Arena">
     <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs>
-      <linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb547"/><stop offset=".55" stop-color="#ff6a4d"/><stop offset="1" stop-color="#b8264a"/></linearGradient>
-      <linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2f5c"/><stop offset="1" stop-color="#050d22"/></linearGradient></defs>
+      <linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD877"/><stop offset=".55" stop-color="#FFC145"/><stop offset="1" stop-color="#C98A12"/></linearGradient>
+      <linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17566A"/><stop offset="1" stop-color="#06202A"/></linearGradient></defs>
       <path d="M20 2 L36 11 V29 L20 38 L4 29 V11 Z" fill="url(#lgA)"/>
       <path d="M20 6 L32.5 13 V27 L20 34 L7.5 27 V13 Z" fill="url(#lgB)"/>
-      <circle cx="20" cy="20" r="8.5" fill="none" stroke="#4fd8ff" stroke-width="1.4"/><ellipse cx="20" cy="20" rx="3.6" ry="8.5" fill="none" stroke="#4fd8ff" stroke-width="1" opacity=".7"/><path d="M11.5 20 H28.5" stroke="#4fd8ff" stroke-width="1" opacity=".7"/>
+      <circle cx="20" cy="20" r="8.5" fill="none" stroke="#7FD6C8" stroke-width="1.4"/><ellipse cx="20" cy="20" rx="3.6" ry="8.5" fill="none" stroke="#7FD6C8" stroke-width="1" opacity=".7"/><path d="M11.5 20 H28.5" stroke="#7FD6C8" stroke-width="1" opacity=".7"/>
       <path d="M20 9.5c-2.7 0-4.7 2-4.7 4.6 0 3.4 4.7 8.4 4.7 8.4s4.7-5 4.7-8.4c0-2.6-2-4.6-4.7-4.6z" fill="#ffb547" stroke="#050d22" stroke-width="1.2"/><circle cx="20" cy="14" r="1.6" fill="#050d22"/></svg>
     <span>GÉO<em>ARENA</em></span>
   </button>
   <nav class="nav">
     <button class="btn hide-s" data-act="play">Jouer</button>
     <button class="btn" data-act="board">Classement</button>
+    <button class="btn hide-s" data-act="carnet">Carnet</button>
     <button class="btn icon" id="soundBtn" data-act="sound" aria-label="Son activé"></button>
     <span id="liveSlot"></span>
     <button class="btn icon chat-btn" id="chatBtn" data-act="chat" aria-label="Ouvrir le chat" aria-expanded="false">
@@ -847,6 +953,13 @@ body{
     <span id="profSlot"></span>
   </nav>
 </header>
+<nav class="bottom-nav" aria-label="Navigation">
+  <button data-act="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></svg>Atlas</button>
+  <button data-act="daily"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.4"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Défi</button>
+  <button data-act="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Classement</button>
+  <button data-act="carnet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9h6M9 13h6M9 17h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Carnet</button>
+  <button data-act="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Chat</button>
+</nav>
 <div class="shell"><main id="app"></main></div>
 <aside class="chat glass" id="chat" aria-label="Chat en direct" hidden>
   <div class="chat-h"><i class="dot-live"></i><h2>Chat en direct</h2><span class="chat-on" id="chatOn"></span>
@@ -1045,6 +1158,65 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 };
 const LS = {profile:'ga2-profile', players:'ga2-players', sound:'ga2-sound', diff:'ga2-diff', daily:'ga2-daily'};
+/* ---------- Progression (à vie, ne repart pas à zéro avec les saisons) ---------- */
+const LS_PROG = 'ga2-prog';
+const xpForLevel = L => 400 + 140 * (L - 1);
+function levelOf(xp){ let L = 1, need = xpForLevel(1), x = xp; while (x >= need){ x -= need; L++; need = xpForLevel(L); } return {L, into:x, need}; }
+const LEVEL_NAMES = [[1,'Touriste'],[5,'Randonneur'],[10,'Voyageur'],[15,'Explorateur'],[20,'Navigateur'],[30,'Cartographe'],[40,'Géographe'],[60,'Atlas vivant']];
+const levelName = L => LEVEL_NAMES.filter(x => L >= x[0]).pop()[1];
+function getProg(){ const p = store.get(LS_PROG, null) || {}; return {xp:+p.xp || 0, games:+p.games || 0, hits:+p.hits || 0, answers:+p.answers || 0, bestStreak:+p.bestStreak || 0, modes:p.modes || {}, ach:p.ach || {}, hist:Array.isArray(p.hist) ? p.hist : [], days:Array.isArray(p.days) ? p.days : [], survie:+p.survie || 0, chrono:+p.chrono || 0, near:p.near == null ? null : +p.near}; }
+const setProg = p => store.set(LS_PROG, p);
+const ACH = [
+  {id:'premiers-pas', n:'Premiers pas', d:'Termine ta première partie.', t:c => c.p.games >= 1},
+  {id:'habitue', n:'Habitué', d:'Termine 10 parties.', t:c => c.p.games >= 10},
+  {id:'accro', n:'Accro', d:'Termine 50 parties.', t:c => c.p.games >= 50},
+  {id:'veteran', n:'Vétéran', d:'Termine 200 parties.', t:c => c.p.games >= 200},
+  {id:'sans-faute', n:'Sans-faute', d:'10 bonnes réponses sur 10.', t:c => !c.special && c.g.log.length >= 10 && c.g.hits === c.g.log.length},
+  {id:'serie-5', n:'En rythme', d:'Enchaîne 5 bonnes réponses.', t:c => c.g.maxStreak >= 5},
+  {id:'serie-10', n:'Inarrêtable', d:'Enchaîne 10 bonnes réponses.', t:c => c.g.maxStreak >= 10},
+  {id:'eclair', n:'Éclair', d:'Une bonne réponse en moins d’une seconde et demie.', t:c => c.g.fastest != null && c.g.fastest < 1.5},
+  {id:'or', n:'Médaille d’or', d:'Atteins le rang Or.', t:c => c.ri >= 2},
+  {id:'diamant', n:'Diamant brut', d:'Atteins le rang Diamant.', t:c => c.ri >= 4},
+  {id:'master', n:'Maître des cartes', d:'Atteins le rang Master.', t:c => c.ri >= 5},
+  {id:'legende', n:'Légende', d:'Atteins le rang Légende.', t:c => c.ri >= 7},
+  {id:'tricolore', n:'Trois territoires', d:'Joue en France, en Europe et dans le monde.', t:c => ['fr', 'eu', 'monde'].every(z => Object.keys(c.p.modes).some(id => PLACE[id] && PLACE[id][0] === z))},
+  {id:'touche-a-tout', n:'Touche-à-tout', d:'Joue 12 épreuves différentes.', t:c => Object.keys(c.p.modes).length >= 12},
+  {id:'encyclopedie', n:'Encyclopédie', d:'Joue toutes les épreuves de l’atlas.', t:c => MODES.every(m => c.p.modes[m.id])},
+  {id:'globe-trotter', n:'Dans le mille', d:'En Explorer, pose ton épingle à moins de 5 km.', t:c => c.g.mode.explore && c.g.minDist != null && c.g.minDist < 5},
+  {id:'porte-drapeau', n:'Porte-drapeau', d:'10 sur 10 en Drapeaux du monde.', t:c => c.g.mode.id === 'drapeaux-nom' && c.g.hits >= 10},
+  {id:'prefet', n:'Préfet', d:'10 sur 10 en Préfectures.', t:c => c.g.mode.id === 'prefectures' && c.g.hits >= 10},
+  {id:'defi', n:'Défi relevé', d:'Joue le défi du jour.', t:c => !!c.g.daily},
+  {id:'assidu', n:'Assidu', d:'Joue le défi du jour trois jours de suite.', t:c => { const s = new Set(c.p.days), k = dayKey(); return [0, 1, 2].every(i => s.has(dayKey(Date.parse(k + 'T12:00:00Z') - i * 864e5))); }},
+  {id:'expert', n:'Expert', d:'8 bonnes réponses ou plus en Difficile.', t:c => c.g.dk === 'difficile' && !c.special && c.g.hits >= 8},
+  {id:'survivant', n:'Survivant', d:'Tiens 25 questions en Survie.', t:c => c.g.mode.survival && c.g.hits >= 25},
+  {id:'sprinteur', n:'Sprinteur', d:'20 drapeaux en Contre-la-montre.', t:c => c.g.mode.chrono && c.g.hits >= 20},
+  {id:'niveau-10', n:'Voyageur confirmé', d:'Atteins le niveau 10.', t:c => levelOf(c.p.xp).L >= 10}
+];
+const ACH_ICON = id => { const h = [...id].reduce((a, ch) => a * 31 + ch.charCodeAt(0) & 0xffff, 7); const shapes = ['M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4l2 4.5 5 .5-3.8 3.3 1.1 4.9L12 16.8 7.7 19.2l1.1-4.9L5 11l5-.5z', 'M4 4h16v10l-8 6-8-6z', 'M12 2l9 5v10l-9 5-9-5V7z', 'M3 12l5-8h8l5 8-5 8H8z']; return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${shapes[h % shapes.length]}"/></svg>`; };
+/* Enregistre une partie terminée : XP, historique, succès. Renvoie ce qui a changé pour l'écran de fin. */
+function recordProgress(g, total, ri){
+  const p = getProg(), before = levelOf(p.xp);
+  const special = !!(g.mode.survival || g.mode.chrono);
+  p.games++; p.hits += g.hits; p.answers += g.log.length; p.bestStreak = Math.max(p.bestStreak, g.maxStreak);
+  p.modes[g.mode.id] = (p.modes[g.mode.id] || 0) + 1;
+  if (g.daily && !p.days.includes(g.daily)){ p.days.push(g.daily); p.days = p.days.slice(-40); }
+  if (g.mode.survival) p.survie = Math.max(p.survie, g.hits);
+  if (g.mode.chrono) p.chrono = Math.max(p.chrono, g.hits);
+  if (g.minDist != null && g.mode.explore) p.near = p.near == null ? g.minDist : Math.min(p.near, g.minDist);
+  let gain = 30 + Math.round(total / 45) + g.hits * 4 + (g.daily ? 60 : 0);
+  p.xp += gain;
+  p.hist.unshift({m:g.mode.id, s:total, ri, dk:g.dk, t:Date.now(), h:g.hits, n:g.log.length});
+  p.hist = p.hist.slice(0, 60);
+  const ctx = {g, total, ri, p, special};
+  const fresh = ACH.filter(a => !p.ach[a.id] && (() => { try { return a.t(ctx); } catch(e){ return false; } })());
+  fresh.forEach(a => { p.ach[a.id] = Date.now(); p.xp += 120; gain += 120; });
+  if (fresh.length){ const again = ACH.filter(a => !p.ach[a.id] && (() => { try { return a.t(ctx); } catch(e){ return false; } })()); again.forEach(a => { p.ach[a.id] = Date.now(); fresh.push(a); }); }
+  setProg(p);
+  const after = levelOf(p.xp);
+  return {gain, before, after, fresh, xp:p.xp};
+}
+function levelBadge(xp, small){ const L = levelOf(xp).L; return `<span class="lvl-badge${small ? ' s' : ''}" title="Niveau ${L} · ${levelName(L)}">${L}</span>`; }
+
 /* Remise à zéro générale : les scores gardés dans le navigateur avant cette date sont effacés. */
 const RESET_AT = Date.UTC(2026, 11, 1, 7, 0);
 if ((+store.get('ga2-reset', 0) || 0) < RESET_AT){ try { localStorage.removeItem(LS.players); localStorage.removeItem(LS.daily); } catch(e){} store.set('ga2-reset', RESET_AT); }
@@ -1139,6 +1311,10 @@ const MODES = [
   {id:'cap-carte',    group:'Monde',    name:'Capitales sur la carte', short:'Capitales · carte', type:'map', view:'world', desc:'Ouagadougou, Canberra, Astana… Clique sur le pays dont c’est la capitale.'},
   {id:'silhouettes',  group:'Monde',    name:'Silhouettes',           short:'Silhouettes',    type:'type',   view:'world',  desc:'Juste la forme du pays, sans carte autour. Reconnais-le et écris son nom.'},
   {id:'monuments-monde', group:'Monde', name:'Merveilles du monde',   short:'Merveilles',     type:'map',    view:'world',  desc:'Machu Picchu, Taj Mahal, Petra… Pose ton épingle au bon endroit de la planète.'},
+  {id:'sommets',      group:'Monde',    name:'Sommets et volcans',    short:'Sommets',        type:'map',    view:'world',  desc:'Everest, Etna, Kilimandjaro, piton de la Fournaise… Pose ton épingle sur le sommet.'},
+  {id:'iles',         group:'Monde',    name:'Îles du monde',         short:'Îles',           type:'map',    view:'world',  desc:'Madagascar, Tasmanie, Socotra… Retrouve l’île sur la carte. Les grandes îles pardonnent plus.'},
+  {id:'survie',       group:'Hors-série', name:'Survie',              short:'Survie',         type:'mix',    view:'world',  survival:true, desc:'Drapeaux, capitales, pays sur la carte : une seule erreur et c’est fini. Le chrono raccourcit à chaque question.'},
+  {id:'chrono',       group:'Hors-série', name:'Contre-la-montre',    short:'Chrono 60 s',    type:'choice', view:'world',  chrono:true, desc:'60 secondes, autant de drapeaux que possible. Quatre choix, pas de pause entre les questions.'},
   {id:'drapeaux-nom', group:'Drapeaux', name:'Drapeaux du monde',     short:'Drapeaux',       type:'type',   view:'world',  desc:'Un drapeau, un pays. Tape son nom avant la fin du chrono.'},
   {id:'drapeaux-eu',  group:'Drapeaux', name:'Drapeaux d’Europe',     short:'Drapeaux UE',    type:'type',   view:'europe', desc:'Bleu-blanc-rouge, mais dans quel ordre ? Les drapeaux de tous les pays d’Europe.'},
   {id:'drapeaux-qcm', group:'Drapeaux', name:'Quel drapeau ?',        short:'Drapeaux · QCM', type:'choice', view:'world',  desc:'Un pays, quatre drapeaux : choisis le bon. Les pièges se ressemblent de plus en plus.'},
@@ -1305,6 +1481,28 @@ const MONU_W = [
   ['le château de Neuschwanstein',10.7498,47.5576,3,'Allemagne'],['Borobudur',110.2038,-7.6079,3,'Indonésie'],['la baie d’Ha Long',107.1839,20.9101,3,'Vietnam'],['la montagne de la Table',18.4039,-33.9628,3,'Afrique du Sud'],
   ['le salar d’Uyuni',-67.4891,-20.1338,3,'Bolivie'],['l’Atomium',4.3417,50.8949,3,'Belgique'],['la Cappadoce',34.8300,38.6400,3,'Turquie'],['les pyramides de Teotihuacan',-98.8433,19.6925,3,'Mexique']
 ].map(([name, lon, lat, tier, where]) => ({name, lon, lat, tier, where}));
+/* Sommets et volcans (nom, lon, lat, niveau, lieu) */
+const PEAKS = [
+  ['le mont Blanc',6.8652,45.8326,1,'France · Italie'],['l’Everest',86.9250,27.9881,1,'Népal · Chine'],['le Kilimandjaro',37.3556,-3.0674,1,'Tanzanie'],['le mont Fuji',138.7274,35.3606,1,'Japon'],
+  ['l’Etna',14.9934,37.7510,1,'Sicile, Italie'],['le Vésuve',14.4260,40.8210,1,'Italie'],['l’Aconcagua',-70.0109,-32.6532,1,'Argentine'],['le Teide',-16.6425,28.2723,1,'Canaries, Espagne'],
+  ['le mont Olympe',22.3583,40.0859,1,'Grèce'],['le Cervin',7.6586,45.9763,1,'Suisse · Italie'],['le piton de la Fournaise',55.7089,-21.2444,1,'La Réunion'],
+  ['le Denali',-151.0074,63.0692,2,'Alaska, États-Unis'],['l’Elbrouz',42.4392,43.3499,2,'Russie'],['le K2',76.5133,35.8825,2,'Pakistan · Chine'],['le mont Ventoux',5.2786,44.1741,2,'France'],
+  ['le Popocatépetl',-98.6223,19.0225,2,'Mexique'],['le Mauna Kea',-155.4681,19.8207,2,'Hawaï, États-Unis'],['le Stromboli',15.2130,38.7890,2,'Italie'],['le mont Sinaï',33.9754,28.5394,2,'Égypte'],['la montagne Pelée',-61.1650,14.8094,2,'Martinique'],
+  ['le mont Ararat',44.2983,39.7016,3,'Turquie'],['le Chimborazo',-78.8175,-1.4693,3,'Équateur'],['le mont Kenya',37.3082,-0.1521,3,'Kenya'],['l’Aoraki / mont Cook',170.1418,-43.5950,3,'Nouvelle-Zélande'],
+  ['le Krakatoa',105.4230,-6.1020,3,'Indonésie'],['le pic du Midi de Bigorre',0.1427,42.9369,3,'France'],['le mont Saint Helens',-122.1944,46.1912,3,'États-Unis'],['l’Annapurna',83.8203,28.5961,3,'Népal'],
+  ['l’Eyjafjallajökull',-19.6133,63.6314,3,'Islande'],['le Cotopaxi',-78.4370,-0.6838,3,'Équateur'],['le puy de Sancy',2.8143,45.5283,3,'France']
+].map(([name, lon, lat, tier, where]) => ({name, lon, lat, tier, where}));
+/* Îles (nom, lon, lat, niveau, lieu, rayon approximatif en km) */
+const ISLANDS = [
+  ['Madagascar',46.87,-19.0,1,'océan Indien',400],['l’Islande',-18.7,64.96,1,'Atlantique Nord',200],['le Groenland',-41.0,72.0,1,'Danemark',900],['la Sicile',14.15,37.6,1,'Italie',100],
+  ['la Corse',9.10,42.15,1,'France',70],['la Crète',24.9,35.2,1,'Grèce',90],['la Sardaigne',9.0,40.1,1,'Italie',100],['Cuba',-79.5,21.6,1,'Caraïbes',300],
+  ['le Sri Lanka',80.7,7.87,1,'océan Indien',120],['la Tasmanie',146.6,-42.0,1,'Australie',150],['Hawaï (Grande Île)',-155.5,19.6,1,'États-Unis',60],
+  ['Bornéo',114.0,1.0,2,'Asie du Sud-Est',500],['la Nouvelle-Calédonie',165.6,-21.3,2,'France',150],['La Réunion',55.53,-21.12,2,'France',30],['Bali',115.19,-8.41,2,'Indonésie',50],
+  ['Malte',14.44,35.9,2,'Méditerranée',15],['Chypre',33.2,35.0,2,'Méditerranée',100],['Majorque',2.98,39.6,2,'Baléares, Espagne',50],['Tahiti',-149.43,-17.65,2,'Polynésie française',25],['la Martinique',-61.02,14.64,2,'France',30],
+  ['Zanzibar',39.3,-6.13,3,'Tanzanie',40],['les Galápagos',-90.35,-0.65,3,'Équateur',80],['la Guadeloupe',-61.55,16.25,3,'France',35],['le Spitzberg',17.0,78.6,3,'Norvège',200],
+  ['Sakhaline',142.9,50.7,3,'Russie',300],['Hokkaido',142.8,43.3,3,'Japon',180],['la Terre de Feu',-68.5,-54.0,3,'Argentine · Chili',200],['Socotra',53.85,12.5,3,'Yémen',70],
+  ['l’île de Pâques',-109.35,-27.11,3,'Chili',15],['Mayotte',45.15,-12.8,3,'France',15],['Belle-Île-en-Mer',-3.18,47.33,3,'France',12],['Jersey',-2.13,49.21,3,'îles Anglo-Normandes',10]
+].map(([name, lon, lat, tier, where, r]) => ({name, lon, lat, tier, where, r}));
 /* Silhouette d'un pays (on garde les grandes îles, on enlève les territoires lointains minuscules) */
 function shapeSVG(f, w = 150, h = 110){
   let g = f.geometry;
@@ -1604,8 +1802,9 @@ const PLACE = {
   'dep-num':['fr','memoire'], 'prefectures':['fr','memoire'], 'chefs-lieux':['fr','memoire'], 'silhouettes-dep':['fr','oeil'],
   'pays-eu':['eu','carte'], 'pays-eu-nom':['eu','memoire'], 'cap-eu':['eu','memoire'], 'drapeaux-eu':['eu','oeil'],
   'pays-carte':['monde','carte'], 'cap-carte':['monde','carte'], 'monuments-monde':['monde','carte'], 'drapeaux-carte':['monde','carte'],
+  'sommets':['monde','carte'], 'iles':['monde','carte'], 'survie':['monde','special'], 'chrono':['monde','special'],
   'pays-nom':['monde','memoire'], 'cap-monde':['monde','memoire'], 'drapeaux-nom':['monde','oeil'], 'drapeaux-qcm':['monde','oeil'], 'silhouettes':['monde','oeil']};
-const refOf = id => { const p = PLACE[id]; if (!p) return ''; return SKILLS.find(k => k.id === p[1]).ref + ZONES.find(z => z.id === p[0]).n; };
+const refOf = id => { const p = PLACE[id]; if (!p) return ''; const k = SKILLS.find(x => x.id === p[1]); return k ? k.ref + ZONES.find(z => z.id === p[0]).n : 'HS'; };
 const DAILY_DIFF = 'moyen';
 const DAILY_ORDER_EXTRA = ['silhouettes-dep'];
 const DAILY_ORDER = ['departements', 'cap-monde', 'explorer', 'regions', 'pays-carte', 'villes', 'cap-eu', 'pays-nom', 'drapeaux-nom', 'prefectures', 'monuments-monde', 'silhouettes', 'explorer-eu', 'dep-num', 'drapeaux-qcm', 'pays-eu', 'monuments-fr', 'cap-carte', 'explorer-monde', 'chefs-lieux', 'drapeaux-carte', 'drapeaux-eu', 'pays-eu-nom', 'silhouettes-dep'];
@@ -1650,7 +1849,9 @@ function sanitizePlayer(v){
   let daily = null;
   if (v.daily && typeof v.daily === 'object' && typeof v.daily.d === 'string' && typeof v.daily.score === 'number' && isFinite(v.daily.score))
     daily = {d:v.daily.d.slice(0, 10), score:clamp(Math.round(v.daily.score), 0, 30000), at:+v.daily.at || 0};
-  return {pseudo, color, best, titles, season, games:+v.games || 0, daily};
+  const xp = Math.max(0, Math.min(1e8, +v.xp || 0));
+  const ach = Array.isArray(v.ach) ? v.ach.filter(x => typeof x === 'string').slice(0, 64) : [];
+  return {pseudo, color, best, titles, season, games:+v.games || 0, daily, xp, ach};
 }
 function localPlayers(){
   const raw = store.get(LS.players, {}), out = new Map();
@@ -1929,7 +2130,16 @@ async function initDB(){
     }, () => { clearTimeout(timer); DB.status = 'error'; onDBChange(); });
   } catch(e){}
 }
+function adoptDBProgress(){
+  if (!DB.uid) return;
+  const mine = DB.players.get(DB.uid); if (!mine) return;
+  const p = getProg(); let ch = false;
+  if ((mine.xp || 0) > p.xp){ p.xp = mine.xp; ch = true; }
+  (mine.ach || []).forEach(a => { if (!p.ach[a]){ p.ach[a] = 1; ch = true; } });
+  if (ch) setProg(p);
+}
 function onDBChange(){
+  adoptDBProgress();
   renderProfChip();
   if (VIEW === 'board') renderBoard(BOARD_TAB, false, true);
   if (VIEW === 'home') updateHomeBest();
@@ -1954,7 +2164,8 @@ async function saveResult(res){
     if (dailyRes){ if (!daily) daily = dailyRes; }
     else if (!best[res.mode] || res.score > best[res.mode].score) best[res.mode] = {score:res.score, diff:res.diff, at:res.at};
     try {
-      await DB.db.doc('players/' + DB.uid).set({pseudo:prof.pseudo, color:prof.color, season:SEASON_NUM, best, titles:mine.titles || {}, games:(mine.games || 0) + 1, ...(daily ? {daily} : {}), updated:Date.now()});
+      const pg = getProg();
+      await DB.db.doc('players/' + DB.uid).set({pseudo:prof.pseudo, color:prof.color, season:SEASON_NUM, best, titles:mine.titles || {}, games:(mine.games || 0) + 1, ...(daily ? {daily} : {}), xp:Math.max(pg.xp, mine.xp || 0), ach:[...new Set([...(mine.ach || []), ...Object.keys(pg.ach)])], updated:Date.now()});
       shared = true;
     } catch(e){
       if (e && e.code === 'invalid_argument') DB.canWrite = false;
@@ -1968,7 +2179,7 @@ async function syncProfileToDB(){
   const mine = DB.players.get(DB.uid);
   if (!mine) return;
   if (mine.pseudo === prof.pseudo && mine.color === prof.color) return;
-  try { await DB.db.doc('players/' + DB.uid).set({pseudo:prof.pseudo, color:prof.color, season:SEASON_NUM, best:mine.best, titles:mine.titles || {}, games:mine.games, ...(mine.daily ? {daily:mine.daily} : {}), updated:Date.now()}); } catch(e){}
+  try { await DB.db.doc('players/' + DB.uid).set({pseudo:prof.pseudo, color:prof.color, season:SEASON_NUM, best:mine.best, titles:mine.titles || {}, games:mine.games, ...(mine.daily ? {daily:mine.daily} : {}), xp:Math.max(getProg().xp, mine.xp || 0), ach:[...new Set([...(mine.ach || []), ...Object.keys(getProg().ach)])], updated:Date.now()}); } catch(e){}
   try { const c = await DB.db.doc('chat/' + DB.uid).get(); if (c.exists){ const v = c.data() || {}; await DB.db.doc('chat/' + DB.uid).set({...v, pseudo:prof.pseudo, color:prof.color}); } } catch(e){}
 }
 
@@ -2024,7 +2235,7 @@ function renderProfChip(){
   const myId = DB.uid || p.id;
   slot.innerHTML = `<button class="btn chip-prof" data-act="profile" aria-label="Mon profil">
     ${avatarHTML(p.pseudo, p.color, ri)}
-    <span class="pname">${nameHTML(p.pseudo, myId)}</span>${ri >= 0 ? emblem(ri) : ''}</button>`;
+    <span class="pname">${nameHTML(p.pseudo, myId)}</span>${levelBadge(getProg().xp, true)}${ri >= 0 ? emblem(ri) : ''}</button>`;
 }
 
 function openProfile(after){
@@ -2306,6 +2517,37 @@ function createMap(host, opt){
 let VIEW = 'home', DIFFK = store.get(LS.diff, 'moyen'), GLOBE = null;
 if (!DIFF[DIFFK]) DIFFK = 'moyen';
 
+function renderCarnet(){
+  VIEW = 'carnet'; stopGame(); if (GLOBE) GLOBE.stop();
+  const p = getProg(), lv = levelOf(p.xp), prof = getProfile(), best = myBest(), ri = myTopRank();
+  const acc = p.answers ? Math.round(p.hits / p.answers * 100) : 0;
+  const unlocked = ACH.filter(a => p.ach[a.id]).length;
+  const date = t => new Date(t).toLocaleDateString('fr-FR', {day:'numeric', month:'short'}) + ' · ' + new Date(t).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+  app.innerHTML = `<section class="carnet">
+    <div class="carnet-head">
+      <div class="ch-id">${prof ? avatarHTML(prof.pseudo, prof.color, ri) : ''}<div><h1>${prof ? nameHTML(prof.pseudo, DB.uid || prof.id) : 'Mon carnet'}</h1><p class="muted">Niveau ${lv.L} · ${levelName(lv.L)} · ${fmt(p.xp)} XP au total</p></div></div>
+      <div class="ch-lvl"><span class="lvl-big">${lv.L}</span><div class="xp-bar"><i style="width:${(lv.into / lv.need * 100).toFixed(1)}%"></i></div><small class="muted">${fmt(lv.need - lv.into)} XP avant le niveau ${lv.L + 1}</small></div>
+    </div>
+    <div class="carnet-stats">
+      <div><b>${fmt(p.games)}</b><span>parties</span></div>
+      <div><b>${acc} %</b><span>de bonnes réponses</span></div>
+      <div><b>×${p.bestStreak}</b><span>meilleure série</span></div>
+      <div><b>${unlocked}/${ACH.length}</b><span>succès</span></div>
+      <div><b>${p.survie || '–'}</b><span>record en Survie</span></div>
+      <div><b>${p.chrono || '–'}</b><span>record en Chrono 60 s</span></div>
+    </div>
+    <div class="sec-head"><h2>Succès</h2><p>Chaque succès rapporte 120 XP.</p></div>
+    <div class="ach-grid">${ACH.map(a => `<div class="ach${p.ach[a.id] ? ' on' : ''}"><span class="ach-ic">${ACH_ICON(a.id)}</span><b>${esc(a.n)}</b><small>${esc(a.d)}</small></div>`).join('')}</div>
+    <div class="sec-head"><h2>Records de la saison</h2><p>Ton meilleur score dans chaque case de l’atlas.</p></div>
+    <div class="rec-grid">${MODES.slice().sort((a, b) => refOf(a.id).localeCompare(refOf(b.id))).map(m => { const b = best[m.id]; const rf = b ? rankFull(b.score) : null;
+      return `<button class="rec${b ? '' : ' off'}" data-act="mode" data-id="${m.id}"><span class="tref">${refOf(m.id)}</span><span class="rec-n">${esc(m.short)}</span>${b ? `<span class="rec-s">${emblem(rf.i, rf.div)}<b>${fmt(b.score)}</b></span>` : '<span class="muted small">à jouer</span>'}</button>`; }).join('')}</div>
+    <div class="sec-head"><h2>Dernières parties</h2></div>
+    ${p.hist.length ? `<div class="glass tablewrap"><table class="lb hist"><tbody>${p.hist.slice(0, 25).map(h => { const m = modeById(h.m); const rf = rankFull(h.s); return `<tr><td class="muted small">${date(h.t)}</td><td><span class="tref">${refOf(h.m)}</span> ${esc(m ? m.name : h.m)}</td><td class="muted small">${DIFF[h.dk] ? DIFF[h.dk].label : ''}</td><td>${h.h}/${h.n}</td><td><span class="rk">${emblem(rf.i, rf.div)} ${rf.name}</span></td><td class="num"><b>${fmt(h.s)}</b></td></tr>`; }).join('')}</tbody></table></div>` : `<div class="glass empty">Aucune partie pour l’instant.<br><br><button class="btn primary" data-act="play">Ouvrir l’atlas</button></div>`}
+  </section>`;
+  window.scrollTo({top:0});
+  pushPresence();
+}
+
 function renderHome(){
   VIEW = 'home'; stopGame();
   const p = getProfile(), ri = myTopRank();
@@ -2360,6 +2602,10 @@ function renderHome(){
       ${ZONES.map((z, c) => `<div class="ax acol" style="grid-column:${c + 2};grid-row:1"><span class="ref">${z.n}</span><b>${z.name}</b><small>${z.sub}</small></div>
         ${SKILLS.map((k, r) => { const list = MODES.filter(m => PLACE[m.id] && PLACE[m.id][0] === z.id && PLACE[m.id][1] === k.id);
           return `<div class="cell" style="grid-column:${c + 2};grid-row:${r + 2}"><span class="cell-ref">${k.ref}${z.n}<em>${k.name}</em></span>${list.map(entry).join('')}</div>`; }).join('')}`).join('')}
+    </div>
+    <div class="hs-band">
+      <div class="hs-head"><span class="ref">HS</span><b>Hors-série</b><small>Les épreuves qui ne rentrent dans aucune case : tout le monde, sans filet, contre la montre.</small></div>
+      <div class="hs-list">${MODES.filter(m => PLACE[m.id] && PLACE[m.id][1] === 'special').map(entry).join('')}</div>
     </div>
   </section>
 
@@ -2425,6 +2671,10 @@ function renderMinis(){
     'pays-eu': () => hiEu('276'),
     'pays-eu-nom': () => hiEu('616'),
     'cap-carte': () => hiWorld('854') + (() => { const p = wp([-1.52, 12.37]); return `<circle class="m-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4"/>`; })(),
+    'sommets': () => `<path class="m-land" d="${wpath(GEO.land)}"/>` + PEAKS.filter(m => m.tier === 1).map(m => { const p = wp([m.lon, m.lat]); return `<path d="M${(p[0] - 6).toFixed(1)} ${(p[1] + 4).toFixed(1)} L${p[0].toFixed(1)} ${(p[1] - 7).toFixed(1)} L${(p[0] + 6).toFixed(1)} ${(p[1] + 4).toFixed(1)}Z" fill="#FFC145" stroke="#2A1C00" stroke-width=".8"/>`; }).join(''),
+    'iles': () => `<path class="m-land" d="${wpath(GEO.land)}"/>` + ISLANDS.filter(m => m.tier === 1).map(m => { const p = wp([m.lon, m.lat]); return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6" fill="none" stroke="#FFC145" stroke-width="1.6"/>`; }).join(''),
+    'survie': () => `<path class="m-land" d="${wpath(GEO.land)}" opacity=".35"/><g transform="translate(${w / 2},${h / 2 + 4})"><path d="M0 -38 C18 -38 30 -24 30 -6 C30 10 20 16 20 26 L-20 26 C-20 16 -30 10 -30 -6 C-30 -24 -18 -38 0 -38Z" fill="#E8F1EC"/><circle cx="-11" cy="-4" r="7" fill="#061A23"/><circle cx="11" cy="-4" r="7" fill="#061A23"/><path d="M-12 26 v8 M-4 26 v8 M4 26 v8 M12 26 v8" stroke="#061A23" stroke-width="3"/></g>`,
+    'chrono': () => `<g transform="translate(${w / 2},${h / 2 + 6})"><circle r="46" fill="none" stroke="#2E6E73" stroke-width="6"/><path d="M0 -46 A46 46 0 1 1 -40 23" fill="none" stroke="#FFC145" stroke-width="6" stroke-linecap="round"/><text y="12" text-anchor="middle" style="font:900 34px var(--display);fill:#E8F1EC">60</text><rect x="-8" y="-62" width="16" height="9" rx="2" fill="#E8F1EC"/></g>`,
     'silhouettes-dep': () => { const x = GEO.deps && GEO.deps.find(d => d.code === '50'); if (x) return shapeSVG(x.f, w, h).replace(/^<svg[^>]*>|<\/svg>$/g, '').replace('<path ', '<path class="m-hi" ');
       return GEO.regions.map(r => `<path class="${r.name === 'Normandie' ? 'm-hi' : 'm-land'}" d="${frp(r.f)}"/>`).join(''); },
     'silhouettes': () => { const c = countryByKey.get('380'); return c && c.f ? shapeSVG(c.f, w, h).replace(/^<svg[^>]*>|<\/svg>$/g, '').replace('<path ', '<path class="m-hi" ') : ''; },
@@ -2873,6 +3123,29 @@ function buildQuestions(mode, dk){
   } else if (mode.id === 'chefs-lieux'){
     pool = GEO.regions.map(r => ({kind:'typed', key:r.key, f:r.f, name:r.name, answer:r.cap, answers:[r.cap], prompt:`Chef-lieu de <span class="hl">${esc(r.name)}</span> ?`, ph:'Nom de la ville…',
       hint:dk === 'facile' ? pattern(r.cap, true) : dk === 'moyen' ? 'Commence par « ' + r.cap[0] + ' »' : '', fact:''}));
+  } else if (mode.id === 'sommets' || mode.id === 'iles'){
+    const isl = mode.id === 'iles';
+    pool = (isl ? ISLANDS : PEAKS).filter(c => d.tiers.includes(c.tier)).map(c => ({kind:'city', name:c.name, ll:[c.lon, c.lat], label:c.name,
+      hint:dk === 'facile' ? 'Où : ' + c.where : '', fact:c.where, K:d.cityK * 15 + (c.r || 0), hitKm:d.cityHit * 6 + (c.r || 0)}));
+  } else if (mode.survival){
+    const list = shuffle(COUNTRIES.filter(c => c.f && ISO2[c.key]));
+    list.sort((a, b) => a.tier - b.tier);
+    pool = list.slice(0, 90).map((c, i) => {
+      const kind = ['flag', 'cap', 'map', 'flag', 'shape', 'map'][i % 6];
+      const flagImg = `<img class="q-flag" src="${FLAG(c.key)}" alt="Drapeau à deviner" draggable="false">`;
+      if (kind === 'map') return {kind:'area', key:c.key, f:c.f, name:c.name, fact:'Capitale : ' + c.cap};
+      if (kind === 'cap') return {kind:'typed', key:c.key, f:c.f, name:c.name, answer:c.cap, answers:[c.cap, ...c.capAl], prompt:`Capitale de <span class="hl">${esc(c.name)}</span> ?`, ph:'Nom de la capitale…', hint:'', fact:''};
+      if (kind === 'shape') return {kind:'typed', key:c.key, f:c.f, name:c.name, answer:c.name, answers:[c.name, ...c.nameAl], noHi:true, prompt:`<span class="q-shapewrap">${shapeSVG(c.f)}</span>Quel est ce pays ?`, ph:'Nom du pays…', hint:'', fact:'Capitale : ' + c.cap};
+      return {kind:'typed', key:c.key, f:c.f, name:c.name, answer:c.name, answers:[c.name, ...c.nameAl], noHi:true, prompt:`<span class="q-flagwrap">${flagImg}</span>À quel pays est ce drapeau ?`, ph:'Nom du pays…', hint:'', fact:'Capitale : ' + c.cap};
+    });
+    return pool;
+  } else if (mode.chrono){
+    const list = shuffle(COUNTRIES.filter(c => ISO2[c.key] && c.f && d.tiers.concat(dk === 'difficile' ? [1] : []).includes(c.tier)));
+    return list.map(c => {
+      const same = COUNTRIES.filter(o => o !== c && ISO2[o.key] && (dk === 'facile' || o.cont === c.cont));
+      const others = shuffle(same.length >= 3 ? same : COUNTRIES.filter(o => o !== c && ISO2[o.key])).slice(0, 3);
+      return {kind:'choice', key:c.key, f:c.f, name:c.name, answer:c.name, opts:shuffle([c, ...others]).map(o => o.key), prompt:`Drapeau de <span class="hl">${esc(c.name)}</span> ?`, hint:'', fact:''};
+    });
   } else if (mode.id === 'monuments-fr' || mode.id === 'monuments-monde'){
     const W = mode.id === 'monuments-monde';
     pool = (W ? MONU_W : MONU_FR).filter(c => d.tiers.includes(c.tier) || (dk === 'difficile' && c.tier === 1 && RNG() < .3)).map(c => ({kind:'city', name:c.name, ll:[c.lon, c.lat],
@@ -2922,7 +3195,7 @@ async function startGame(id, daily = false){
   sfx('tick');
   stopGame();
   if (GLOBE) GLOBE.stop();
-  VIEW = 'game';
+  VIEW = 'game'; document.body.classList.add('ingame');
   const d = DIFF[dk];
   app.innerHTML = `<section class="arena">
     <div class="hud">
@@ -2952,6 +3225,7 @@ async function startGame(id, daily = false){
   }
   if (VIEW !== 'game') return;
   $('#loading').remove();
+  if (mode.survival || mode.chrono){ const dt = $('#dots'); if (dt) dt.hidden = true; }
   if (daily) RNG = seeded(dailyInfo().seed);
   const qs = buildQuestions(mode, dk);
   RNG = Math.random;
@@ -3015,10 +3289,13 @@ function countdown(){
     tick();
   });
 }
-function stopGame(){ if (G){ cancelAnimationFrame(G.raf); G.answered = true; if (G.map && G.map.destroy) G.map.destroy(); } G = null; if (EXP){ EXP.destroy(); EXP = null; } }
+function stopGame(){ document.body.classList.remove('ingame'); if (G){ cancelAnimationFrame(G.raf); G.answered = true; if (G.map && G.map.destroy) G.map.destroy(); } G = null; if (EXP){ EXP.destroy(); EXP = null; } }
 
+function armChrono(){ if (G && G.mode.chrono && !G.gEnd) G.gEnd = performance.now() + CHRONO_S * 1000; }
 function showQuestion(){
-  const q = G.qs[G.i], m = G.map, mode = G.mode, d = DIFF[G.dk];
+  const q = G.qs[G.i], m = G.map, d = DIFF[G.dk];
+  const mode = G.mode.type === 'mix' ? {...G.mode, type:q.kind === 'typed' ? 'type' : q.kind === 'choice' ? 'choice' : 'map'} : G.mode;
+  if (G.mode.survival || G.mode.chrono){ $('#qt').textContent = G.mode.chrono ? '60 s' : '∞'; armChrono(); }
   G.answered = false; G.attempts = 0; G.lastTick = 0;
   m.clear();
   $('#qn').textContent = G.i + 1;
@@ -3048,7 +3325,7 @@ function showQuestion(){
     if (q.f){ m.area(q.key, 'target'); m.zoomFeature(q.f, 3.2, 10); }
     dock.innerHTML = `<div class="choices">${q.opts.map((k, i) => `<button class="choice glass" type="button" data-act="choice" data-k="${k}"><img src="${FLAG(k)}" alt="Drapeau ${i + 1}" draggable="false"><kbd>${i + 1}</kbd></button>`).join('')}
       <button class="btn skip glass" type="button" data-act="skip" title="Échap">Passer</button></div>`;
-    G.limit = d.tType;
+    G.limit = G.mode.chrono ? 4 : d.tType;
   } else if (mode.type === 'map'){
     prompt.innerHTML = q.prompt || (q.kind === 'city' ? 'Place ' : 'Trouve ') + `<span class="hl">${esc(q.label || q.name)}</span>`;
     m.setClickable(true);
@@ -3092,7 +3369,8 @@ function showQuestion(){
     setTimeout(() => { const a = document.activeElement; if (!(a && a.closest && a.closest('#chat'))) inp.focus({preventScroll:true}); }, 30);
     G.limit = d.tType;
   }
-  startTimer(mode.type === 'map' ? 350 : 650);
+  if (G.mode.survival) G.limit = Math.max(6, Math.round(G.limit * (1 - Math.min(G.i, 40) * .012)));
+  startTimer(G.mode.chrono ? 0 : mode.type === 'map' ? 350 : 650);
   pushPresence();
 }
 
@@ -3102,6 +3380,14 @@ function startTimer(delay = 0){
   const fg = $('#trfg'), sec = $('#tsec'), ring = $('#tring');
   const loop = () => {
     if (!G || G.answered) return;
+    if (G.mode.chrono){
+      const leftG = Math.max(0, (G.gEnd - performance.now()) / 1000);
+      fg.style.strokeDashoffset = (RING_C * (1 - leftG / CHRONO_S)).toFixed(2);
+      const sg = Math.ceil(leftG); sec.textContent = sg; ring.classList.toggle('low', leftG <= 10);
+      if (leftG <= 10 && sg !== G.lastTick && sg > 0){ G.lastTick = sg; sfx('tick'); }
+      if (leftG <= 0){ G.answered = true; renderEnd(); return; }
+      G.raf = requestAnimationFrame(loop); return;
+    }
     const left = Math.min(G.limit, Math.max(0, G.limit - (performance.now() - G.t0) / 1000));
     fg.style.strokeDashoffset = (RING_C * (1 - left / G.limit)).toFixed(2);
     const s = Math.ceil(left);
@@ -3114,6 +3400,7 @@ function startTimer(delay = 0){
   };
   loop();
 }
+const CHRONO_S = 60;
 const speedNow = () => G ? clamp(1 - ((performance.now() - G.t0) / 1000) / G.limit, 0, 1) : 0;
 const elapsed = () => G ? Math.max(0, (performance.now() - G.t0) / 1000) : 0;
 
@@ -3129,6 +3416,7 @@ function onPick(ll, pt, sp){
     hit = dist <= d.photoHit * sk;
     $('#maphost').classList.add('big');
     setTimeout(() => m.result(ll, q.ll, q.place || 'Ici', fmt(dist) + ' km'), 380);
+    G.minDist = Math.min(G.minDist == null ? Infinity : G.minDist, dist);
     title = hit ? (dist < 2 ? 'Dans le mille !' : 'Bien vu !') : P > .3 ? 'Pas loin…' : P > .05 ? 'Bonne région ?' : 'Raté';
     detail = `Tu étais ${q.place ? 'à <b>' + esc(q.place) + '</b>' : '<b>ici</b>'}${q.region ? ' <span class="muted">(' + esc(q.region) + ')</span>' : ''}. Ton épingle : <b>${fmt(dist)} km</b>.${q.credit ? ` <span class="muted small">Photo ${esc(q.credit)}</span>` : ''}`;
   } else if (q.kind === 'city'){
@@ -3261,13 +3549,14 @@ function fx(kind, sp, label, streak){
 }
 function finish(r){
   if (!G || G.answered) return;
+  if (G.mode.chrono && !G.gEnd) return;
   G.answered = true;
   cancelAnimationFrame(G.raf);
   $('#tring').classList.remove('low');
   const ex = !!G.mode.explore;
   const F = ex ? 0.8 + 0.2 * r.S : 0.3 + 0.7 * r.S;
   const B = r.hit ? 1 + 0.1 * Math.min(G.streak, 5) : 1;
-  const pts = r.timeout ? 0 : Math.round((ex ? 2000 : 1000) * r.P * F * B);
+  const pts = r.timeout ? 0 : Math.round((ex ? 2000 : G.mode.chrono ? 400 : G.mode.survival ? 500 : 1000) * r.P * F * B);
   G.streak = r.hit ? G.streak + 1 : 0;
   G.maxStreak = Math.max(G.maxStreak, G.streak);
   if (r.hit) G.hits++;
@@ -3301,7 +3590,14 @@ function finish(r){
     el.textContent = pts ? '+' + fmt(pts) : '0';
     $('#popups').appendChild(el); setTimeout(() => el.remove(), 1400);
   }
-  const last = G.i + 1 >= G.qs.length;
+  if (r.dist != null) G.minDist = Math.min(G.minDist == null ? Infinity : G.minDist, r.dist);
+  if (r.sec != null && r.hit) G.fastest = Math.min(G.fastest == null ? Infinity : G.fastest, r.sec);
+  if (G.mode.chrono){
+    const g0 = G;
+    setTimeout(() => { if (G !== g0) return; if (G.i + 1 >= G.qs.length || performance.now() >= G.gEnd){ renderEnd(); return; } G.i++; showQuestion(); }, r.hit ? 260 : 700);
+    return;
+  }
+  const last = G.i + 1 >= G.qs.length || (G.mode.survival && !r.hit);
   const brk = pts ? `précision ${Math.round(r.P * 100)} % · vitesse ${Math.round(F * 100)} %${B > 1 ? ' · série +' + Math.round((B - 1) * 100) + ' %' : ''} · ${fmt1(r.sec)} s` : r.timeout ? 'aucun point' : 'aucun point · la série repart de zéro';
   $('#dock').innerHTML = `<div class="res glass ${cls}">
     <div class="res-main"><p class="res-title">${esc(r.title)}</p><p class="res-detail">${r.detail}</p><p class="res-break">${brk}</p></div>
@@ -3311,6 +3607,7 @@ function finish(r){
 }
 function nextQuestion(){
   if (!G || !G.answered) return;
+  if (G.mode.survival && G.log.length && G.log[G.log.length - 1].cls !== 'hit'){ renderEnd(); return; }
   G.i++;
   if (G.i >= G.qs.length) renderEnd();
   else showQuestion();
@@ -3327,7 +3624,7 @@ function countTo(el, from, to, dur){
    Fin de partie
    ===================================================================== */
 async function renderEnd(){
-  const g = G; G = null; cancelAnimationFrame(g.raf);
+  const g = G; G = null; cancelAnimationFrame(g.raf); document.body.classList.remove('ingame');
   if (EXP){ EXP.destroy(); EXP = null; }
   if (g.map && g.map.destroy) g.map.destroy();
   VIEW = 'end';
@@ -3347,11 +3644,13 @@ async function renderEnd(){
   const timed = g.log.filter(l => !l.timeout && l.cls !== 'miss');
   const avg = timed.length ? timed.reduce((a, b) => a + b.sec, 0) / timed.length : 0;
   const prof = getProfile();
+  const PR = recordProgress(g, total, ri);
+  const lvUp = PR.after.L > PR.before.L;
   app.innerHTML = `<section class="end" style="--rc:${r.c}">
     <div class="end-hero glass" style="--rc:${r.c}">
       <div class="end-emblem"><div class="rays"></div><div class="shock"></div>${emblem(ri, rf.div)}</div>
       <div class="end-info">
-        <p class="eyebrow">${g.daily ? `Défi du jour n°${dailyInfo().n} · ` : ''}${esc(g.mode.name)} · ${g.mode.type === 'map' ? 'carte' : 'saisie'} · ${d.label}</p>
+        <p class="end-mode">${g.daily ? `Défi du jour n°${dailyInfo().n} · ` : ''}<span class="tref">${refOf(g.mode.id)}</span> ${esc(g.mode.name)} · ${d.label}${g.mode.survival ? ` · ${g.hits} question${g.hits > 1 ? 's' : ''} tenue${g.hits > 1 ? 's' : ''}` : g.mode.chrono ? ` · ${g.hits} drapeau${g.hits > 1 ? 'x' : ''} en 60 s` : ''}</p>
         <span class="stamp">Rang obtenu</span>
         <h1 class="end-rank">${rf.name}</h1>
         ${ri >= 5 && ri > topBefore ? `<div class="unlock">Titre débloqué ${titleHTML(ri)}</div>` : ri >= 5 ? `<div class="unlock">${titleHTML(ri)}</div>` : ''}
@@ -3364,11 +3663,20 @@ async function renderEnd(){
         </div>
       </div>
     </div>
+    <div class="xp-strip${lvUp ? ' up' : ''}">
+      <div class="xp-lvl"><span class="lvl-big" id="lvlNum">${PR.before.L}</span><span class="lvl-name">${levelName(PR.after.L)}</span></div>
+      <div class="xp-main">
+        <div class="xp-row"><b>+${fmt(PR.gain)} XP</b><span class="muted">${lvUp ? `Niveau ${PR.after.L} atteint !` : `${fmt(PR.after.need - PR.after.into)} XP avant le niveau ${PR.after.L + 1}`}</span></div>
+        <div class="xp-bar"><i id="xpBar" style="width:${(PR.before.into / PR.before.need * 100).toFixed(1)}%"></i></div>
+      </div>
+      <button class="btn" data-act="carnet">Mon carnet</button>
+    </div>
+    ${PR.fresh.length ? `<div class="ach-unlock">${PR.fresh.map((a, i) => `<div class="ach-card" style="--i:${i}"><span class="ach-ic">${ACH_ICON(a.id)}</span><span><small>Succès débloqué · +120 XP</small><b>${esc(a.n)}</b><em>${esc(a.d)}</em></span></div>`).join('')}</div>` : ''}
     <div class="end-grid">
       <div class="glass panel">
         <h3>Ta partie</h3>
         <div class="stats">
-          <div class="stat"><small>Bonnes réponses</small><b>${g.hits} / ${g.qs.length}</b></div>
+          <div class="stat"><small>Bonnes réponses</small><b>${g.hits} / ${g.log.length}</b></div>
           <div class="stat"><small>Meilleure série</small><b>×${g.maxStreak}</b></div>
           <div class="stat"><small>Temps moyen</small><b>${avg ? fmt1(avg) + ' s' : '–'}</b></div>
           <div class="stat"><small>Score brut × niveau</small><b>${fmt(g.raw)} × ${String(d.mult).replace('.', ',')}</b></div>
@@ -3397,6 +3705,12 @@ async function renderEnd(){
   window.scrollTo({top:0});
   countTo($('#final'), 0, total, 1500);
   fillAds();
+  setTimeout(() => {
+    const xb = $('#xpBar'); if (!xb) return;
+    if (lvUp){ xb.style.width = '100%'; setTimeout(() => { xb.style.transition = 'none'; xb.style.width = '0%'; void xb.offsetWidth; xb.style.transition = ''; xb.style.width = (PR.after.into / PR.after.need * 100).toFixed(1) + '%'; const n = $('#lvlNum'); if (n){ n.textContent = PR.after.L; n.classList.add('pop'); } sfx('rank'); }, 900); }
+    else xb.style.width = (PR.after.into / PR.after.need * 100).toFixed(1) + '%';
+    if (PR.fresh.length) setTimeout(() => sfx('combo'), lvUp ? 1500 : 500);
+  }, 900);
   SHARE = {
     text: `Géo Arena${g.daily ? ` · Défi du jour n°${dailyInfo().n}` : ''} · ${g.mode.name}\n${g.log.map(l => l.cls === 'hit' ? '🟩' : l.cls === 'part' ? '🟨' : '🟥').join('')}\n${fmt(total)} pts · ${rf.name}${g.daily ? '' : ' · ' + d.label}\nTu fais mieux ?`,
     url: g.daily ? SITE_URL + '?defi' : SITE_URL + '?mode=' + g.mode.id
@@ -3505,7 +3819,7 @@ function renderBoard(tab, scroll = true, live = false){
     : '<span class="src"><i></i>Scores enregistrés sur cet appareil</span>';
   const tabs = [{id:'defi', short:'Défi du jour'}, {id:'general', short:'Général'}, ...MODES];
   const date = t => t ? new Date(t).toLocaleDateString('fr-FR', {day:'numeric', month:'short'}) : '';
-  const who = r => { const br = bestRankFor(r.id); return `<span class="who">${avatarHTML(r.pseudo, r.color, br)}<span class="namecol"><span>${nameHTML(r.pseudo, r.id)}${src.shared ? `<i class="on-dot" data-online="${esc(r.id)}" title="En ligne" hidden></i>` : ''}${r.me ? ' <span class="chip" style="margin-left:4px">toi</span>' : ''}</span><span class="titles">${allTitlesHTML(r.id, br)}</span></span></span>`; };
+  const who = r => { const br = bestRankFor(r.id); const pl = src.players && src.players.get ? src.players.get(r.id) : null; return `<span class="who">${avatarHTML(r.pseudo, r.color, br)}<span class="namecol"><span>${nameHTML(r.pseudo, r.id)}${pl && pl.xp ? levelBadge(pl.xp, true) : ''}${src.shared ? `<i class="on-dot" data-online="${esc(r.id)}" title="En ligne" hidden></i>` : ''}${r.me ? ' <span class="chip" style="margin-left:4px">toi</span>' : ''}</span><span class="titles">${allTitlesHTML(r.id, br)}</span></span></span>`; };
   const flashOf = r => { const k = BOARD_TAB + '|' + r.id, old = LAST_SCORES.get(k); return live && (old === undefined || r.score > old); };
   const flashed = new Set(rows.filter(flashOf).map(r => r.id));
   rows.forEach(r => LAST_SCORES.set(BOARD_TAB + '|' + r.id, r.score));
@@ -3549,6 +3863,7 @@ document.addEventListener('click', e => {
   else if (a === 'diff'){ DIFFK = b.dataset.v; store.set(LS.diff, DIFFK); document.querySelectorAll('.diff').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === DIFFK))); }
   else if (a === 'mode') startGame(b.dataset.id);
   else if (a === 'daily') startGame(dailyInfo().mode.id, true);
+  else if (a === 'carnet') renderCarnet();
   else if (a === 'choice') chooseFlag(b.dataset.k);
   else if (a === 'guess'){ if (G && G.guess && !G.answered) onPick(G.guess.ll, null, G.guess.sp); }
   else if (a === 'step'){ if (G && !G.answered && EXP) EXP.step(b.dataset.dir); }
