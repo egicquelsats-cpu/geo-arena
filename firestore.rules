@@ -3,7 +3,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.uid in ['J332rLInfGPex6kaqLo6RwIQQdd2']; }
+    function isAdmin() { return signedIn() && request.auth.uid in ['oWwyWRBX5LhMrXwhCXiNpRiMxB43']; }
     function notBanned() { return !exists(/databases/$(database)/documents/bans/$(request.auth.uid)); }
     // Le pseudo écrit doit être celui que ce compte a réservé (un pseudo = un seul compte, définitif).
     function ownsPseudo() { return request.resource.data.pseudo.lower() == get(/databases/$(database)/documents/owners/$(request.auth.uid)).data.key; }
