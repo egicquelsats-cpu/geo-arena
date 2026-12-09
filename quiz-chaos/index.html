@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Chaos</title>
+<meta name="claude:search" content="Quiz multijoueur absurde et survolté : l'animateur projette les questions sur grand écran et les équipes répondent depuis leur téléphone en scannant un QR code. Règle du KAMOULOX pour voler la question, classement en Miam's et podium final.">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Permanent+Marker&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{--ink:#111;--yellow:#ffe600;--pink:#ff2e63;--green:#00e676;--blue:#2f80ed;--orange:#ff9a1f;--ans3:#ffd000;--ans4:#2fb47c}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:'Permanent Marker',cursive;background:var(--yellow) radial-gradient(#111 1.2px,transparent 1.4px) 0 0/16px 16px;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(-45deg,transparent 0 22px,rgba(255,46,99,.16) 22px 44px);pointer-events:none;z-index:0}
+.hidden{display:none !important}
+#deco{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#deco span{position:absolute;bottom:-80px;opacity:.45;animation:float linear infinite}
+@keyframes float{from{transform:translateY(0) rotate(0)}to{transform:translateY(-120vh) rotate(360deg)}}
+main,header,.status{position:relative;z-index:1}
+header{display:flex;align-items:center;justify-content:center;gap:14px;padding:18px 20px 6px}
+header .logo{font-size:2.6rem;line-height:1;filter:drop-shadow(4px 4px 0 #111);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+header h1{margin:0;font-family:'Bangers',cursive;font-size:clamp(2.8rem,7vw,4.8rem);letter-spacing:3px;color:var(--yellow);text-shadow:5px 5px 0 #111,-2px -2px 0 #111,2px -2px 0 #111,-2px 2px 0 #111;transform:rotate(-3deg)}
+.mute{position:fixed;top:14px;right:14px;z-index:50;width:52px;height:52px;border-radius:50%;border:3px solid #111;background:#fff;box-shadow:5px 5px 0 #111;font-size:1.4rem;cursor:pointer}
+.status{text-align:center;padding:30px;font-weight:700;font-size:1.1rem}
+.glass{background:#fff;border:4px solid #111;border-radius:6px 26px 6px 26px;padding:22px;box-shadow:10px 10px 0 #111;animation:rise .6s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.label{font-family:'Permanent Marker',cursive;font-size:.85rem;color:var(--pink)}
+.muted{opacity:.7}
+.center{text-align:center}
+.pill{display:inline-block;padding:6px 16px;border:3px solid #111;background:var(--pink);color:#fff;font-family:'Bangers',cursive;font-size:1.05rem;letter-spacing:2px;transform:rotate(-2deg)}
+.btn{font-family:'Bangers',cursive;font-size:1.5rem;letter-spacing:2px;border:3px solid #111;border-radius:4px;padding:12px 24px;cursor:pointer;background:#111;color:var(--yellow);box-shadow:6px 6px 0 var(--pink);transform:skew(-6deg);transition:transform .12s}
+.btn:hover{transform:skew(-6deg) translateY(-2px)}
+.btn:active{transform:skew(-6deg) translateY(4px);box-shadow:2px 2px 0 var(--pink)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.green{background:var(--green);color:#111;box-shadow:6px 6px 0 #111}
+.btn.red{background:var(--pink);color:#fff;box-shadow:6px 6px 0 #111}
+.btn.white{background:#fff;color:#111;box-shadow:6px 6px 0 #111}
+.btn.small{font-size:1.1rem;padding:8px 14px;box-shadow:4px 4px 0 #111}
+.btn.big{font-size:2rem;padding:18px 38px}
+.btn.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:skew(-6deg) scale(1)}50%{transform:skew(-6deg) scale(1.05)}}
+
+/* Préparation */
+.wrap{max-width:1100px;margin:0 auto;padding:10px 22px 50px}
+.setup-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.setup-top h2{margin:0;font-family:'Bangers',cursive;font-size:3rem;letter-spacing:2px;transform:rotate(-2deg)}
+.field{display:flex;align-items:center;gap:10px;font-weight:700}
+.field input{width:96px;padding:10px;border:3px solid #111;font:inherit;font-weight:700;text-align:center}
+.teams-setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin:22px 0}
+.team-card{padding:0;overflow:hidden}
+.team-stripe{height:14px;border-bottom:4px solid #111}
+.team-body{padding:16px 18px 20px}
+.team-card input{width:100%;padding:12px;border:3px solid #111;border-radius:4px;font:inherit;font-size:1.1rem;margin-top:10px}
+
+/* Salle d'attente */
+.lobby{display:grid;grid-template-columns:380px 1fr;gap:24px;max-width:1220px;margin:0 auto;padding:10px 22px 50px;align-items:start}
+.qr-card{text-align:center}
+.qr-box{background:#fff;border:4px solid #111;border-radius:6px;padding:14px;margin:16px auto;width:fit-content;box-shadow:8px 8px 0 var(--pink)}
+#qr img{display:block;width:280px;max-width:70vw;height:auto}
+.joinurl{font-size:.75rem;word-break:break-all;opacity:.7}
+.teamcols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tcol{border:4px solid #111;border-radius:6px;background:#fff;min-height:240px;overflow:hidden}
+.tcol .th{padding:12px;color:#111;font-family:'Bangers',cursive;font-size:1.4rem;letter-spacing:1px;border-bottom:4px solid #111}
+.tcol ul{margin:0;padding:12px;list-style:none}
+.chip{padding:8px 10px;margin-bottom:8px;border:3px solid #111;background:var(--yellow);font-weight:700;transform:rotate(-2deg)}
+.chip:nth-child(even){transform:rotate(2deg)}
+.chip.new{animation:popIn .55s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes popIn{from{opacity:0;transform:scale(.4) rotate(-8deg)}to{opacity:1;transform:none}}
+.row-btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:24px;align-items:center;justify-content:center}
+
+/* Jeu (hôte) */
+.game{max-width:1260px;margin:0 auto;padding:8px 22px 50px;display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.progress-txt{font-family:'Bangers',cursive;font-size:1.3rem;letter-spacing:1px}
+.qcard.enter{animation:slideIn .65s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes slideIn{from{opacity:0;transform:translateY(26px) rotate(-1deg)}to{opacity:1;transform:none}}
+.qrow{display:flex;align-items:center;gap:24px;margin:14px 0 6px;flex-wrap:wrap}
+.ring{position:relative;width:138px;height:138px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14}
+.ring .bgc{stroke:#111}
+.ring .fg{stroke:var(--pink);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font-family:'Bangers',cursive;font-size:3.4rem}
+.ring.danger .num{color:var(--pink);animation:shake .5s infinite}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#hQ{flex:1;min-width:260px;margin:0;display:inline-block;padding:10px 16px;background:var(--yellow);border:4px solid #111;box-shadow:8px 8px 0 #111;transform:rotate(-1.5deg);font-size:clamp(1.5rem,2.8vw,2.3rem);line-height:1.2}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.tile{position:relative;border:4px solid #111;border-radius:4px;min-height:128px;color:#fff;font:inherit;font-size:1.25rem;text-align:left;padding:16px 18px;display:flex;align-items:center;gap:16px;background:var(--c);box-shadow:8px 8px 0 #111;text-shadow:0 2px 0 rgba(0,0,0,.25);animation:tileIn .6s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:var(--d);transition:transform .35s,box-shadow .35s,opacity .45s,filter .35s}
+.tile:nth-child(odd){transform:rotate(-1deg)}
+.tile:nth-child(even){transform:rotate(1.2deg)}
+@keyframes tileIn{from{opacity:0;transform:translateY(34px) scale(.85)}to{opacity:1}}
+.tile svg{width:46px;height:46px;fill:#fff;flex:none}
+.tile .txt{line-height:1.2}
+.tile .cnt{position:absolute;right:12px;top:10px;background:#fff;color:#111;border:3px solid #111;padding:2px 12px;font-family:'Bangers',cursive;font-size:1.3rem;transition:transform .3s cubic-bezier(.2,.9,.3,1.5)}
+.tile .cnt.bump{transform:scale(1.4)}
+.tile.win{box-shadow:0 0 0 6px var(--yellow),0 0 0 10px #111,10px 10px 0 #111;animation:winPulse 1s ease-in-out infinite alternate}
+@keyframes winPulse{to{transform:scale(1.04) rotate(0)}}
+.tile.lose{filter:grayscale(.8) brightness(.8);opacity:.4;transform:rotate(4deg) scale(.96)}
+.hint{margin-top:18px;font-family:'Permanent Marker',cursive;font-size:1.3rem;min-height:1.8em;text-align:center}
+.hint.reveal{display:inline-block;background:var(--green);border:3px solid #111;padding:6px 14px;transform:rotate(-1deg)}
+.who{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px;min-height:12px}
+.chip-ok{background:#fff;border:3px solid #111;padding:8px 14px;font-weight:700;animation:popIn .5s cubic-bezier(.2,.9,.3,1.3) both}
+.chip-ok b{color:#2b7d2b}
+.chip-ok.nope{background:var(--pink);color:#fff}
+.actions{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.actions .group{display:flex;gap:12px;flex-wrap:wrap}
+.scores h3{margin:0 0 14px;font-family:'Bangers',cursive;font-size:2rem;letter-spacing:2px}
+.srow{position:relative;display:grid;grid-template-columns:10px 1fr auto;gap:14px;align-items:center;background:#fff;border:4px solid #111;border-radius:6px 20px 6px 20px;padding:12px 14px 12px 0;margin-bottom:16px;box-shadow:6px 6px 0 #111;animation:rise .5s both}
+.srow .sbar{align-self:stretch;width:10px;border-right:3px solid #111}
+.srow .sname{font-family:'Bangers',cursive;font-size:1.4rem;letter-spacing:1px}
+.srow .smem{font-size:.78rem;opacity:.7;margin-top:3px}
+.srow .sc{font-family:'Bangers',cursive;font-size:2.8rem;font-variant-numeric:tabular-nums}
+.srow.leader{box-shadow:0 0 0 4px var(--yellow),6px 6px 0 #111}
+.srow.leader::after{content:"👑";position:absolute;top:-18px;right:12px;font-size:1.8rem;animation:bob 1.6s ease-in-out infinite}
+
+/* Intro et Kamoulox */
+.intro{position:fixed;inset:0;display:grid;place-items:center;z-index:30;pointer-events:none;background:rgba(255,46,99,.94);opacity:0;transition:opacity .35s}
+.intro.show{opacity:1}
+.intro .box{text-align:center;color:#fff}
+.intro .l{font-family:'Bangers',cursive;font-size:2rem;letter-spacing:6px;animation:rise .6s both}
+.intro b{display:block;font-family:'Bangers',cursive;font-size:clamp(4rem,14vw,10rem);line-height:1.05;color:var(--yellow);text-shadow:8px 8px 0 #111;animation:zoom .9s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes zoom{from{transform:scale(.2) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+
+/* Podium */
+.end{max-width:960px;margin:0 auto;padding:10px 22px 60px;text-align:center;position:relative;z-index:1}
+.end h2{margin:6px 0 10px;font-family:'Bangers',cursive;font-size:clamp(2.6rem,6vw,4rem);color:#fff;text-shadow:5px 5px 0 #111;letter-spacing:2px;animation:rise .7s both}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:18px;height:460px;margin-top:20px}
+.pcol{width:230px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.pname{font-family:'Bangers',cursive;font-size:1.5rem;letter-spacing:1px;text-align:center;line-height:1.1;margin-bottom:4px;color:#111;background:#fff;border:3px solid #111;padding:4px 10px;animation:fadeUp .6s both;animation-delay:var(--d)}
+.pmem{font-size:.85rem;margin:6px 0 10px;color:#111;background:#fff;padding:2px 8px;animation:fadeUp .6s both;animation-delay:var(--d);min-height:1.2em}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.pblock{width:100%;height:var(--h);background:var(--c);color:#111;border:4px solid #111;border-radius:4px;box-shadow:8px 8px 0 #111;transform-origin:bottom;animation:grow 1s cubic-bezier(.2,1,.3,1) both;animation-delay:var(--d);display:flex;flex-direction:column;align-items:center;padding-top:14px}
+@keyframes grow{from{transform:scaleY(0)}to{transform:none}}
+.pblock .medal{font-size:3.4rem;animation:bob 2s ease-in-out infinite}
+.pblock .pts{margin-top:auto;margin-bottom:16px;font-family:'Bangers',cursive;font-size:2.2rem;background:#111;color:var(--yellow);padding:2px 14px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+
+/* Téléphone */
+.phone{max-width:480px;margin:0 auto;padding:10px 16px 50px;position:relative;z-index:1}
+.phone .glass{padding:20px}
+.phone h2{margin:6px 0 12px;font-family:'Bangers',cursive;font-size:2.2rem;letter-spacing:2px;text-align:center}
+.phone input{width:100%;padding:14px;border:3px solid #111;font:inherit;font-size:1.2rem;text-align:center;background:#fff}
+.tbtns{display:grid;gap:12px;margin-top:16px}
+.tbtn{border:4px solid #111;border-radius:4px;padding:18px;font-family:'Bangers',cursive;font-size:1.6rem;letter-spacing:2px;color:#111;cursor:pointer;background:var(--c);box-shadow:8px 8px 0 #111;animation:tileIn .6s both;animation-delay:var(--d)}
+.tbtn:active{transform:translateY(5px);box-shadow:3px 3px 0 #111}
+.pbar{height:14px;border:3px solid #111;background:#fff;margin:14px 0 6px;overflow:hidden}
+.pbar span{display:block;height:100%;width:100%;background:var(--pink);transition:width .25s linear}
+.ptimer{text-align:center;font-family:'Bangers',cursive;font-size:3rem}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.ab{border:4px solid #111;border-radius:4px;min-height:150px;color:#fff;font-size:2.6rem;cursor:pointer;background:var(--c);box-shadow:8px 8px 0 #111;display:flex;align-items:center;justify-content:center;animation:tileIn .6s both;animation-delay:var(--d);transition:transform .12s,box-shadow .12s}
+.ab svg{width:58px;height:58px;fill:#fff}
+.ab:nth-child(odd){transform:rotate(-1.5deg)}
+.ab:nth-child(even){transform:rotate(1.5deg)}
+.ab:active{transform:translateY(6px);box-shadow:2px 2px 0 #111}
+.ab:disabled{opacity:.25;cursor:not-allowed;box-shadow:none;transform:none}
+.ab.chosen{box-shadow:0 0 0 6px var(--yellow),0 0 0 10px #111;transform:scale(1.04)}
+.ab.chosen:disabled{opacity:1}
+.big-msg{text-align:center;font-size:1.4rem;margin:16px 0 6px;min-height:2em}
+.big-emoji{text-align:center;font-size:5rem;line-height:1;animation:zoom .7s cubic-bezier(.2,.9,.3,1.25) both}
+.waiting-burger{text-align:center;font-size:5rem;animation:bob 2.4s ease-in-out infinite}
+.dots::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.4s steps(4,end) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.kam{width:100%;margin-top:14px;font-size:1.9rem}
+
+@media (max-width:900px){
+  .game,.lobby{grid-template-columns:1fr}
+  .choices,.teamcols,.tiles{grid-template-columns:1fr}
+  .podium{height:auto;flex-direction:column;align-items:center;gap:14px}
+  .pcol{width:100%;height:auto}
+  .pblock{height:auto;min-height:90px;transform-origin:top}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+
+<div id="deco"></div>
+<canvas id="confetti" class="hidden"></canvas>
+<div id="intro" class="intro"><div class="box"><div class="l">Question</div><b id="introN">1</b></div></div>
+<button class="mute" onclick="toggleMute()" title="Son">🔊</button>
+
+<header>
+  <div class="logo">🤡</div>
+  <h1>Quiz Chaos</h1>
+</header>
+
+<main>
+<div id="status" class="status">Connexion…</div>
+
+<!-- ============ JOUEUR (téléphone, #play) ============ -->
+<section id="play" class="phone hidden">
+  <div class="glass" id="pJoin">
+    <h2>Entre dans le chaos</h2>
+    <p class="center muted">Ton prénom, puis ton équipe</p>
+    <input id="pName" maxlength="20" placeholder="Ton prénom">
+    <div class="tbtns" id="pTeams"></div>
+  </div>
+
+  <div class="glass hidden" id="pWait">
+    <div class="center"><span class="pill" id="pTeamPill"></span></div>
+    <div class="waiting-burger">🦆</div>
+    <h2 id="pWaitTitle">C'est bientôt parti<span class="dots"></span></h2>
+    <p class="center muted">Regarde l'écran, la première question arrive.</p>
+  </div>
+
+  <div class="glass hidden" id="pQ">
+    <div class="center"><span class="pill" id="pQPill"></span></div>
+    <div class="pbar"><span id="pBar"></span></div>
+    <div class="ptimer" id="pTimer">--</div>
+    <div class="ans" id="pAns"></div>
+    <div class="big-msg" id="pMsg"></div>
+    <button class="btn red kam hidden" id="pKam">KAMOULOX !</button>
+    <div id="pBig"></div>
+  </div>
+
+  <div class="glass hidden" id="pEnd">
+    <div class="big-emoji">🏆</div>
+    <h2>Fin du massacre</h2>
+    <div class="center" id="pEndBody"></div>
+  </div>
+</section>
+
+<!-- ============ HÔTE (projection) ============ -->
+<section id="host" class="hidden">
+
+  <div class="wrap hidden" id="hSetup">
+    <div class="glass">
+      <div class="setup-top">
+        <div>
+          <h2>Préparer le carnage</h2>
+          <p class="muted" style="margin:6px 0 0">Nomme chaque équipe. Les joueurs les choisissent depuis leur téléphone.</p>
+        </div>
+        <label class="field">Temps par question (s) <input id="duration" type="number" min="5" max="120" value="20"></label>
+      </div>
+      <div class="teams-setup" id="hTeams"></div>
+      <div class="center"><button class="btn big green pulse" id="createBtn">Ouvrir le chaos</button></div>
+    </div>
+  </div>
+
+  <div class="lobby hidden" id="hLobby">
+    <div class="glass qr-card">
+      <span class="pill">Scanne si t'oses</span>
+      <div class="qr-box"><div id="qr"></div></div>
+      <div class="joinurl" id="joinUrl"></div>
+    </div>
+    <div class="glass">
+      <h2 style="margin:0 0 18px;font-family:'Bangers',cursive;font-size:2rem;letter-spacing:2px">Joueurs <span class="muted" id="pCount"></span></h2>
+      <div class="teamcols" id="teamCols"></div>
+      <div class="row-btns">
+        <button class="btn big green pulse" id="startBtn">Lancer la question 1</button>
+        <button class="btn white small" id="newRoom1">Nouvelle salle</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="game hidden" id="hGame">
+    <div class="glass qcard" id="hCard">
+      <div class="topbar">
+        <span class="pill" id="hCat"></span>
+        <span class="progress-txt" id="hProg"></span>
+      </div>
+      <div class="qrow">
+        <div class="ring" id="hRingWrap">
+          <svg viewBox="0 0 120 120">
+            <circle class="bgc" cx="60" cy="60" r="52"></circle>
+            <circle class="fg" id="hRing" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="num" id="hTimer">20</div>
+        </div>
+        <h2 id="hQ"></h2>
+      </div>
+      <div class="tiles" id="hTiles"></div>
+      <div class="hint" id="hHint"></div>
+      <div class="who" id="hWho"></div>
+      <div class="actions">
+        <div class="group">
+          <button class="btn white small" id="abandonBtn">Abandonner la partie</button>
+        </div>
+        <div class="group">
+          <span class="muted" id="hAnswered" style="font-weight:700"></span>
+          <button class="btn red" id="revealBtn">Balancer la vérité</button>
+          <button class="btn green hidden" id="nextBtn">Question suivante</button>
+        </div>
+      </div>
+    </div>
+    <aside class="glass scores">
+      <h3>Classement</h3>
+      <div id="hScores"></div>
+    </aside>
+  </div>
+
+  <div class="end hidden" id="hEnd">
+    <h2>Podium, les autres dégagent</h2>
+    <div class="podium" id="podium"></div>
+    <div class="row-btns">
+      <button class="btn green" id="newRoom2">Nouvelle salle</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ================= QUESTIONS (à remplacer par les tiennes) ================= */
+const QUESTIONS = [
+  {cat:"Kamoulox", q:"Je cours après un nuage, tu cours après quoi ?", choices:["Le vent, mais en tongs","Une enclume qui ronfle","Mon frère le lundi","Kamoulox !"], a:1},
+  {cat:"Kamoulox", q:"Quel est le poids exact du silence dans une baignoire ?", choices:["Trois pâtes","Quarante-deux bisous","Zéro gramme, il flotte","Le poids du tabouret"], a:2},
+  {cat:"Kamoulox", q:"Combien de pieds a une chanson qui tourne en rond ?", choices:["Quatre, comme une table","Aucun, elle a des roues","Dix-sept, sauf le mercredi","Kamoulox !"], a:3},
+  {cat:"Kamoulox", q:"Quelle est la capitale officielle de la moustache ?", choices:["Lyon","Le tiroir du milieu","Moustachia","Elle vit à Bruxelles, mais en secret"], a:2},
+  {cat:"Kamoulox", q:"Vous tentez le canard ?", choices:["Oui, en salade","Non, il est déjà parti","Je prends la poule à la place","Kamoulox !"], a:0},
+  {cat:"Kamoulox", q:"Un poisson qui marche sur la lune, il a des chaussures ?", choices:["Non, il a des nageoires","Oui, des bottes de pluie","Seulement le mardi","Il porte la lune"], a:1},
+  {cat:"Kamoulox", q:"Si ton ombre te dit bonjour, tu réponds quoi ?", choices:["Bonsoir, il est midi","Je ne réponds qu'aux ombres pressées","Kamoulox !","Rien, elle est très bavarde"], a:2},
+  {cat:"Kamoulox", q:"Combien de cerfs-volants peut-on faire tenir dans une valise de lundi ?", choices:["Quatre","Un seul, en pliant le vent","Trente-six plus une chaise","Aucun, la valise est vide"], a:1},
+  {cat:"Kamoulox", q:"Quel est le contraire d'un trombone ?", choices:["Un trombone qui a fui","Une cacahuète qui chante","Un trombone de retour de vacances","Une porte de garage"], a:1},
+  {cat:"Kamoulox", q:"Pourquoi les pingouins ne jouent jamais au football ?", choices:["Ils ont peur des ballons de plage","Ils sont trop chics pour le gazon","Ils ont la tête en bas","Parce que la pelouse est en bas"], a:0},
+  {cat:"Kamoulox", q:"Le cheval de bois a-t-il déjà gagné une course ?", choices:["Oui, contre une chaise","Non, il est resté dans l'écurie","Seulement en Suisse","Kamoulox !"], a:0},
+  {cat:"Kamoulox", q:"Quel est le nom du dernier escargot de Paris qui n'a pas pris le métro ?", choices:["Yvette","Brigitte-la-lente","Jean-Michel","Kamoulox !"], a:3},
+  {cat:"Kamoulox", q:"Quelle heure est-il dans la cuisine d'un réveil cassé ?", choices:["Toujours l'heure du bus","L'heure des chaussettes","Midi, pour le principe","Il est déjà demain en pantoufles"], a:3},
+  {cat:"Kamoulox", q:"Pourquoi la lampe a-t-elle démissionné ?", choices:["Elle voulait être un lampadaire","Elle manquait de lumière dans ses idées","Elle a vu le soleil sans lunettes","Parce que l'interrupteur est jaloux"], a:3},
+  {cat:"Kamoulox", q:"Un mouton qui compte d'autres moutons, combien en trouve-t-il dans un tiroir ?", choices:["Quatre-vingts","Un, mais il est fâché","Aucun, les tiroirs sont carrés","Kamoulox !"], a:1},
+  {cat:"Kamoulox", q:"Combien de vaches faut-il pour fabriquer un vélo qui chante ?", choices:["Trois, dont une en tutu","Deux vaches et une sonnette","Zéro, il chante tout seul","Sept, sauf le dimanche"], a:0},
+  {cat:"Kamoulox", q:"Quel est le mot de passe secret de la tondeuse ?", choices:["Herbe","Vrombis-moi","Chut","Gazon-Gazon"], a:1},
+  {cat:"Kamoulox", q:"À quel âge exact un tabouret a-t-il le droit de voter ?", choices:["Trois pieds","Dix-huit ans, mais en métal","Jamais, il est trop assis","Quand il sera debout"], a:2},
+  {cat:"Kamoulox", q:"Si tu fais tomber la lune dans ton café, tu dis quoi ?", choices:["Bonne nuit au lait","Kamoulox !","Rien, elle est déjà froide","Je la sucre"], a:1},
+  {cat:"Kamoulox", q:"Qui a inventé le chapeau pour les oreilles ?", choices:["Le boulanger","Un chapelier qui entendait mal","Le cousin de la girafe","Personne, elles ont poussé toutes seules"], a:1},
+  {cat:"Kamoulox", q:"Quel est le synonyme de trottinette chez les écureuils ?", choices:["Glandouille","Noisette-Express","Arbre-Vélo","Kamoulox !"], a:3},
+  {cat:"Kamoulox", q:"Pourquoi les nuages ne vont jamais à la piscine ?", choices:["Ils ont peur de la pluie","Ils sont déjà mouillés","Ils se prennent pour des oreillers","Le chlore les déprime"], a:1},
+  {cat:"Kamoulox", q:"Un canapé a-t-il le droit de porter des lunettes de soleil ?", choices:["Oui, la nuit","Non, il est d'intérieur","Seulement en vacances au lac","Kamoulox !"], a:3},
+  {cat:"Kamoulox", q:"Pourquoi le cactus n'a-t-il jamais été invité à la piscine ?", choices:["Il pique les bouées","Il ne sait pas nager, il sait juste rester","Personne ne le connaît","Kamoulox !"], a:1},
+  {cat:"Kamoulox", q:"Un lundi, combien de mardis peuvent se cacher dans une armoire ?", choices:["Aucun, les armoires sont fermées","Deux, mais chut","Trois, à condition de serrer","Kamoulox !"], a:2},
+  {cat:"Kamoulox", q:"Qui a dit « la tortue est en retard » en parlant du lièvre ?", choices:["Le lièvre","La tortue, elle a déjà gagné","Le lundi","Kamoulox !"], a:1},
+  {cat:"Kamoulox", q:"Vous tentez la chaussette ?", choices:["Oui, en guise de pain","Non, je suis allergique aux mouettes","Je prends la pantoufle","Kamoulox !"], a:3},
+  {cat:"Kamoulox", q:"Trompette à fromage, vous ne pouvez pas.", choices:["Si, je peux","Non, le fromage a déjà joué","Vous pouvez, mais vous allez pleurer","Kamoulox !"], a:2},
+  {cat:"Kamoulox", q:"Excellent, pingouin d'honneur. Mais pingouin de quoi ?", choices:["Du pot de yaourt","De la sortie de secours","Du tapis volant","Kamoulox !"], a:3},
+  {cat:"Kamoulox", q:"Je fais la vaisselle avec un trombone, tu fais quoi avec ta moustache ?", choices:["Je la range au frigo","Je la donne au facteur","Je la mets en pâte","Kamoulox !"], a:0},
+  {cat:"Kamoulox", q:"Si tu avales une cuillère, combien de cuillères te restent ?", choices:["Trois","Zéro, t'as une cuillère dans le ventre","Une fourchette","Kamoulox !"], a:1},
+  {cat:"Kamoulox", q:"Sur quel point cardinal se trouve la moitié de ta moitié ?", choices:["Le nord-nord-est","Le fromage","Le sud du mardi","Kamoulox !"], a:3},
+  {cat:"Kamoulox", q:"Qu'est-ce qui sent le plus fort : un silence ou une vache en tutu ?", choices:["Le silence","La vache","Les deux se marient","Le tutu, évidemment"], a:1},
+  {cat:"Kamoulox", q:"Combien de paires de chaussures un poisson rouge peut-il perdre avant le lundi ?", choices:["Douze","Une seule, mais en sandales","Il ne marche pas","Autant que la baignoire en contient"], a:2},
+  {cat:"Kamoulox", q:"Quel est le nom officiel du pigeon du square ?", choices:["Gérard","Pierre-Antoine","Le Baron","Jean-Michel"], a:2},
+  {cat:"Kamoulox", q:"Combien de fois une chaise peut-elle dire « bonjour » avant de se fatiguer ?", choices:["Une","Deux","Trois","Elle ne dit jamais bonjour, elle est polie"], a:3},
+  {cat:"Kamoulox", q:"Quel est le contraire d'un parapluie ?", choices:["Un parasol","Un parapluie qui pleut","Un soleil portable","Un imperméable de chat"], a:2},
+  {cat:"Kamoulox", q:"Quel instrument de musique le lampadaire préfère-t-il jouer ?", choices:["La harpe","Le kazoo","Le triangle","La lumière"], a:3},
+  {cat:"Kamoulox", q:"Quelle est la distance exacte entre le lundi et le mardi ?", choices:["Trois kilomètres","Une nuit","Deux semaines","Zéro, ils se tiennent la main"], a:1},
+  {cat:"Kamoulox", q:"Si la tour Eiffel avait un passeport, quel pays tamponnerait-elle en premier ?", choices:["Le Japon","La Tourie","La Suisse","Le pays des bancs publics"], a:3},
+  {cat:"Kamoulox", q:"Comment s'appelle la discipline olympique où l'on court en pantoufles dans un supermarché ?", choices:["Le caddie-sprint","Le Kamoulox","Le slalom des rayons","Le 100 mètres chariot"], a:1},
+  {cat:"Kamoulox", q:"Quel est le deuxième prénom du chat du voisin ?", choices:["Jean-Pierre","Michel","Mistigri","Il n'en a pas, il est timide"], a:0},
+  {cat:"Kamoulox", q:"Un chat qui fait la sieste en pleine réunion, c'est quoi exactement ?", choices:["Un chat","Une stratégie de négociation","Une erreur de planning","Un coussin déguisé"], a:1},
+  {cat:"Kamoulox", q:"Quel est le mot de passe secret des chaussettes ?", choices:["Trou","Pareil","Chut","Mouette"], a:1},
+  {cat:"Kamoulox", q:"Quel est le signe astrologique du radiateur ?", choices:["Le Bélier","Le Verseau","Le Chauffage-Lion","Le Taureau"], a:2},
+  {cat:"Kamoulox", q:"À quelle heure exacte le réveil sonne-t-il tout seul ?", choices:["Midi pile","Quand on le regarde","Jamais, il dort debout","Dès que la pendule arrive"], a:1},
+  {cat:"Kamoulox", q:"Qui a inventé le parapluie en croyant inventer un chapeau ?", choices:["Le boulanger","Un chapelier distrait","Le frère du cuisinier","Personne, il est tombé du ciel"], a:1},
+  {cat:"Kamoulox", q:"Combien de bises faut-il pour qu'un lampadaire se sente aimé ?", choices:["Une","Deux","Trois","Toutes, il est très sensible"], a:3},
+  {cat:"Kamoulox", q:"Dans un bus, quel passager est le plus susceptible de prendre la parole en réunion ?", choices:["Le conducteur","Le ticket","Le fauteuil","La vitre"], a:1}
+];
+
+const DEFAULT_TEAMS = [
+  {name:"Les Cheese Lovers", color:"#ffe600"},
+  {name:"Team Ketchup", color:"#ff2e63"},
+  {name:"Les Salades Vertes", color:"#00e676"}
+];
+const ANS_COLORS = ["#ff2e63","#2f80ed","#ffd000","#2fb47c"];
+const LETTERS = ["A","B","C","D"];
+const MEDALS = ["🥇","🥈","🥉"];
+const SHAPES = [
+  '<svg viewBox="0 0 24 24"><path d="M12 3 L22 20 H2 Z"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M12 2 L22 12 L12 22 L2 12 Z"/></svg>',
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>',
+  '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>'
+];
+const DECO = ["🤡","🦆","👽","🌶️","🛸","🐸","🧨","🦝"];
+const HOST_LINES = [
+  "Je mange, tu digères… KAMOULOX !",
+  "Je pédale, tu tombes… KAMOULOX !",
+  "Je chante, tu roupilles… KAMOULOX !",
+  "Je parle, tu bégaies… KAMOULOX !",
+  "Je pense, tu fermes les yeux… KAMOULOX !"
+];
+
+/* ================= UTILITAIRES ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const IS_PLAY = location.hash === "#play";
+const CIRC = 2 * Math.PI * 52;
+
+function getPid(){
+  try {
+    let p = localStorage.getItem("bqPid");
+    if (!p){ p = Math.random().toString(36).slice(2, 10); localStorage.setItem("bqPid", p); }
+    return p;
+  } catch (e) {
+    if (!window.__bqPid) window.__bqPid = Math.random().toString(36).slice(2, 10);
+    return window.__bqPid;
+  }
+}
+const PID = getPid();
+
+(function deco(){
+  const d = $("#deco");
+  for (let i = 0; i < 14; i++){
+    const s = document.createElement("span");
+    s.textContent = DECO[i % DECO.length];
+    s.style.left = Math.random() * 100 + "%";
+    s.style.animationDuration = (18 + Math.random() * 22) + "s";
+    s.style.animationDelay = (-Math.random() * 30) + "s";
+    s.style.fontSize = (1.6 + Math.random() * 1.8) + "rem";
+    d.appendChild(s);
+  }
+})();
+
+/* ================= SONS & VIBRATIONS ================= */
+let AC = null, MUTED = false;
+function audio(){
+  if (!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (AC && AC.state === "suspended") AC.resume();
+  return AC;
+}
+function tone(freq, t0, dur, type = "triangle", vol = .15, slideTo = null){
+  const ctx = audio();
+  if (!ctx || MUTED) return;
+  const now = ctx.currentTime + t0;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, now);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+  g.gain.setValueAtTime(.0001, now);
+  g.gain.exponentialRampToValueAtTime(vol, now + .02);
+  g.gain.exponentialRampToValueAtTime(.0001, now + dur);
+  o.connect(g).connect(ctx.destination);
+  o.start(now); o.stop(now + dur + .05);
+}
+const SFX = {
+  tick(){ tone(880, 0, .08, "square", .05); },
+  pop(){ tone(520, 0, .12, "sine", .2, 980); },
+  buzz(){ tone(180, 0, .45, "sawtooth", .1, 90); },
+  ok(){ [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .09, .22, "triangle", .18)); },
+  fanfare(){ [392, 523, 659, 784, 659, 784, 1046].forEach((f, i) => tone(f, i * .12, .3, "triangle", .2)); }
+};
+function vibrate(p){ try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+function toggleMute(){
+  MUTED = !MUTED;
+  document.querySelector(".mute").textContent = MUTED ? "🔇" : "🔊";
+}
+
+/* ================= ÉTAT PARTAGÉ (db) ================= */
+let DB = null;
+let state = null;
+let players = {};
+let answers = {};
+let revealedFor = -1;
+let setupMode = false;
+
+/* ---- CONFIGURATION FIREBASE (à remplacer, voir les instructions) ---- */
+const FB_CONFIG = {
+  databaseURL: "https://quiz-chaos-default-rtdb.europe-west1.firebasedatabase.app"
+};
+
+// Petit adaptateur : même API que le mode Claude, mais branché sur Firebase Realtime Database
+function makeDB(){
+  const root = firebase.database();
+  return {
+    doc(path){
+      const ref = root.ref(path);
+      return {
+        set: d => ref.set(d),
+        delete: () => ref.remove(),
+        onSnapshot: cb => ref.on("value", s => cb({exists: s.exists(), data: () => s.val()}))
+      };
+    },
+    collection(path){
+      const ref = root.ref(path);
+      return {
+        onSnapshot: cb => ref.on("value", s => {
+          const docs = [];
+          s.forEach(c => { docs.push({id: c.key, data: () => c.val()}); });
+          cb({docs});
+        })
+      };
+    }
+  };
+}
+
+async function connect(){
+  if (typeof firebase === "undefined" || FB_CONFIG.databaseURL.includes("VOTRE-PROJET")){
+    $("#status").textContent = "Multijoueur non configuré : ajoute ton adresse Firebase dans FB_CONFIG (voir les instructions).";
+    return;
+  }
+  try { firebase.initializeApp(FB_CONFIG); DB = makeDB(); }
+  catch (e) { $("#status").textContent = "Connexion impossible : " + e.message; return; }
+  $("#status").textContent = "";
+  DB.doc("game/state").onSnapshot(s => { state = s.exists ? s.data() : null; render(); });
+  DB.collection("players").onSnapshot(snap => { players = {}; snap.docs.forEach(d => players[d.id] = d.data()); render(); });
+  DB.collection("answers").onSnapshot(snap => { answers = {}; snap.docs.forEach(d => answers[d.id] = d.data()); render(); });
+}
+
+/* ================= LOGIQUE ================= */
+const curQ = () => (state && state.order && state.qi >= 0 && QUESTIONS[state.order[state.qi]]) || null;
+const teamScore = t => Object.values(players).filter(p => p.team === t).reduce((s, p) => s + (p.score || 0), 0);
+const answerFor = (qi, pid) => answers[qi + "_" + pid];
+const countFor = (qi, c) => Object.values(answers).filter(a => a.qi === qi && a.choice === c).length;
+const answeredCount = qi => Object.values(answers).filter(a => a.qi === qi).length;
+
+function pointsFor(ans){
+  if (!ans || !state) return 0;
+  const q = QUESTIONS[state.order[ans.qi]];
+  if (!q || ans.choice !== q.a) return 0;
+  if (ans.elapsed > state.duration + 1) return 0;
+  const t = Math.min(Math.max(ans.elapsed, 0), state.duration);
+  return Math.round(500 + 500 * (1 - t / state.duration));
+}
+function kamWinnerAns(qi){ return Object.values(answers).filter(a => a.qi === qi && a.kam).sort((a, b) => a.elapsed - b.elapsed)[0] || null; }
+function kamWinnerPid(qi){ const w = kamWinnerAns(qi); return w ? w.pid : null; }
+function totalPtsFor(qi, pid){ return pointsFor(answerFor(qi, pid)) + (kamWinnerPid(qi) === pid ? 300 : 0); }
+
+const shown = {};
+function tween(el, to, key){
+  const from = shown[key] ?? 0;
+  shown[key] = to;
+  if (from === to){ el.textContent = to; return; }
+  const start = performance.now(), dur = 900;
+  (function step(now){
+    const k = Math.min(1, (now - start) / dur);
+    el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(step);
+  })(start);
+}
+
+function confetti(){
+  const cv = $("#confetti");
+  cv.classList.remove("hidden");
+  cv.width = innerWidth; cv.height = innerHeight;
+  const ctx = cv.getContext("2d");
+  const colors = ["#ffe600","#ff2e63","#00e676","#2f80ed","#ffffff"];
+  const parts = Array.from({length: 180}, () => ({
+    x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .4,
+    vx: (Math.random() - .5) * 5, vy: 2 + Math.random() * 4,
+    s: 7 + Math.random() * 9, r: Math.random() * 6, vr: (Math.random() - .5) * .3,
+    c: colors[Math.random() * colors.length | 0]
+  }));
+  const t0 = performance.now();
+  (function frame(now){
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    parts.forEach(p => {
+      p.vy += .06; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      ctx.restore();
+    });
+    if (now - t0 < 6000) requestAnimationFrame(frame);
+    else { ctx.clearRect(0, 0, cv.width, cv.height); cv.classList.add("hidden"); }
+  })(t0);
+}
+
+function showIntro(n, label = "Question", big = null){
+  $(".intro .l").textContent = label;
+  $("#introN").textContent = big ?? n;
+  const el = $("#intro");
+  el.classList.add("show");
+  clearTimeout(showIntro.t);
+  showIntro.t = setTimeout(() => el.classList.remove("show"), big ? 2200 : 1500);
+  if (big) document.body.animate([{transform:"translate(0,0)"},{transform:"translate(-10px,5px)"},{transform:"translate(10px,-5px)"},{transform:"translate(0,0)"}],{duration:420,iterations:3});
+}
+
+function whoHTML(qi){
+  const ok = Object.values(players)
+    .map(p => ({p, pts: totalPtsFor(qi, p.pid)}))
+    .filter(r => r.pts > 0)
+    .sort((a, b) => b.pts - a.pts);
+  if (!ok.length) return '<span class="chip-ok nope">Personne n\'a trouvé 😬</span>';
+  return ok.map((r, i) => `<span class="chip-ok" style="animation-delay:${i * .08}s">${esc(r.p.name)} <b>+${r.pts}</b></span>`).join("");
+}
+
+/* ================= HÔTE : ACTIONS ================= */
+function renderSetup(){
+  $("#hTeams").innerHTML = DEFAULT_TEAMS.map((t, i) => `
+    <div class="glass team-card" style="--d:${i * .12}s">
+      <div class="team-stripe" style="background:${t.color}"></div>
+      <div class="team-body">
+        <div class="label">Équipe ${i + 1}</div>
+        <input data-i="${i}" maxlength="24" value="${esc(t.name)}">
+      </div>
+    </div>`).join("");
+}
+
+async function createRoom(){
+  if (!DB) return;
+  const names = [...document.querySelectorAll("#hTeams input")].map((el, i) => el.value.trim() || `Équipe ${i + 1}`);
+  const teams = DEFAULT_TEAMS.map((t, i) => ({name: names[i], color: t.color}));
+  const duration = Math.max(5, Math.min(120, parseInt($("#duration").value, 10) || 20));
+  Object.keys(players).forEach(id => DB.doc("players/" + id).delete());
+  Object.keys(answers).forEach(id => DB.doc("answers/" + id).delete());
+  Object.keys(shown).forEach(k => delete shown[k]);
+  lastKey = null;
+  await DB.doc("game/state").set({
+    phase: "lobby", teams, duration,
+    order: shuffle([...QUESTIONS.keys()]),
+    qi: -1, qStart: 0
+  });
+  setupMode = false;
+}
+
+async function startQuestion(qi){
+  await DB.doc("game/state").set({...state, phase: "question", qi, qStart: Date.now()});
+}
+
+async function reveal(){
+  if (!DB || !state || state.phase !== "question") return;
+  if (revealedFor === state.qStart) return;
+  revealedFor = state.qStart;
+  const qi = state.qi;
+  const anyOk = Object.values(players).some(p => totalPtsFor(qi, p.pid) > 0);
+  anyOk ? SFX.ok() : SFX.buzz();
+  await Promise.all(Object.values(players).map(p => {
+    const pts = totalPtsFor(qi, p.pid);
+    if (!pts) return null;
+    return DB.doc("players/" + p.pid).set({...p, score: (p.score || 0) + pts});
+  }));
+  await DB.doc("game/state").set({...state, phase: "reveal"});
+}
+
+async function nextQuestion(){
+  if (!state || state.phase !== "reveal") return;
+  if (state.qi + 1 >= QUESTIONS.length) await DB.doc("game/state").set({...state, phase: "end"});
+  else await startQuestion(state.qi + 1);
+}
+
+function abandon(){
+  setupMode = true;
+  renderSetup();
+  render();
+}
+
+/* ================= HÔTE : RENDU ================= */
+const seenPlayers = new Set();
+let lastKey = null;
+let introFor = -1;
+let lastTick = -1;
+
+function renderHostLobby(){
+  const url = location.href.split("#")[0] + "#play";
+  if ($("#qr").dataset.url !== url){
+    $("#qr").dataset.url = url;
+    try {
+      const qr = qrcode(0, "M");
+      qr.addData(url); qr.make();
+      $("#qr").innerHTML = qr.createImgTag(6, 10);
+    } catch (e) { $("#qr").textContent = ""; }
+    $("#joinUrl").textContent = url;
+  }
+  const list = Object.values(players);
+  $("#pCount").textContent = `(${list.length})`;
+  $("#teamCols").innerHTML = state.teams.map((t, i) => `
+    <div class="tcol">
+      <div class="th" style="background:${t.color}">${esc(t.name)}</div>
+      <ul>${list.filter(p => p.team === i).map(p => `<li class="chip ${seenPlayers.has(p.pid) ? "" : "new"}">${esc(p.name)}</li>`).join("") || '<li class="chip" style="background:transparent;border-style:dashed;transform:none">En attente…</li>'}</ul>
+    </div>`).join("");
+  list.forEach(p => seenPlayers.add(p.pid));
+}
+
+function buildQuestion(q, qi){
+  const card = $("#hCard");
+  card.classList.remove("enter"); void card.offsetWidth; card.classList.add("enter");
+  $("#hCat").textContent = q.cat;
+  $("#hProg").textContent = `Question ${qi + 1} / ${QUESTIONS.length}`;
+  $("#hQ").textContent = q.q;
+  $("#hTiles").innerHTML = q.choices.map((c, i) => `
+    <button class="tile" data-i="${i}" style="--c:${ANS_COLORS[i]};--d:${i * .09}s" disabled>
+      ${SHAPES[i]}<span class="txt">${esc(c)}</span><span class="cnt" data-cnt="${i}">0</span>
+    </button>`).join("");
+}
+
+function updateTiles(q, qi, rev){
+  document.querySelectorAll("#hTiles .tile").forEach(el => {
+    const i = +el.dataset.i;
+    el.classList.toggle("win", rev && i === q.a);
+    el.classList.toggle("lose", rev && i !== q.a);
+    const c = el.querySelector(".cnt");
+    const n = countFor(qi, i);
+    if (c.textContent !== String(n)){
+      c.textContent = n;
+      c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+      setTimeout(() => c.classList.remove("bump"), 300);
+    }
+  });
+}
+
+function renderHostScores(){
+  const scores = state.teams.map((t, i) => teamScore(i));
+  const max = Math.max(...scores);
+  $("#hScores").innerHTML = state.teams.map((t, i) => {
+    const mem = Object.values(players).filter(p => p.team === i).map(p => esc(p.name)).join(" · ") || "—";
+    return `<div class="srow ${scores[i] === max && max > 0 ? "leader" : ""}" style="animation-delay:${i * .08}s">
+      <div class="sbar" style="background:${t.color}"></div>
+      <div><div class="sname">${esc(t.name)}</div><div class="smem">${mem}</div></div>
+      <div class="sc" data-team="${i}">${shown["s" + i] ?? 0}</div>
+    </div>`;
+  }).join("");
+  state.teams.forEach((t, i) => {
+    const el = document.querySelector(`#hScores .sc[data-team="${i}"]`);
+    if (el) tween(el, scores[i], "s" + i);
+  });
+}
+
+function renderHostGame(){
+  const q = curQ();
+  if (!q){ abandon(); return; }
+  const qi = state.qi;
+  const key = state.qStart + "|" + qi;
+  if (key !== lastKey){
+    lastKey = key;
+    buildQuestion(q, qi);
+    if (introFor !== qi){ introFor = qi; showIntro(qi + 1); }
+  }
+  const rev = state.phase === "reveal";
+  updateTiles(q, qi, rev);
+  $("#hAnswered").textContent = rev ? "" : `${answeredCount(qi)} / ${Object.keys(players).length} ont répondu`;
+  $("#hHint").className = "hint" + (rev ? " reveal" : "");
+  $("#hHint").textContent = rev ? `Bonne réponse : ${LETTERS[q.a]}. ${q.choices[q.a]}` : HOST_LINES[qi % HOST_LINES.length];
+  $("#hWho").innerHTML = rev ? whoHTML(qi) : "";
+  $("#revealBtn").classList.toggle("hidden", rev);
+  $("#nextBtn").classList.toggle("hidden", !rev);
+  $("#nextBtn").textContent = qi + 1 >= QUESTIONS.length ? "Voir le podium" : "Question suivante";
+  renderHostScores();
+}
+
+function renderHostEnd(){
+  const ranking = state.teams.map((t, i) => ({t, i, s: teamScore(i)})).sort((a, b) => b.s - a.s);
+  const order = [ranking[1], ranking[0], ranking[2]].filter(Boolean);
+  const heights = [340, 250, 200];
+  $("#podium").innerHTML = order.map(r => {
+    const place = ranking.indexOf(r);
+    const delay = place === 0 ? .35 : place === 1 ? .9 : 1.45;
+    const mem = Object.values(players).filter(p => p.team === r.i).map(p => esc(p.name)).join(" · ");
+    return `<div class="pcol">
+      <div class="pname" style="--d:${delay + .3}s">${esc(r.t.name)}</div>
+      <div class="pmem" style="--d:${delay + .3}s">${mem}</div>
+      <div class="pblock" style="--c:${r.t.color};--h:${heights[place]}px;--d:${delay}s">
+        <div class="medal">${MEDALS[place] || "🍔"}</div>
+        <div class="pts" data-end="${r.s}">0</div>
+      </div>
+    </div>`;
+  }).join("");
+  document.querySelectorAll("#podium .pts").forEach(el => {
+    const to = +el.dataset.end;
+    const start = performance.now() + 900, dur = 1000;
+    (function step(now){
+      if (now < start) return requestAnimationFrame(step);
+      const k = Math.min(1, (now - start) / dur);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + " Miam's";
+      if (k < 1) requestAnimationFrame(step);
+    })(performance.now());
+  });
+  setTimeout(SFX.fanfare, 700);
+  if (ranking[0].s > 0) setTimeout(confetti, 1400);
+}
+
+// Minuteur de l'hôte : compte à rebours, tic-tac, Kamoulox, révélation automatique
+setInterval(() => {
+  if (!state || state.phase !== "question" || IS_PLAY || !curQ()) return;
+  const remaining = state.duration - (Date.now() - state.qStart) / 1000;
+  const secs = Math.max(0, Math.ceil(remaining));
+  if (secs !== lastTick && secs > 0 && secs <= 5) SFX.tick();
+  lastTick = secs;
+  $("#hTimer").textContent = secs;
+  $("#hRing").style.strokeDashoffset = CIRC * (1 - Math.max(0, remaining) / state.duration);
+  $("#hRingWrap").classList.toggle("danger", remaining <= 5);
+  const everyoneAnswered = Object.keys(players).length > 0 && answeredCount(state.qi) >= Object.keys(players).length && remaining < state.duration - 1;
+  const kam = kamWinnerAns(state.qi);
+  if (kam && revealedFor !== state.qStart) showIntro(0, "KAMOULOX !", (players[kam.pid] || {}).name || "Un joueur");
+  if (remaining <= 0 || everyoneAnswered || kam) reveal();
+}, 250);
+
+/* ================= JOUEUR ================= */
+let pKey = null;
+function renderPlayerJoin(){
+  $("#pTeams").innerHTML = state.teams.map((t, i) => `
+    <button class="tbtn" style="--c:${t.color};--d:${i * .1}s" data-team="${i}">${esc(t.name)}</button>`).join("");
+}
+
+async function joinTeam(i){
+  const name = $("#pName").value.trim();
+  if (!name){
+    $("#pName").focus();
+    $("#pName").placeholder = "Entre ton prénom d'abord";
+    return;
+  }
+  if (!DB) return;
+  await DB.doc("players/" + PID).set({pid: PID, name, team: i, score: 0});
+}
+
+function renderPlayer(){
+  const me = players[PID];
+  const show = id => ["pJoin","pWait","pQ","pEnd"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
+
+  if (!state){ show("pWait"); $("#pWaitTitle").innerHTML = `En attente de l'hôte<span class="dots"></span>`; $("#pTeamPill").textContent = ""; return; }
+
+  if (!me){
+    if (state.phase === "end"){ show("pEnd"); $("#pEndBody").innerHTML = "<p>La partie est terminée. Rejoins la prochaine salle !</p>"; return; }
+    if (pKey !== "join"){ renderPlayerJoin(); pKey = "join"; }
+    show("pJoin");
+    return;
+  }
+
+  const team = state.teams[me.team];
+  const pill = $("#pTeamPill");
+  pill.textContent = team.name;
+  pill.style.background = team.color;
+
+  if (state.phase === "lobby"){
+    show("pWait");
+    $("#pWaitTitle").innerHTML = `C'est bientôt parti<span class="dots"></span>`;
+    return;
+  }
+  if (state.phase === "end"){
+    show("pEnd");
+    const ranking = state.teams.map((t, i) => ({t, i, s: teamScore(i)})).sort((a, b) => b.s - a.s);
+    const rank = ranking.findIndex(r => r.i === me.team) + 1;
+    $("#pEndBody").innerHTML = `<p style="font-size:1.1rem"><b>${esc(team.name)}</b> termine <b>${rank}${rank === 1 ? "er" : "e"}</b> avec <b>${teamScore(me.team)} Miam's</b></p><p class="muted">Regarde le podium sur l'écran</p>`;
+    return;
+  }
+
+  const q = curQ();
+  if (!q){ show("pWait"); $("#pWaitTitle").textContent = "Une seconde…"; return; }
+  show("pQ");
+  const qi = state.qi;
+  const mine = answerFor(qi, PID);
+  $("#pQPill").textContent = `Question ${qi + 1} / ${QUESTIONS.length}`;
+  const key = state.qStart + "|" + qi;
+  if (key !== pKey){
+    pKey = key;
+    $("#pAns").innerHTML = q.choices.map((c, i) => `
+      <button class="ab" style="--c:${ANS_COLORS[i]};--d:${i * .08}s" data-choice="${i}">${SHAPES[i]}</button>`).join("");
+    $("#pBig").innerHTML = "";
+  }
+  const btns = [...document.querySelectorAll("#pAns .ab")];
+  const remaining = state.duration - (Date.now() - state.qStart) / 1000;
+  const closed = state.phase !== "question" || remaining <= 0;
+
+  if (state.phase === "question"){
+    $("#pTimer").textContent = Math.max(0, Math.ceil(remaining)) + " s";
+    $("#pBar").style.width = Math.max(0, remaining / state.duration * 100) + "%";
+    btns.forEach(b => {
+      const i = +b.dataset.choice;
+      b.disabled = !!mine || closed;
+      b.classList.toggle("chosen", !!mine && mine.choice === i);
+    });
+    $("#pMsg").textContent = mine ? (mine.kam ? "KAMOULOX ! Tu voles la question !" : "Réponse envoyée") : (closed ? "Temps écoulé" : "À toi de jouer !");
+    $("#pKam").classList.toggle("hidden", !!mine || closed);
+    $("#pBig").innerHTML = "";
+  } else if (state.phase === "reveal"){
+    $("#pKam").classList.add("hidden");
+    $("#pTimer").textContent = "";
+    $("#pBar").style.width = "0%";
+    btns.forEach(b => { b.disabled = true; b.classList.remove("chosen"); b.style.opacity = +b.dataset.choice === q.a ? "1" : ".25"; });
+    const pts = totalPtsFor(qi, PID);
+    if (!mine){
+      const kw = kamWinnerPid(qi);
+      $("#pMsg").textContent = kw ? `${(players[kw] || {}).name || "Quelqu'un"} t'a kamouloxé !` : "Pas de réponse cette fois";
+      $("#pBig").innerHTML = `<div class="big-emoji">🤔</div>`;
+    } else if (pts > 0){
+      $("#pMsg").innerHTML = `Bonne réponse ! <span style="color:#2b7d2b">+${pts} Miam's</span>`;
+      $("#pBig").innerHTML = `<div class="big-emoji">🎉</div>`;
+      if (window.__rev !== key){ window.__rev = key; SFX.fanfare(); confetti(); vibrate([80, 60, 120]); }
+    } else {
+      $("#pMsg").textContent = `Raté, même le pigeon aurait trouvé (${LETTERS[q.a]})`;
+      $("#pBig").innerHTML = `<div class="big-emoji">😬</div>`;
+      if (window.__rev !== key){ window.__rev = key; SFX.buzz(); vibrate(200); }
+    }
+  }
+}
+
+setInterval(() => { if (IS_PLAY && state && state.phase === "question" && players[PID]) renderPlayer(); }, 250);
+
+/* ================= CLICS ================= */
+document.addEventListener("click", e => {
+  const teamBtn = e.target.closest("#pTeams [data-team]");
+  if (teamBtn) return joinTeam(+teamBtn.dataset.team);
+  if (e.target.closest("#pKam")){
+    if (state && state.phase === "question" && DB && !answerFor(state.qi, PID)){
+      SFX.buzz(); vibrate([60, 40, 60]);
+      DB.doc("answers/" + state.qi + "_" + PID).set({qi: state.qi, pid: PID, choice: -1, kam: true, elapsed: (Date.now() - state.qStart) / 1000});
+    }
+    return;
+  }
+  const ansBtn = e.target.closest("#pAns [data-choice]");
+  if (ansBtn && !ansBtn.disabled && state && state.phase === "question" && DB && !answerFor(state.qi, PID)){
+    const choice = +ansBtn.dataset.choice;
+    const elapsed = (Date.now() - state.qStart) / 1000;
+    SFX.pop(); vibrate(30);
+    DB.doc("answers/" + state.qi + "_" + PID).set({qi: state.qi, pid: PID, choice, elapsed});
+  }
+});
+
+/* ================= RENDU GLOBAL ================= */
+function showHost(id){
+  ["hSetup","hLobby","hGame","hEnd"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
+}
+
+function render(){
+  if (!DB) return;
+  try {
+    if (IS_PLAY){
+      $("#host").classList.add("hidden");
+      $("#play").classList.remove("hidden");
+      renderPlayer();
+      return;
+    }
+    $("#play").classList.add("hidden");
+    $("#host").classList.remove("hidden");
+    if (setupMode || !state){ showHost("hSetup"); return; }
+    if (state.phase === "lobby"){ showHost("hLobby"); renderHostLobby(); }
+    else if (state.phase === "end"){ showHost("hEnd"); renderHostEnd(); }
+    else if (curQ()){ showHost("hGame"); renderHostGame(); }
+    else { showHost("hSetup"); }
+  } catch (err) {
+    $("#status").textContent = "Erreur d'affichage : " + err.message + " (rafraîchis la page)";
+  }
+}
+
+/* ================= ÉVÉNEMENTS HÔTE ================= */
+$("#createBtn").addEventListener("click", createRoom);
+$("#startBtn").addEventListener("click", () => { SFX.pop(); startQuestion(0); });
+$("#revealBtn").addEventListener("click", reveal);
+$("#nextBtn").addEventListener("click", nextQuestion);
+$("#abandonBtn").addEventListener("click", abandon);
+$("#newRoom1").addEventListener("click", abandon);
+$("#newRoom2").addEventListener("click", abandon);
+
+document.addEventListener("keydown", e => {
+  if (IS_PLAY || !state || e.target.tagName === "INPUT") return;
+  const k = e.key.toLowerCase();
+  if (k === "r") reveal();
+  if (k === "n" || k === "enter"){
+    if (state.phase === "reveal") nextQuestion();
+    else if (state.phase === "lobby") startQuestion(0);
+  }
+});
+
+renderSetup();
+connect();
+</script>
+</body>
+</html>
