@@ -1362,6 +1362,76 @@ h1,h2,h3,.brand,.q-prompt,.zt-txt b,.daily h2,.sec-head h2,.atlas-head h2{font-f
   .stage.explore .maphost.minimap{bottom:66px}
   .pano-arrow{width:70px;height:70px}
 }
+
+/* =================== v10 : accueil simplifié =================== */
+body{background:#12317A}
+#sky,.aurora{display:none}
+.top{background:rgba(14,40,104,.86);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.1)}
+.hm-hero,.hm-daily,.hm-explore,.hm-lib,.hm-ranks,.hm-foot{max-width:1180px;margin-left:auto;margin-right:auto}
+.hm-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;padding:40px 0 16px}
+.hm-text h1{font-family:var(--display);font-weight:900;font-stretch:118%;font-size:clamp(3.4rem,8vw,6.6rem);line-height:.9;letter-spacing:-.01em;margin:0 0 18px;color:#fff}
+.hm-lede{font-size:clamp(1.05rem,1.6vw,1.3rem);line-height:1.5;color:#DCE4FF;max-width:30ch;margin:0 0 26px}
+.hm-cta{display:flex;gap:10px;flex-wrap:wrap}
+.hm-me{margin:22px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#B4C3F2}
+.hm-globe{position:relative;aspect-ratio:1;max-height:520px;justify-self:center;width:100%}
+.hm-globe canvas{width:100%;height:100%;display:block;cursor:grab}
+.hm-coords{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);margin:0;font:500 .78rem var(--mono,monospace);color:#B4C3F2;white-space:nowrap}
+.hm-coords.live{color:var(--accent)}
+.hm-daily,.hm-explore,.hm-ranks{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;padding:28px 32px;border-radius:24px;margin-top:20px}
+.hm-daily{background:#0B2160;border:1px solid rgba(255,255,255,.12)}
+.hm-tag{display:inline-block;font:700 .78rem var(--mono,monospace);color:#0B2160;background:var(--accent);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+.hm-daily h2,.hm-explore h2,.hm-lib h2,.hm-ranks h2{font-family:var(--display);font-weight:900;font-stretch:112%;font-size:clamp(1.7rem,3vw,2.4rem);margin:0 0 8px;color:#fff;letter-spacing:-.01em}
+.hm-daily p,.hm-explore p,.hm-ranks p{margin:0;color:#C9D5FA;line-height:1.5;max-width:58ch}
+.hm-d-act{display:flex;align-items:center;gap:18px}
+.hm-d-score b{display:block;font-family:var(--display);font-weight:900;font-size:2.2rem;color:var(--accent);line-height:1}
+.hm-d-score span{color:#B4C3F2;font-size:.88rem}
+.hm-explore{background:linear-gradient(120deg,#1B4FB8,#0E2E7E 60%);border:1px solid rgba(255,255,255,.14)}
+.hm-x-txt{flex:1 1 320px}
+.hm-x-btns{display:flex;gap:10px;flex-wrap:wrap}
+.hm-x{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:130px;padding:16px 20px;border-radius:16px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;text-align:left;transition:background .15s,transform .15s}
+.hm-x b{font-family:var(--display);font-size:1.25rem;font-weight:800}.hm-x small{font-size:.78rem;opacity:.8}
+.hm-x:hover{background:var(--accent);color:#0B2160;transform:translateY(-2px)}
+.hm-x .mode-best{font-size:.75rem;opacity:.85;display:flex;gap:6px;align-items:center}.hm-x .mode-best .emblem{width:22px;height:22px}
+.hm-lib{margin-top:44px}
+.hm-lib-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.hm-levels{display:inline-flex;padding:4px;border-radius:999px;background:#0B2160;border:1px solid rgba(255,255,255,.12)}
+.hm-lv{padding:8px 16px;border-radius:999px;border:0;background:transparent;color:#C9D5FA;font-weight:700;cursor:pointer}
+.hm-lv[aria-pressed="true"]{background:#fff;color:#0B2160}
+.hm-tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.hm-tab{padding:10px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
+.hm-tab small{font-weight:500;color:#B4C3F2;margin-left:4px}
+.hm-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#0B2160}
+.hm-tab[aria-selected="true"] small{color:#0B2160}
+.hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.hm-card{display:flex;flex-direction:column;padding:0;border-radius:18px;border:1px solid rgba(255,255,255,.12);background:#0B2160;color:#fff;text-align:left;cursor:pointer;overflow:hidden;transition:transform .18s,border-color .18s,box-shadow .18s}
+.hm-card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 14px 30px rgba(0,0,0,.25)}
+.hm-mini{display:block;aspect-ratio:2/1;height:auto;background:#163A8C;border-bottom:1px solid rgba(255,255,255,.08)}
+.hm-mini svg{display:block;width:100%;height:100%}
+.hm-c-body{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
+.hm-c-body b{font-family:var(--display);font-weight:800;font-size:1.12rem;line-height:1.15}
+.hm-c-body>span:not(.hm-c-foot){color:#B4C3F2;font-size:.9rem;line-height:1.4}
+.hm-c-foot{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hm-c-foot em{font-style:normal;font:600 .72rem var(--mono,monospace);color:#9FE7FF}
+.hm-c-foot .mode-best{display:flex;align-items:center;gap:6px;font-size:.75rem;color:#DCE4FF}.hm-c-foot .mode-best .emblem{width:22px;height:22px}
+.hm-vs{display:grid!important;place-items:center;font-family:var(--display);font-weight:900;font-stretch:125%;font-size:3rem;color:var(--accent)}
+.hm-ranks{background:#0B2160;border:1px solid rgba(255,255,255,.12);margin-top:44px;align-items:flex-start}
+.hm-r-txt{flex:1 1 300px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.hm-r-list{flex:2 1 520px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.hm-r{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:14px;text-align:center}
+.hm-r .emblem{width:54px;height:54px}
+.hm-r b{font-size:.9rem}.hm-r small{color:#9FB0E0;font-size:.72rem}
+.hm-r.cur{background:rgba(230,255,79,.12);outline:1.5px solid var(--accent)}
+.hm-foot{margin-top:44px;padding:24px 0 40px;border-top:1px solid rgba(255,255,255,.12);color:#9FB0E0;font-size:.85rem}
+.hm-foot p{margin:0 0 10px}
+@media (max-width:860px){
+  .hm-hero{grid-template-columns:1fr;padding-top:20px}
+  .hm-globe{max-width:300px}
+  .hm-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.hm-tab{padding:9px 14px;white-space:nowrap}
+  .hm-daily,.hm-explore,.hm-ranks{padding:22px}
+  .hm-r-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .hm-x{flex:1 1 0;min-width:0}
+}
+@media (max-width:520px){.hm-grid{grid-template-columns:1fr 1fr;gap:10px}.hm-c-body>span:not(.hm-c-foot){display:none}.hm-c-body b{font-size:.98rem}}
 </style>
 </head>
 <body>
@@ -1379,8 +1449,7 @@ h1,h2,h3,.brand,.q-prompt,.zt-txt b,.daily h2,.sec-head h2,.atlas-head h2{font-f
   <nav class="nav">
     <button class="btn hide-s" data-act="play">Jouer</button>
     <button class="btn" data-act="board">Classement</button>
-    <button class="btn hide-s" data-act="carnet">Carnet</button>
-    <button class="btn hide-s" data-act="passport">Passeport</button>
+    <button class="btn hide-s" data-act="carnet">Ma progression</button>
     <button class="btn adm-btn" data-act="admin" id="admBtn" hidden>Admin</button>
     <button class="btn icon" id="soundBtn" data-act="sound" aria-label="Son activé"></button>
     <span id="liveSlot"></span>
@@ -1392,10 +1461,10 @@ h1,h2,h3,.brand,.q-prompt,.zt-txt b,.daily h2,.sec-head h2,.atlas-head h2{font-f
 </header>
 <div class="announce" id="announce" hidden role="status"></div>
 <nav class="bottom-nav" aria-label="Navigation">
-  <button data-act="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></svg>Atlas</button>
+  <button data-act="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></svg>Jouer</button>
   <button data-act="daily"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.4"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Défi</button>
   <button data-act="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Classement</button>
-  <button data-act="carnet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9h6M9 13h6M9 17h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Carnet</button>
+  <button data-act="carnet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9h6M9 13h6M9 17h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Progrès</button>
   <button data-act="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Chat</button>
 </nav>
 <div class="shell"><main id="app"></main></div>
@@ -3282,101 +3351,72 @@ function renderCarnet(){
 
 function renderHome(){
   VIEW = 'home'; stopGame();
-  const p = getProfile(), ri = myTopRank();
-  const groups = ['Explorer', 'France', 'Europe', 'Monde', 'Drapeaux'];
-  const GROUP_INFO = {Explorer:'Photos de rue 360°, comme si tu y étais', France:'Régions, départements, préfectures, villes, monuments', Europe:'Pays et capitales du continent', Monde:'Pays, capitales, silhouettes, merveilles', Drapeaux:'Tous les drapeaux du monde'};
-  const dlabel = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', timeZone:'Europe/Paris'});
-  const entry = m => `<button class="entry" data-act="mode" data-id="${m.id}" title="${esc(m.desc)}">
-      <span class="e-mini mini loading" data-mini="${m.id}"></span>
-      <span class="e-txt"><span class="e-name">${esc(m.name)}</span><span class="e-desc">${esc(m.desc)}</span><span class="e-best mode-best" data-best="${m.id}"></span></span>
-      <span class="e-kind">${m.explore ? '360°' : m.type === 'map' ? 'Carte' : m.type === 'choice' ? 'QCM' : 'Saisie'}</span></button>`;
+  const di = dailyInfo(), mine = dailyMine(), ri = myTopRank();
+  const nb = n => MODES.filter(m => PLACE[m.id] && PLACE[m.id][0] === n && !m.explore && PLACE[m.id][1] !== 'special').length;
   app.innerHTML = `
-  <section class="hero cy-hero">
-    <div class="cy-globe"><canvas id="globe" aria-label="Globe terrestre en rotation, fais-le tourner" role="img"></canvas></div>
-    <div class="reticle" aria-hidden="true"><i class="rx"></i><i class="ry"></i><b></b></div>
-    <p class="cy-coords"><span class="cy-dot"></span><span id="coords">Survole le globe</span></p>
-    <h1 class="kin" aria-label="Latitudo">${'LATITUDO'.split('').map((c, k) => `<span style="--k:${k}" aria-hidden="true">${c}</span>`).join('')}</h1>
-    <div class="cy-under">
-      <p class="lede">${MODES.length} épreuves de géographie sur de vraies cartes et de vraies photos de rue. Vise juste, réponds vite, grimpe de la Boussole jusqu’à Atlas.</p>
-      <div class="hero-cta">
-        <button class="btn primary big" data-act="play">Voir les départs</button>
+  <section class="hm-hero">
+    <div class="hm-text">
+      <h1>Latitudo</h1>
+      <p class="hm-lede">La géographie en jeu : cartes, capitales, drapeaux et vraies photos de rue. Gratuit, dans ton navigateur.</p>
+      <div class="hm-cta">
+        <button class="btn primary big" data-act="play">Jouer</button>
         <button class="btn big" data-act="daily">Défi du jour</button>
         <button class="btn big install-btn" data-act="install" ${canInstall() ? '' : 'hidden'}>Installer l’appli</button>
       </div>
-      <p class="hero-me" id="heroMe">${heroMeHTML()}</p>
+      <p class="hm-me" id="heroMe">${heroMeHTML()}</p>
     </div>
-    <p class="hero-season"><span class="season-pill">${SEASON}</span> se termine dans ${seasonLeft().replace(/^encore /, '')}</p>
+    <div class="hm-globe"><canvas id="globe" aria-label="Globe terrestre en rotation, fais-le tourner" role="img"></canvas><p class="hm-coords" id="coords">Fais tourner le globe</p></div>
   </section>
-  <div class="ticker" aria-label="En direct sur Latitudo"><div class="tk-track" id="ticker">${tickerHTML()}</div></div>
 
-  ${(() => { const di = dailyInfo(), mine = dailyMine(); return `<section class="section pass-sec">
-    <div class="pass" id="pass">
-      <div class="pass-main">
-        <div class="pass-top"><span>Carte d’embarquement</span><span class="mono">Vol LT-${String(di.n).padStart(3, '0')}</span></div>
-        <div class="pass-route">
-          <div><small>Départ</small><b>Ici</b></div>
-          <svg class="pass-plane" viewBox="0 0 160 24" aria-hidden="true"><path d="M2 12 H150" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5"/><path class="pp" d="M140 12 l-10 -6 h3 l7 4 h6 a2 2 0 0 1 0 4 h-6 l-7 4 h-3z" fill="currentColor"/></svg>
-          <div class="to"><small>Destination · case ${refOf(di.mode.id)}</small><b>${esc(SHORT_NAME[di.mode.id] || di.mode.name)}</b></div>
-        </div>
-        <div class="pass-meta">
-          <div><small>Date</small><b>${new Date().toLocaleDateString('fr-FR', {day:'numeric', month:'short', timeZone:'Europe/Paris'})}</b></div>
-          <div><small>Niveau</small><b>Moyen</b></div>
-          <div><small>Questions</small><b>${di.mode.explore ? 5 : 10}</b></div>
-          <div><small>Clôture</small><b>${untilMidnight()}</b></div>
-        </div>
-        <p class="pass-note">Les mêmes questions pour tout le monde. Seul ton premier essai compte au classement du jour.</p>
-      </div>
-      <div class="pass-stub">
-        <span class="stub-n">Défi<b>${di.n}</b></span>
-        ${mine ? `<div class="stub-score"><b>${fmt(mine.score)}</b><small>points</small></div><button class="btn primary" data-act="board" data-tab="defi">Classement du jour</button><button class="btn" data-act="daily">S’entraîner</button>`
-               : `<button class="btn primary big" data-act="daily">Embarquer</button>`}
-        <span class="barcode" aria-hidden="true"></span>
-      </div>
-    </div></section>`; })()}
+  <section class="hm-daily">
+    <div class="hm-d-txt">
+      <span class="hm-tag">Défi du jour n°${di.n}</span>
+      <h2>${esc(SHORT_NAME[di.mode.id] || di.mode.name)}</h2>
+      <p>${di.mode.explore ? 5 : 10} questions, niveau Moyen. La même partie pour tout le monde, seul ton premier essai compte. Nouveau défi dans ${untilMidnight()}.</p>
+    </div>
+    <div class="hm-d-act">${mine
+      ? `<div class="hm-d-score"><b>${fmt(mine.score)}</b><span>points aujourd’hui</span></div><button class="btn primary" data-act="board" data-tab="defi">Voir le classement</button>`
+      : `<button class="btn primary big" data-act="daily">Relever le défi</button>`}</div>
+  </section>
 
-  <section class="section atlas" id="modes">
-    <div class="atlas-head">
-      <div><h2 class="kin-h">Départs</h2>
-        <p>Choisis ton terminal, puis ta destination. Le niveau s’applique à tous les vols.</p></div>
-      <div class="levels" role="group" aria-label="Niveau de difficulté">
-        ${Object.entries(DIFF).map(([k, d]) => `<button class="diff lvl" data-act="diff" data-v="${k}" aria-pressed="${k === DIFFK}" title="${esc(d.lines.join(' · '))}">
-          <b>${d.label}</b><span class="mult">×${String(d.mult).replace('.', ',')}</span><span class="cap">${emblem(rankByName(d.max))} jusqu’à ${d.max}</span></button>`).join('')}
+  <section class="hm-explore">
+    <div class="hm-x-txt">
+      <h2>Explorer</h2>
+      <p>Tu es lâché dans une rue, en photo à 360°. Regarde autour de toi, avance avec les flèches, puis place ton épingle sur la carte.</p>
+    </div>
+    <div class="hm-x-btns">
+      <button class="hm-x" data-act="mode" data-id="explorer"><b>France</b><small>5 photos à 360°</small><span class="mode-best" data-best="explorer"></span></button>
+      <button class="hm-x" data-act="mode" data-id="explorer-eu"><b>Europe</b><small>5 photos à 360°</small><span class="mode-best" data-best="explorer-eu"></span></button>
+      <button class="hm-x" data-act="mode" data-id="explorer-monde"><b>Monde</b><small>5 photos à 360°</small><span class="mode-best" data-best="explorer-monde"></span></button>
+    </div>
+  </section>
+
+  <section class="hm-lib" id="modes">
+    <div class="hm-lib-head">
+      <h2>Tous les jeux</h2>
+      <div class="hm-levels" role="group" aria-label="Niveau de difficulté">
+        ${Object.entries(DIFF).map(([k, d]) => `<button class="diff hm-lv" data-act="diff" data-v="${k}" aria-pressed="${k === DIFFK}" title="${esc(d.lines.join(' · '))}">${d.label}</button>`).join('')}
       </div>
     </div>
-    <div class="zone-tabs" role="tablist" aria-label="Territoire">
-      ${[...ZONES, {id:'hs', n:'HS', name:'Hors-série', sub:'Sans filet, contre la montre'}].map(z => { const cnt = MODES.filter(m => PLACE[m.id] && (z.id === 'hs' ? PLACE[m.id][1] === 'special' : PLACE[m.id][0] === z.id && PLACE[m.id][1] !== 'special')).length;
-        return `<button class="zone-tab" role="tab" data-act="zone" data-v="${z.id}" aria-selected="${ATLAS_ZONE === z.id}"><span class="ref">${z.id === 'hs' ? 'HS' : 'T' + z.n}</span><span class="zt-txt"><b>${z.name}</b><small>${cnt} vol${cnt > 1 ? 's' : ''}</small></span></button>`; }).join('')}
+    <div class="hm-tabs" role="tablist" aria-label="Territoire">
+      ${[['fr', 'France', nb('fr')], ['eu', 'Europe', nb('eu')], ['monde', 'Monde', nb('monde')], ['hs', 'Spécial', 3]].map(([v, n, c]) => `<button class="zone-tab hm-tab" role="tab" data-act="zone" data-v="${v}" aria-selected="${ATLAS_ZONE === v}">${n} <small>${c}</small></button>`).join('')}
     </div>
-    <div class="zone-panel" id="zonePanel">${zonePanelHTML(ATLAS_ZONE)}</div>
+    <div class="hm-grid" id="zonePanel">${zonePanelHTML(ATLAS_ZONE)}</div>
   </section>
 
   ${adSlotHTML('home')}
-  <section class="section">
-    <div class="sec-head"><h2>Comment marquer</h2><p>Jusqu’à 1 000 points par question, 10 questions par partie (5 manches de 2 000 en Explorer).</p></div>
-    <div class="how">
-      <div class="how-item"><span class="n">Précision</span><h3>Plus près, plus de points</h3><p>Sur les cartes, un clic dans la zone vaut 100 %. À côté, la précision baisse avec la distance en kilomètres. À la saisie, chaque erreur retire 25 %.</p></div>
-      <div class="how-item"><span class="n">Vitesse</span><h3>Le chrono pèse lourd</h3><p>Une réponse instantanée garde 100 % des points, une réponse à la dernière seconde n’en garde que 30 %. À la saisie, la bonne réponse se valide toute seule dès qu’elle est complète.</p></div>
-      <div class="how-item"><span class="n">Série</span><h3>Enchaîne les bonnes réponses</h3><p>Chaque bonne réponse d’affilée ajoute 10 % de bonus, jusqu’à <code>+50 %</code>. Une erreur remet la série à zéro.</p></div>
-    </div>
+  <section class="hm-ranks">
+    <div class="hm-r-txt"><h2>Grimpe les rangs</h2>
+      <p>Ton meilleur score de la saison fixe ton rang, de la Boussole jusqu’à Atlas. Plus tu es précis et rapide, plus tu marques. ${SEASON} : encore ${seasonLeft().replace(/^encore /, '')}.</p>
+      <button class="btn" data-act="board">Voir le classement</button></div>
+    <div class="hm-r-list">${RANKS.map((r, i) => `<div class="hm-r ${i === ri ? 'cur' : ''}" title="${esc(MEDALS[i].mean)}">${emblem(i, 0)}<b>${r.n}</b><small>${fmt(r.min)} pts</small></div>`).join('')}</div>
   </section>
 
-  <section class="section">
-    <div class="sec-head"><h2>Rangs et récompenses · ${SEASON}</h2><p>Le score final d’une partie fixe ton rang. Bronze à Diamant ont 3 divisions (III, II, I). À partir de Master, tu gagnes un titre de saison affiché à côté de ton pseudo. Le classement repart de zéro tous les 3 mois : la ${SEASON} se termine le ${seasonEndLabel()}, et tes titres restent comme trophées.</p></div>
-    <div class="rewards">${RANKS.map((r, i) => `<div class="rw ${i === ri ? 'cur' : ''} ${i >= 7 ? 'legend' : ''}" style="--rc:${r.c}">${i === ri ? '<span class="rw-you">Ton rang</span>' : ''}${emblem(i, i <= 4 ? 1 : 0)}<b>${r.n}</b><span class="rw-sym">${MEDALS[i].sym}</span><span class="rw-mean">${MEDALS[i].mean}</span><span class="thr">${fmt(r.min)} pts et plus · ${REWARDS[i]}</span>${i >= 5 ? titleHTML(i) : ''}</div>`).join('')}</div>
-  </section>
-  <section class="outro" aria-label="Embarquer">
-    <p class="outro-k">Prochain départ : maintenant</p>
-    <h2 class="kin kin-outro" aria-label="Latitudo">${'LATITUDO'.split('').map((c, k) => `<span style="--k:${k}" aria-hidden="true">${c}</span>`).join('')}</h2>
-    <div class="outro-row">
-      <p>${MODES.length} épreuves, ${COUNTRIES.filter(c => c.f).length || 170} pays, 101 départements. Une seule question : tu es où ?</p>
-      <button class="btn primary big magnet" data-act="play">Embarquer</button>
-    </div>
-    <div class="outro-coords" aria-hidden="true"><span>48°51′N 2°21′E Paris</span><span>45°45′N 4°50′E Lyon</span><span>43°17′N 5°22′E Marseille</span><span>50°50′N 4°21′E Bruxelles</span><span>46°48′N 71°13′O Québec</span><span>14°41′N 17°26′O Dakar</span></div>
-  </section>
-  <div class="credits">Cartes : Natural Earth via world-atlas (pays), Highcharts Map Collection (régions et départements). Les tracés sont simplifiés pour le jeu.
-    ${SITE_MODE ? '<div class="legal-links"><a href="quiz-departements-francais.html">Quiz départements</a><a href="quiz-regions-de-france.html">Quiz régions</a><a href="quiz-villes-de-france.html">Quiz villes</a><a href="quiz-pays-du-monde.html">Quiz pays</a><a href="quiz-capitales-du-monde.html">Quiz capitales</a><a href="quiz-capitales-europeennes.html">Capitales européennes</a><a href="quiz-drapeaux-du-monde.html">Quiz drapeaux</a><a href="quiz-prefectures.html">Quiz préfectures</a><a href="quiz-numeros-departements.html">Numéros des départements</a><a href="quiz-monuments-du-monde.html">Merveilles du monde</a><a href="quiz-silhouettes-pays.html">Silhouettes</a></div><div class="legal-links"><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité et cookies</a><a href="#" data-act="consent">Gérer mes choix publicitaires</a><a href="#" data-act="install-guide">Installer l’appli (iPhone, iPad, Mac, Android)</a></div>' : ''}</div>`;
+  <footer class="hm-foot">
+    <p>Cartes : Natural Earth via world-atlas, Highcharts Map Collection. Photos de rue : Panoramax. Les tracés sont simplifiés pour le jeu.</p>
+    ${SITE_MODE ? '<div class="legal-links"><a href="quiz-departements-francais.html">Quiz départements</a><a href="quiz-regions-de-france.html">Quiz régions</a><a href="quiz-pays-du-monde.html">Quiz pays</a><a href="quiz-capitales-du-monde.html">Quiz capitales</a><a href="quiz-drapeaux-du-monde.html">Quiz drapeaux</a><a href="quiz-prefectures.html">Quiz préfectures</a></div><div class="legal-links"><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité et cookies</a><a href="#" data-act="consent">Choix publicitaires</a><a href="#" data-act="install-guide">Installer l’appli</a></div>' : ''}
+  </footer>`;
   updateHomeBest();
-  flapIn($('#zonePanel')); passTilt(); kinetic(); holoCards(); magnets();
   fillAds();
   pushPresence();
   startGlobe($('#globe'));
@@ -3437,7 +3477,6 @@ function magnets(){
   });
 }
 function updateHomeBest(){
-  updateTicker();
   const hm = $('#heroMe'); if (hm) hm.innerHTML = heroMeHTML();
   const best = myBest();
   document.querySelectorAll('[data-best]').forEach(el => {
@@ -3462,13 +3501,20 @@ function depRow(m){
     <span class="d-rec mode-best" data-best="${m.id}"></span>
     <span class="d-go">Embarquer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12 l-8 -5 h2 l5 3.5 h1.5 a1.5 1.5 0 0 1 0 3 h-1.5 l-5 3.5 h-2z M3 12 h9" fill="currentColor" stroke="currentColor" stroke-width="1.2"/></svg></span></button>`;
 }
+const KIND = m => m.explore ? 'Photo 360°' : m.type === 'map' ? 'Sur la carte' : m.type === 'choice' ? 'QCM' : m.type === 'mix' ? 'Mélange' : 'À taper';
+const geoReady = () => !!(GEO && GEO.land && GEO.regions && GEO.regions.length);
+function libCard(m){
+  return `<button class="hm-card" data-act="mode" data-id="${m.id}">
+    <span class="hm-mini mini loading" data-mini="${m.id}"></span>
+    <span class="hm-c-body"><b>${esc(SHORT_NAME[m.id] || m.name)}</b><span>${esc(SHORT[m.id] || '')}</span>
+    <span class="hm-c-foot"><em>${KIND(m)}</em><span class="mode-best" data-best="${m.id}"></span></span></span></button>`;
+}
 function zonePanelHTML(zone){
-  const head = `<div class="dep-cols" aria-hidden="true"><span>Porte</span><span>Destination</span><span>Type</span><span>Durée</span><span>Ton record</span><span></span></div>`;
-  if (zone === 'hs') return head + `<div class="dep-group"><span class="g-ref">HS</span><b>Hors-série</b><small>Les vols qui ne rentrent dans aucune case.</small></div>${MODES.filter(m => PLACE[m.id] && PLACE[m.id][1] === 'special').map(depRow).join('')}
-    <button class="dep-row duel-row" data-act="duel-new"><span class="d-ref"><span class="flap" data-t="VS">VS</span></span><span class="d-dest"><b class="flap" data-t="DUEL ENTRE AMIS">DUEL ENTRE AMIS</b><small>Mêmes questions, progression en direct, lien à partager</small></span><span class="d-type">Multijoueur</span><span class="d-dur">au choix</span><span class="d-rec"></span><span class="d-go">Défier<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12 l-8 -5 h2 l5 3.5 h1.5 a1.5 1.5 0 0 1 0 3 h-1.5 l-5 3.5 h-2z M3 12 h9" fill="currentColor" stroke="currentColor" stroke-width="1.2"/></svg></span></button>`;
-  const z = ZONES.find(x => x.id === zone) || ZONES[0];
-  return head + SKILLS.map(k => { const list = MODES.filter(m => PLACE[m.id] && PLACE[m.id][0] === z.id && PLACE[m.id][1] === k.id); if (!list.length) return '';
-    return `<div class="dep-group"><span class="g-ref">${k.ref}</span><b>${k.name}</b><small>${k.sub}</small></div>${list.map(depRow).join('')}`; }).join('');
+  if (zone === 'hs') return MODES.filter(m => PLACE[m.id] && PLACE[m.id][1] === 'special').map(libCard).join('')
+    + `<button class="hm-card hm-duel" data-act="duel-new"><span class="hm-mini hm-vs" aria-hidden="true">VS</span><span class="hm-c-body"><b>Duel entre amis</b><span>Envoie un lien : mêmes questions pour tous, scores en direct</span><span class="hm-c-foot"><em>Multijoueur</em></span></span></button>`;
+  const order = ['carte', 'memoire', 'oeil'];
+  return MODES.filter(m => PLACE[m.id] && PLACE[m.id][0] === zone && !m.explore && PLACE[m.id][1] !== 'special')
+    .sort((a, b) => order.indexOf(PLACE[a.id][1]) - order.indexOf(PLACE[b.id][1])).map(libCard).join('');
 }
 /* ---------- Embarquement : écran de transition avant une épreuve ---------- */
 function boarding(mode, duel){
@@ -3706,9 +3752,9 @@ function startGlobe(canvas){
     ctx.globalAlpha = ease;
     ctx.clearRect(0, 0, w, h);
     // halo
-    let g = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.4);
-    g.addColorStop(0, 'rgba(160,190,255,.20)'); g.addColorStop(1, 'rgba(160,190,255,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.4, 0, 2 * Math.PI); ctx.fill();
+    let g = ctx.createRadialGradient(cx, cy, R * 0.95, cx, cy, R * 1.2);
+    g.addColorStop(0, 'rgba(160,190,255,.18)'); g.addColorStop(1, 'rgba(160,190,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.2, 0, 2 * Math.PI); ctx.fill();
     // océan
     g = ctx.createRadialGradient(cx - R * .38, cy - R * .42, R * .05, cx, cy, R);
     g.addColorStop(0, '#2B56B8'); g.addColorStop(.7, '#143785'); g.addColorStop(1, '#0B2160');
@@ -4352,7 +4398,7 @@ async function startGame(id, daily = false, opt = {}){
   const mode = modeById(id); if (!mode) return;
   const dk = daily ? DAILY_DIFF : opt.duel ? (DIFF[opt.duel.dk] ? opt.duel.dk : DIFFK) : DIFFK;
   if (DUEL.unsub && !opt.duel){ DUEL.unsub(); DUEL.unsub = null; DUEL.code = null; }
-  boarding(mode, opt.duel);
+
   sfx('tick');
   stopGame();
   if (GLOBE) GLOBE.stop();
@@ -5039,7 +5085,7 @@ document.addEventListener('click', e => {
   else if (a === 'zone'){
     ATLAS_ZONE = b.dataset.v; store.set('ga2-zone', ATLAS_ZONE);
     document.querySelectorAll('.zone-tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.v === ATLAS_ZONE)));
-    const zp = $('#zonePanel'); if (zp){ zp.innerHTML = zonePanelHTML(ATLAS_ZONE); updateHomeBest(); flapIn(zp); }
+    const zp = $('#zonePanel'); if (zp){ zp.innerHTML = zonePanelHTML(ATLAS_ZONE); updateHomeBest(); if (geoReady()) renderMinis(); }
   }
   else if (a === 'admin') renderAdmin();
   else if (a === 'adm-tab'){ ADM.tab = b.dataset.v; ADM.confirm = null; renderAdmin(); }
