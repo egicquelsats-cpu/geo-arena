@@ -1,5 +1,103 @@
 
 "use strict";
+/* ---------- Langues (i18n) ----------
+   Le jeu est écrit en français. Pour les autres langues, un dictionnaire (i18n/xx.js, chargé dans <head>)
+   traduit l'interface au moment de l'affichage (textes et attributs du DOM), et les données (pays, capitales,
+   lieux) sont traduites à la source pour que les réponses tapées soient acceptées dans la langue du joueur. */
+const LANGS = window.LAT_LANGS || {fr:'Français'};
+const LANG = window.LAT_LANG || 'fr';
+const L10N = (window.LAT_I18N && window.LAT_I18N.lang === LANG) ? window.LAT_I18N : null;
+const TR = (() => {
+  if (!L10N) return s => s;
+  const ui = L10N.ui || {}, exact = new Map(), pats = [];
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const k in ui){
+    if (!ui[k]) continue;
+    if (/\{\d+\}/.test(k)){
+      const names = [];
+      const src = k.split(/(\{\d+\})/).map(p => { const m = p.match(/^\{(\d+)\}$/); if (m){ names.push(m[1]); return '([\\s\\S]+?)'; } return esc(p); }).join('');
+      pats.push({re:new RegExp('^' + src + '$'), names, out:ui[k], len:k.length});
+    } else exact.set(k, ui[k]);
+  }
+  pats.sort((a, b) => b.len - a.len);
+  const cache = new Map();
+  function tr(s){
+    if (s == null) return s;
+    const str = String(s), t = str.trim();
+    if (!t || !/\p{L}/u.test(t)) return str;
+    let r = cache.get(t);
+    if (r === undefined){
+      r = exact.get(t);
+      if (r === undefined){
+        r = null;
+        for (const p of pats){
+          const m = t.match(p.re); if (!m) continue;
+          const vals = {}; p.names.forEach((n, i) => { const v = m[i + 1]; vals[n] = v.length < t.length ? tr(v) : v; });
+          r = p.out.replace(/\{(\d+)\}/g, (_, n) => vals[n] != null ? vals[n] : '');
+          break;
+        }
+      }
+      if (r == null && t.includes(' · ')){ const parts = t.split(' · '), tp = parts.map(x => tr(x)); if (tp.some((x, i) => x !== parts[i])) r = tp.join(' · '); }
+      if (r == null){ const m = t.match(/^([\d\s.,\u00a0\u202f+×%-]+)\s(\D.*)$/); if (m && exact.has(m[2])) r = m[1] + ' ' + exact.get(m[2]); }
+      if (r == null){ const m = t.match(/^(.+?) (×[\d.,]+)$/); if (m && exact.has(m[1])) r = exact.get(m[1]) + ' ' + m[2]; }
+      if (r == null){ const m = t.match(/^([^:]{2,40}?)\s?: (.+)$/); if (m && exact.has(m[1] + ' :')){ const v = tr(m[2]); r = exact.get(m[1] + ' :').replace(/\s*$/, ' ') + v; } }
+      if (cache.size > 5000) cache.clear();
+      cache.set(t, r);
+    }
+    if (r == null) return str;
+    const lead = str.match(/^\s*/)[0], trail = str.match(/\s*$/)[0];
+    return lead + r + trail;
+  }
+  return tr;
+})();
+const TR_ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+function trNode(n){
+  if (n.nodeType === 3){
+    const p = n.parentNode; if (!p || p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE' || p.nodeName === 'TEXTAREA') return;
+    const v = n.nodeValue, t = TR(v); if (t !== v) n.nodeValue = t;
+  } else if (n.nodeType === 1){
+    if (n.nodeName === 'SCRIPT' || n.nodeName === 'STYLE' || n.nodeName === 'svg') { if (n.nodeName !== 'svg') return; }
+    for (const a of TR_ATTRS){ const v = n.getAttribute && n.getAttribute(a); if (v){ const t = TR(v); if (t !== v) n.setAttribute(a, t); } }
+    if (n.nodeName === 'INPUT' && (n.type === 'button' || n.type === 'submit') && n.value){ const t = TR(n.value); if (t !== n.value) n.value = t; }
+    for (let c = n.firstChild; c; c = c.nextSibling) trNode(c);
+  }
+}
+if (L10N){
+  document.documentElement.lang = LANG;
+  if (L10N.rtl) document.documentElement.dir = 'rtl';
+  const tt = () => { const t = TR(document.title); if (t !== document.title) document.title = t; };
+  const start = () => {
+    trNode(document.body); tt();
+    new MutationObserver(list => {
+      for (const m of list){
+        if (m.type === 'characterData') trNode(m.target);
+        else if (m.type === 'attributes') { const v = m.target.getAttribute(m.attributeName); if (v){ const t = TR(v); if (t !== v) m.target.setAttribute(m.attributeName, t); } }
+        else m.addedNodes.forEach(trNode);
+      }
+    }).observe(document.body, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:TR_ATTRS});
+    const te = document.querySelector('title'); if (te) new MutationObserver(tt).observe(te, {childList:true, characterData:true, subtree:true});
+  };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  // Textes partagés hors de la page (presse-papiers, partage natif)
+  try { const cw = navigator.clipboard && navigator.clipboard.writeText && navigator.clipboard.writeText.bind(navigator.clipboard);
+    if (cw) navigator.clipboard.writeText = t => cw(String(t).split('\n').map(TR).join('\n')); } catch(e){}
+  try { const sh = navigator.share && navigator.share.bind(navigator);
+    if (sh) navigator.share = d => sh(Object.assign({}, d, d && d.text ? {text:String(d.text).split('\n').map(TR).join('\n')} : {}, d && d.title ? {title:TR(d.title)} : {})); } catch(e){}
+}
+function setLang(l){
+  try { localStorage.setItem('lat-lang', l); } catch(e){}
+  const u = new URL(location.href); u.searchParams.delete('lang');
+  const path = u.pathname.replace(/^\/(en|es|de|it|pt|nl|pl|tr|ru|ar|ja|zh)(\/|$)/, '/');
+  u.pathname = (l === 'fr' ? '' : '/' + l) + (path === '/' ? '/' : path);
+  if (!SITE_MODE_I18N()) { u.searchParams.set('lang', l); u.pathname = location.pathname; }
+  location.href = u.toString();
+}
+function SITE_MODE_I18N(){ return !!window.LAT_PATHS; }
+function langPickerHTML(cls){
+  return `<label class="lang-pick ${cls || ''}"><span class="lp-ico" aria-hidden="true">🌐</span><select aria-label="Langue · Language" data-act-lang>${Object.keys(LANGS).map(k => `<option value="${k}"${k === LANG ? ' selected' : ''}>${LANGS[k]}</option>`).join('')}</select></label>`;
+}
+document.addEventListener('change', e => { const s = e.target.closest && e.target.closest('select[data-act-lang]'); if (s && s.value !== LANG) setLang(s.value); });
+
 /* =====================================================================
    Utilitaires
    ===================================================================== */
@@ -100,11 +198,11 @@ let RNG = Math.random;
 function seeded(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function shuffle(a){ const b = a.slice(); for (let i = b.length - 1; i > 0; i--){ const j = Math.floor(RNG() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 function deacc(s){ return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
-function norm(s){ return deacc(s).replace(/[^a-z0-9]/g, ''); }
+function norm(s){ return deacc(s).replace(/[^\p{L}\p{N}]/gu, ''); }
 function clean(s){
   let t = deacc(s).replace(/[’'`]/g, ' ').replace(/[-_.]/g, ' ').replace(/\s+/g, ' ').trim();
   t = t.replace(/^(le|la|les|l)\s+/, '').replace(/\bsaint\b/g, 'st').replace(/\bsainte\b/g, 'ste');
-  return t.replace(/[^a-z0-9]/g, '');
+  return t.replace(/[^\p{L}\p{N}]/gu, '');
 }
 function lev(a, b){
   const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
@@ -376,6 +474,16 @@ const ISLANDS = [
   ['Sakhaline',142.9,50.7,3,'Russie',300],['Hokkaido',142.8,43.3,3,'Japon',180],['la Terre de Feu',-68.5,-54.0,3,'Argentine · Chili',200],['Socotra',53.85,12.5,3,'Yémen',70],
   ['l’île de Pâques',-109.35,-27.11,3,'Chili',15],['Mayotte',45.15,-12.8,3,'France',15],['Belle-Île-en-Mer',-3.18,47.33,3,'France',12],['Jersey',-2.13,49.21,3,'îles Anglo-Normandes',10]
 ].map(([name, lon, lat, tier, where, r]) => ({name, lon, lat, tier, where, r}));
+/* Données dans la langue du joueur (les anciens noms restent acceptés en réponse) */
+if (L10N){
+  const P = L10N.places || {}, N = L10N.names || {}, K = L10N.caps || {}, NA = L10N.namesAl || {}, KA = L10N.capsAl || {};
+  COUNTRIES.forEach(c => {
+    const n = N[c.key], k = K[c.key];
+    if (n && n !== c.name){ c.nameAl = [c.name, ...c.nameAl, ...(NA[c.key] || [])]; c.name = n; }
+    if (k && k !== c.cap){ c.capAl = [c.cap, ...c.capAl, ...(KA[c.key] || [])]; c.cap = k; }
+  });
+  [MONU_FR, MONU_W, PEAKS, ISLANDS].forEach(list => list.forEach(m => { if (P[m.name]) m.name = P[m.name]; if (P[m.where]) m.where = P[m.where]; }));
+}
 /* Silhouette d'un pays (on garde les grandes îles, on enlève les territoires lointains minuscules) */
 function shapeSVG(f, w = 150, h = 110){
   let g = f.geometry;
@@ -682,7 +790,7 @@ function untilMidnight(){
   const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3);
   return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`;
 }
-const SITE_URL = (window.GEO_ARENA_CONFIG && window.GEO_ARENA_CONFIG.siteUrl) || 'https://latitudo.pages.dev/';
+const SITE_URL = ((window.GEO_ARENA_CONFIG && window.GEO_ARENA_CONFIG.siteUrl) || 'https://latitudo.pages.dev/') + (LANG !== 'fr' ? LANG + '/' : '');
 
 function sanitizePlayer(v){
   if (!v || typeof v !== 'object') return null;
@@ -1762,8 +1870,9 @@ function renderHome(){
   </section>
 
   <footer class="hm-foot">
+    <div class="hm-lang">${langPickerHTML()}</div>
     <p>Cartes : Natural Earth via world-atlas, Highcharts Map Collection. Photos de rue : Panoramax. Les tracés sont simplifiés pour le jeu.</p>
-    ${SITE_MODE ? '<div class="legal-links"><a href="quiz-departements-francais.html">Quiz départements</a><a href="quiz-regions-de-france.html">Quiz régions</a><a href="quiz-pays-du-monde.html">Quiz pays</a><a href="quiz-capitales-du-monde.html">Quiz capitales</a><a href="quiz-drapeaux-du-monde.html">Quiz drapeaux</a><a href="quiz-prefectures.html">Quiz préfectures</a></div><div class="legal-links"><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité et cookies</a><a href="#" data-act="consent">Choix publicitaires</a><a href="#" data-act="install-guide">Installer l’appli</a></div>' : ''}
+    ${SITE_MODE ? (window.LAT_SEO_LINKS ? '<div class="legal-links">' + window.LAT_SEO_LINKS.map(x => `<a href="${esc(x[0])}">${esc(x[1])}</a>`).join('') + '</div>' : '<div class="legal-links"><a href="/quiz-departements-francais.html">Quiz départements</a><a href="/quiz-regions-de-france.html">Quiz régions</a><a href="/quiz-pays-du-monde.html">Quiz pays</a><a href="/quiz-capitales-du-monde.html">Quiz capitales</a><a href="/quiz-drapeaux-du-monde.html">Quiz drapeaux</a><a href="/quiz-prefectures.html">Quiz préfectures</a></div>') + '<div class="legal-links"><a href="/mentions-legales.html">Mentions légales</a><a href="/confidentialite.html">Confidentialité et cookies</a><a href="#" data-act="consent">Choix publicitaires</a><a href="#" data-act="install-guide">Installer l’appli</a></div>' : ''}
   </footer>`;
   updateHomeBest();
   fillAds();
@@ -3494,6 +3603,20 @@ document.addEventListener('keydown', e => {
   requestAnimationFrame(draw);
 })();
 renderSoundBtn();
+{ const ls = document.getElementById('langSlot'); if (ls) ls.innerHTML = langPickerHTML('lp-top'); }
+/* Visiteur dont le navigateur est dans une autre langue : on propose sa version, sans forcer */
+(function(){
+  let stored = null; try { stored = localStorage.getItem('lat-lang'); } catch(e){}
+  if (LANG !== 'fr' || stored || window.LAT_PAGE_LANG) return;
+  const nl = (navigator.languages || [navigator.language || '']).map(x => String(x).slice(0, 2).toLowerCase()).find(x => x !== 'fr' && LANGS[x]);
+  if (!nl || (navigator.languages || []).map(x => String(x).slice(0, 2).toLowerCase())[0] === 'fr') return;
+  const Q = {en:'Play in English?', es:'¿Jugar en español?', de:'Auf Deutsch spielen?', it:'Giocare in italiano?', pt:'Jogar em português?', nl:'In het Nederlands spelen?', pl:'Grać po polsku?', tr:'Türkçe oynamak ister misin?', ru:'Играть на русском?', ar:'هل تريد اللعب بالعربية؟', ja:'日本語でプレイしますか？', zh:'用中文玩？'};
+  setTimeout(() => { const t = document.createElement('div'); t.className = 'toast glass lang-toast'; t.setAttribute('role', 'status');
+    t.innerHTML = `<span>🌐 ${esc(Q[nl])}</span> <button class="btn" data-go-lang="${nl}">${esc(LANGS[nl])}</button> <button class="btn icon" data-x aria-label="×">✕</button>`;
+    document.body.appendChild(t);
+    t.addEventListener('click', e => { if (e.target.closest('[data-go-lang]')) setLang(nl); else if (e.target.closest('[data-x]')) { try { localStorage.setItem('lat-lang', 'fr'); } catch(_){} t.remove(); } });
+  }, 1500);
+})();
 renderProfChip();
 renderHome();
 initDB();

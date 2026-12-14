@@ -4,6 +4,8 @@
 <head>
 <meta charset="utf-8">
 <script>if (/(\.github\.io|\.netlify\.app)$/.test(location.hostname)) location.replace("https://latitudo.pages.dev" + (location.hostname.endsWith("github.io") ? "/" : location.pathname) + location.search + location.hash);</script>
+<script>window.LAT_BASE="https://latitudo.pages.dev/";</script>
+<script>(function(){var L={fr:'Français',en:'English',es:'Español',de:'Deutsch',it:'Italiano',pt:'Português',nl:'Nederlands',pl:'Polski',tr:'Türkçe',ru:'Русский',ar:'العربية',ja:'日本語',zh:'中文'};window.LAT_LANGS=L;var l='fr',q=null,p=null,s=null;try{q=new URLSearchParams(location.search).get('lang');}catch(e){}p=(location.pathname.match(/^\/(en|es|de|it|pt|nl|pl|tr|ru|ar|ja|zh)(\/|$)/)||[])[1]||null;try{s=localStorage.getItem('lat-lang');}catch(e){}if(q&&L[q]){l=q;try{localStorage.setItem('lat-lang',q);}catch(e){}}else if(p){l=p;}else if(window.LAT_PAGE_LANG&&L[window.LAT_PAGE_LANG]){l=window.LAT_PAGE_LANG;}else if(s&&L[s]){l=s;}window.LAT_LANG=l;window.LAT_PATHS=/(^|\.)latitudo\.(fr|pages\.dev)$/.test(location.hostname);if(l!=='fr')document.write('<script src="'+(window.LAT_BASE||'/')+'i18n/'+l+'.js?v=1"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Latitudo · Jeu de géographie : départements, régions, pays et capitales</title>
 <meta name="description" content="Latitudo : jeu de géographie gratuit. Régions, départements et villes de France, pays et capitales du monde sur de vraies cartes. Chrono, combos, rangs de Bronze à Légende et classement en direct.">
@@ -17,6 +19,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Latitudo">
+<link rel="alternate" hreflang="fr" href="https://latitudo.pages.dev/"><link rel="alternate" hreflang="en" href="https://latitudo.pages.dev/en/"><link rel="alternate" hreflang="es" href="https://latitudo.pages.dev/es/"><link rel="alternate" hreflang="de" href="https://latitudo.pages.dev/de/"><link rel="alternate" hreflang="it" href="https://latitudo.pages.dev/it/"><link rel="alternate" hreflang="pt" href="https://latitudo.pages.dev/pt/"><link rel="alternate" hreflang="nl" href="https://latitudo.pages.dev/nl/"><link rel="alternate" hreflang="pl" href="https://latitudo.pages.dev/pl/"><link rel="alternate" hreflang="tr" href="https://latitudo.pages.dev/tr/"><link rel="alternate" hreflang="ru" href="https://latitudo.pages.dev/ru/"><link rel="alternate" hreflang="ar" href="https://latitudo.pages.dev/ar/"><link rel="alternate" hreflang="ja" href="https://latitudo.pages.dev/ja/"><link rel="alternate" hreflang="zh" href="https://latitudo.pages.dev/zh/"><link rel="alternate" hreflang="x-default" href="https://latitudo.pages.dev/">
 <link rel="canonical" href="https://latitudo.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
@@ -1433,6 +1436,19 @@ body{background:#133A30}
   .hm-x{flex:1 1 0;min-width:0}
 }
 @media (max-width:520px){.hm-grid{grid-template-columns:1fr 1fr;gap:10px}.hm-c-body>span:not(.hm-c-foot){display:none}.hm-c-body b{font-size:.98rem}}
+
+/* Sélecteur de langue */
+.lang-pick{position:relative;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:0 10px;height:38px;color:var(--ink);background:rgba(255,255,255,.04);font:600 13px var(--body);cursor:pointer}
+.lang-pick:hover{border-color:rgba(255,255,255,.35)}
+.lang-pick select{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:0 2px;outline:none}
+.lang-pick select option{color:#111;background:#fff}
+.lang-pick:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.lang-pick .lp-ico{font-size:14px;line-height:1}
+.lang-pick.lp-top select{max-width:86px}
+.hm-lang{margin:0 0 14px}
+@media (max-width:640px){.lang-pick.lp-top{width:38px;padding:0;justify-content:center}.lang-pick.lp-top select{position:absolute;inset:0;width:100%;max-width:none;opacity:0}}
+html:not([lang="fr"]) #app{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+.lang-toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;font:600 14px var(--body);color:var(--ink);white-space:nowrap}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3450218303339359" crossorigin="anonymous"></script>
 </head>
@@ -1454,6 +1470,7 @@ body{background:#133A30}
     <button class="btn hide-s" data-act="carnet">Ma progression</button>
     <button class="btn adm-btn" data-act="admin" id="admBtn" hidden>Admin</button>
     <button class="btn icon" id="soundBtn" data-act="sound" aria-label="Son activé"></button>
+    <span id="langSlot"></span>
     <span id="liveSlot"></span>
     <button class="btn icon chat-btn" id="chatBtn" data-act="chat" aria-label="Ouvrir le chat" aria-expanded="false">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>
