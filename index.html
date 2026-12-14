@@ -1318,6 +1318,49 @@ h1,h2,h3,.brand,.q-prompt,.zt-txt b,.daily h2,.sec-head h2,.atlas-head h2{font-f
 .ig-n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#0B2160;font-weight:800}
 .ig-ico{width:18px;height:18px;vertical-align:-3px;color:var(--accent)}
 .ig-note{font-size:.88rem;color:var(--muted);border-left:3px solid var(--accent);padding-left:10px}
+
+/* ---------- Explorer façon GeoGuessr ---------- */
+.pano-nav{position:absolute;inset:0;z-index:2;pointer-events:none}
+.pano-arrow{position:absolute;left:0;top:0;width:86px;height:86px;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 50%;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55));transition:opacity .2s}
+.pano-arrow svg{width:100%;height:100%;display:block}
+.pano-arrow path{fill:rgba(255,255,255,.88);stroke:rgba(0,0,0,.35);stroke-width:3;stroke-linejoin:round;transition:fill .15s}
+.pano-arrow.side path{fill:rgba(255,255,255,.72)}
+.pano-arrow:hover path,.pano-arrow:focus-visible path{fill:var(--accent)}
+.pano-arrow:focus-visible{outline:none}
+.pano-flash{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 55%,rgba(255,255,255,0) 30%,rgba(0,0,0,.55));opacity:0}
+.pano-flash.on{animation:pflash .55s ease-out}
+@keyframes pflash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.hdg{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:min(260px,30vw);height:34px;overflow:hidden;z-index:3;border-radius:999px;background:rgba(5,13,34,.62);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.22);-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);pointer-events:none}
+.hdg-in{position:absolute;left:50%;top:0;height:100%;width:2160px}
+.hdg-in span{position:absolute;bottom:6px;width:2px;height:7px;margin-left:-1px;background:rgba(255,255,255,.45);font:700 .7rem var(--mono,monospace);color:#fff}
+.hdg-in span.big{height:0;background:none;bottom:9px;width:40px;margin-left:-20px;text-align:center}
+.hdg-in span.n{color:#ff6a4d;font-size:.85rem}
+.hdg-mark{position:absolute;left:50%;top:0;margin-left:-6px;border:6px solid transparent;border-top-color:var(--accent)}
+.stage.explore .compass{display:none}
+.pano-tools{position:absolute;left:16px;bottom:22px;z-index:3;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:14px;background:rgba(5,13,34,.62);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.22)}
+.pt{width:38px;height:38px;border-radius:10px;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+.pt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pt:hover:not(:disabled){background:rgba(255,255,255,.14)}
+.pt:disabled{opacity:.35;cursor:default}
+.pt-sep{height:1px;background:rgba(255,255,255,.2);margin:2px 4px}
+.nomove{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:3;padding:5px 12px;border-radius:999px;background:rgba(255,106,77,.85);color:#fff;font-weight:700;font-size:.78rem;pointer-events:none}
+.pano-help{bottom:78px!important;top:auto!important;left:50%!important;max-width:min(420px,40vw);text-align:center}
+/* Mini-carte + bouton Valider collés, en bas à droite */
+.stage.explore .maphost.minimap{bottom:78px}
+.arena.exp-mode .dock{left:auto;right:16px;bottom:22px;transform:none;width:min(380px,44vw);pointer-events:auto;transition:width .25s}
+.arena.exp-mode:has(.minimap:hover) .dock,.arena.exp-mode:has(.minimap:focus-within) .dock{width:min(620px,70vw)}
+.arena.exp-mode:has(.minimap.big) .dock{width:calc(100% - 32px)}
+.arena.exp-mode .exp-dock{flex-wrap:nowrap;gap:6px}
+.arena.exp-mode .exp-dock #guessBtn{flex:1;justify-content:center}
+.arena.exp-mode .exp-dock .skip{flex:none}
+@media (max-width:640px){
+  .hdg{display:none}.stage.explore .compass{display:grid;top:auto;bottom:140px;right:auto;left:16px;margin:0}
+  .pano-tools{flex-direction:row;bottom:auto;top:auto;left:auto;right:10px;bottom:auto}
+  .pano-tools{top:auto;bottom:calc(30vw + 132px)}
+  .arena.exp-mode .dock{left:10px;right:10px;width:auto;bottom:10px}
+  .stage.explore .maphost.minimap{bottom:66px}
+  .pano-arrow{width:70px;height:70px}
+}
 </style>
 </head>
 <body>
@@ -3838,7 +3881,7 @@ function exploreGuess(ll, sp){
   G.guess = {ll, sp};
   G.map.clear();
   G.map.pin(ll);
-  const b = $('#guessBtn'); if (b){ b.disabled = false; b.textContent = 'Valider ma position'; }
+  const b = $('#guessBtn'); if (b){ b.disabled = false; b.textContent = 'Valider · Entrée'; }
 }
 
 /* Carte satellite à tuiles (France : photos aériennes IGN + noms de lieux ; Europe et monde : Sentinel-2 + frontières) */
@@ -3981,12 +4024,40 @@ function createSatMap(host, opt){
 }
 
 /* Visionneuse 360° maison (WebGL), sans dépendance */
-function createPano(host){
-  host.innerHTML = '<canvas class="pano-cv"></canvas><div class="pano-flat" hidden><img alt="Photo du lieu à deviner"></div><div class="pano-load" hidden><div class="spinner"></div></div><div class="compass" title="Nord"><i>N</i></div><div class="pano-help">Glisse pour regarder autour · molette ou pincement pour zoomer</div>';
+const toRad = d => d * Math.PI / 180;
+function distM(a, b){ const R = 6371e3, p1 = toRad(a[1]), p2 = toRad(b[1]), dp = p2 - p1, dl = toRad(b[0] - a[0]);
+  const h = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+function bearing(a, b){ const p1 = toRad(a[1]), p2 = toRad(b[1]), dl = toRad(b[0] - a[0]);
+  return (Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) * 180 / Math.PI + 360) % 360; }
+const angDiff = (a, b) => ((a - b + 540) % 360) - 180;
+const ARROW_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8 L90 62 L68 62 L68 92 L32 92 L32 62 L10 62 Z"/></svg>';
+function createPano(host, opt = {}){
+  host.innerHTML = `<canvas class="pano-cv"></canvas><div class="pano-flat" hidden><img alt="Photo du lieu à deviner"></div>
+    <div class="pano-nav" aria-label="Directions possibles"></div>
+    <div class="pano-flash"></div>
+    <div class="pano-load" hidden><div class="spinner"></div></div>
+    <div class="hdg" aria-hidden="true"><div class="hdg-in"></div><b class="hdg-mark"></b></div>
+    <div class="compass" title="Nord"><i>N</i></div>
+    <div class="pano-tools">
+      <button type="button" class="pt" data-pt="home" title="Revenir au point de départ (R)"><svg viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg></button>
+      <button type="button" class="pt" data-pt="undo" title="Annuler le dernier pas (Retour arrière)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <span class="pt-sep"></span>
+      <button type="button" class="pt" data-pt="in" title="Zoomer (+)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" class="pt" data-pt="out" title="Dézoomer (−)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    </div>
+    <div class="pano-help">${opt.move === false ? 'Sans déplacement : glisse pour regarder autour' : 'Clique sur les flèches au sol pour avancer · glisse pour regarder autour · flèches ou ZQSD au clavier'}</div>
+    ${opt.move === false ? '<div class="nomove">Sans déplacement</div>' : ''}`;
   const cv = $('.pano-cv', host), flat = $('.pano-flat', host), img = $('img', flat), ld = $('.pano-load', host), comp = $('.compass', host);
+  const nav = $('.pano-nav', host), flash = $('.pano-flash', host), hdgIn = $('.hdg-in', host), undoB = $('[data-pt="undo"]', host), homeB = $('[data-pt="home"]', host);
+  const CAN_MOVE = opt.move !== false;
+  // bande de cap : 3 tours, 2 px par degré
+  const DIRS = {0:'N', 45:'NE', 90:'E', 135:'SE', 180:'S', 225:'SO', 270:'O', 315:'NO'};
+  let strip = ''; for (let d = -360; d < 720; d += 15){ const n = ((d % 360) + 360) % 360; strip += `<span style="left:${(d + 360) * 2}px" class="${DIRS[n] ? 'big' + (n === 0 ? ' n' : '') : ''}">${DIRS[n] || ''}</span>`; }
+  hdgIn.innerHTML = strip;
   const gl = cv.getContext('webgl', {antialias:false, alpha:false}) || cv.getContext('experimental-webgl');
   let yaw = 0, pitch = 0, fov = 100, az = 0, alive = true, dirty = true, raf = 0, cur = null, token = 0, is360 = false;
-  let fz = 1, fx = 0, fy = 0;
+  let fz = 1, fx = 0, fy = 0, nbs = [], hist = [], start = null, busy = false, anim = null, hover = -1;
+  const cache = new Map();
   const maxTex = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 0;
   let prog = null, tex = null, uYaw, uPitch, uTf, uAsp;
   if (gl){
@@ -4006,53 +4077,139 @@ function createPano(host){
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   }
+  const heading = () => ((az + (is360 ? yaw : 0)) % 360 + 360) % 360;
   const size = () => { const dpr = Math.min(1.5, devicePixelRatio || 1); const w = Math.round(host.clientWidth * dpr), h = Math.round(host.clientHeight * dpr); if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; dirty = true; } };
+  // place chaque flèche au sol, vue en perspective depuis la caméra
+  function placeArrows(){
+    const W = host.clientWidth, H = host.clientHeight, h = heading();
+    const tf = Math.tan((is360 ? fov : 70) * Math.PI / 360), asp = W / Math.max(1, H), p = toRad(is360 ? pitch : 0), cp = Math.cos(p), sp = Math.sin(p);
+    const dep = toRad(24);
+    nbs.forEach((n, k) => {
+      const r = toRad(angDiff(n.b, h));
+      // direction au sol (repère caméra avant tangage), puis tangage inverse
+      let x = Math.sin(r) * Math.cos(dep), y = -Math.sin(dep), z = Math.cos(r) * Math.cos(dep);
+      const y2 = y * cp - z * sp, z2 = y * sp + z * cp;
+      const el = n.el;
+      if (z2 < .15){ el.style.opacity = 0; el.style.pointerEvents = 'none'; return; }
+      const sx = W / 2 + (x / (z2 * tf * asp)) * W / 2, sy = H / 2 - (y2 / (z2 * tf)) * H / 2;
+      const tilt = clamp(58 + (is360 ? pitch : 0) * .6, 20, 80), sc = clamp(1.15 / (z2 * tf), .55, 1.6);
+      const edge = Math.min(1, z2 * 2.2);
+      el.style.opacity = edge; el.style.pointerEvents = edge > .4 ? 'auto' : 'none';
+      el.style.transform = `translate(${sx}px,${sy}px) translate(-50%,-50%) perspective(420px) rotateX(${tilt}deg) rotateZ(${angDiff(n.b, h)}deg) scale(${sc * (hover === k ? 1.12 : 1)})`;
+    });
+  }
   const draw = () => {
     if (!alive) return;
     size();
-    if (dirty && is360 && gl){
-      gl.viewport(0, 0, cv.width, cv.height);
-      gl.uniform1f(uYaw, yaw * Math.PI / 180); gl.uniform1f(uPitch, pitch * Math.PI / 180);
-      gl.uniform1f(uTf, Math.tan(fov * Math.PI / 360)); gl.uniform1f(uAsp, cv.width / Math.max(1, cv.height));
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (anim){ const u = Math.min(1, (performance.now() - anim.t0) / anim.d); anim.f(u); if (u >= 1) anim = null; dirty = true; }
+    if (dirty){
+      if (is360 && gl){
+        gl.viewport(0, 0, cv.width, cv.height);
+        gl.uniform1f(uYaw, yaw * Math.PI / 180); gl.uniform1f(uPitch, pitch * Math.PI / 180);
+        gl.uniform1f(uTf, Math.tan(fov * Math.PI / 360)); gl.uniform1f(uAsp, cv.width / Math.max(1, cv.height));
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      if (!is360){ img.style.transform = `translate(${fx}px,${fy}px) scale(${fz})`; }
+      const h = heading();
+      comp.style.transform = `rotate(${-h}deg)`;
+      hdgIn.style.transform = `translateX(${-(h + 360) * 2}px)`;
+      placeArrows();
       dirty = false;
     }
-    if (!is360){ img.style.transform = `translate(${fx}px,${fy}px) scale(${fz})`; }
-    comp.style.transform = `rotate(${-((az + (is360 ? yaw : 0)) % 360)}deg)`;
     raf = requestAnimationFrame(draw);
   };
   const loadImg = url => new Promise((ok, ko) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async'; im.onload = () => ok(im); im.onerror = ko; im.src = url; });
   const upload = im => { gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); dirty = true; };
-  async function show(f, pano, keepView){
+  // voisins : photo précédente et suivante de la même séquence, plus les rues qui croisent
+  async function findNeighbours(f, my){
+    nbs.forEach(n => n.el.remove()); nbs = [];
+    if (!CAN_MOVE) return;
+    const here = f.geometry.coordinates.slice(0, 2), list = [];
+    (f.links || []).forEach(l => { if ((l.rel === 'next' || l.rel === 'prev') && l.geometry && l.href){ const ll = l.geometry.coordinates; const d = distM(here, ll); if (d > .8 && d < 80) list.push({ll, d, href:l.href, id:l.id, b:bearing(here, ll), main:true}); } });
+    render(list);
+    try {
+      const dx = .0004, dy = .0003;
+      const js = await fetchJSON(`${PANO_API}/search?bbox=${(here[0] - dx).toFixed(6)},${(here[1] - dy).toFixed(6)},${(here[0] + dx).toFixed(6)},${(here[1] + dy).toFixed(6)}&limit=60`, 7000);
+      if (my !== token) return;
+      const extra = (js.features || []).filter(x => x.id !== f.id && x.collection !== f.collection && x.geometry && picUrl(x))
+        .map(x => { const ll = x.geometry.coordinates.slice(0, 2), d = distM(here, ll); return {ll, d, feat:x, id:x.id, b:bearing(here, ll)}; })
+        .filter(n => n.d > 4 && n.d < 32).sort((a, b) => a.d - b.d);
+      for (const n of extra){ if (list.length >= 6) break; if (list.every(m => Math.abs(angDiff(m.b, n.b)) > 32)) list.push(n); }
+      render(list);
+    } catch(e){}
+    function render(L){
+      nbs.forEach(n => n.el.remove());
+      nbs = L.map((n, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pano-arrow' + (n.main ? '' : ' side'); b.innerHTML = ARROW_SVG;
+        b.setAttribute('aria-label', 'Aller vers ' + ['le nord', 'le nord-est', 'l’est', 'le sud-est', 'le sud', 'le sud-ouest', 'l’ouest', 'le nord-ouest'][Math.round(n.b / 45) % 8]);
+        b.addEventListener('pointerdown', e => e.stopPropagation());
+        b.addEventListener('click', e => { e.stopPropagation(); go(n); });
+        b.addEventListener('pointerenter', () => { hover = k; dirty = true; }); b.addEventListener('pointerleave', () => { hover = -1; dirty = true; });
+        nav.appendChild(b); return {...n, el:b}; });
+      dirty = true;
+      // précharge la photo devant soi pour un déplacement instantané
+      const fw = best(0); if (fw) getFeat(fw).then(x => { if (x) loadImg(picUrl(x, false)).catch(() => {}); }).catch(() => {});
+    }
+  }
+  async function getFeat(n){
+    if (n.feat) return n.feat;
+    if (cache.has(n.id)) return cache.get(n.id);
+    const f = await fetchJSON(n.href); if (f && n.id) cache.set(n.id, f); return f;
+  }
+  function best(rel){ // flèche la plus proche de la direction regardée (rel = 0 devant, 180 derrière)
+    const h = (heading() + rel) % 360; let bi = null, bd = 70;
+    for (const n of nbs){ const d = Math.abs(angDiff(n.b, h)); if (d < bd){ bd = d; bi = n; } }
+    return bi;
+  }
+  async function show(f, pano, o = {}){
     const my = ++token; cur = f;
+    if (o.reset){ hist = []; start = f; }
+    const keepH = o.heading;
     az = +((f.properties || {})['view:azimuth']) || 0;
-    if (!keepView){ yaw = 0; pitch = 0; fov = pano ? 100 : 0; fz = 1; fx = 0; fy = 0; }
-    ld.hidden = false;
+    if (keepH == null && !o.keepView){ yaw = 0; pitch = 0; fov = pano ? 100 : 0; fz = 1; fx = 0; fy = 0; }
+    if (keepH != null) yaw = ((keepH - az) % 360 + 360) % 360;
+    undoB.disabled = !hist.length; homeB.disabled = !hist.length;
+    ld.hidden = !!o.quiet;
+    findNeighbours(f, my);
     if (pano && gl){
       try {
         const im = await loadImg(picUrl(f, false)); if (my !== token) return;
-        upload(im); is360 = true; cv.hidden = false; flat.hidden = true; ld.hidden = true;
+        upload(im); is360 = true; cv.hidden = false; flat.hidden = true; ld.hidden = true; if (!fov) fov = 100; dirty = true;
         const hd = (f.assets || {}).hd, w = ((f.properties || {})['pers:interior_orientation'] || {}).sensor_array_dimensions;
         if (hd && w && w[0] <= maxTex && w[0] > im.naturalWidth && innerWidth > 700){ loadImg(hd.href).then(b => { if (my === token) upload(b); }).catch(() => {}); }
         return;
       } catch(e){ /* image non affichable en 360 : affichage à plat */ }
     }
-    is360 = false; cv.hidden = true; flat.hidden = false;
+    is360 = false; cv.hidden = true; flat.hidden = false; dirty = true;
     img.onload = () => { if (my === token) ld.hidden = true; };
     img.onerror = () => { if (my === token) ld.hidden = true; };
     img.src = picUrl(f, true);
   }
-  async function step(dir){
-    if (!cur) return;
-    const link = (cur.links || []).find(l => l.rel === dir && l.href);
-    if (!link){ toast(dir === 'next' ? 'Impossible d’avancer plus loin ici.' : 'Impossible de reculer plus loin ici.'); return; }
-    ld.hidden = false;
-    try { const f = await fetchJSON(link.href); if (G && !G.answered && f && picUrl(f)) await show(f, picIs360(f), true); else ld.hidden = true; }
-    catch(e){ ld.hidden = true; toast('Ce passage n’est pas disponible.'); }
+  async function go(n, isUndo){
+    if (!n || busy || !cur || (G && G.answered)) return;
+    busy = true;
+    const h = heading(), f0 = fov, from = cur;
+    // petit élan vers l'avant pendant le chargement
+    flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
+    if (is360){ const fv = fov; anim = {t0:performance.now(), d:260, f:u => { fov = fv - 14 * Math.sin(u * Math.PI / 2); }}; }
+    try {
+      const f = n.pic || await getFeat(n);
+      if (!f || !picUrl(f)) throw 0;
+      if (!isUndo) hist.push(from);
+      await show(f, picIs360(f), {heading:h, quiet:true});
+      if (is360){ const fe = fov; anim = {t0:performance.now(), d:320, f:u => { fov = f0 + (fe - f0) * (1 - u); }}; fov = f0 - 10; }
+    } catch(e){ toast('Ce passage n’est pas disponible.'); fov = f0; }
+    busy = false;
   }
+  function turn(dy){ if (!is360) return; const y0 = yaw; anim = {t0:performance.now(), d:220, f:u => { yaw = (y0 + dy * (1 - Math.pow(1 - u, 3)) + 360) % 360; }}; }
+  function zoom(k){ if (is360) fov = clamp(fov * k, 30, 110); else { fz = clamp(fz / k, 1, 5); if (fz === 1){ fx = 0; fy = 0; } } dirty = true; }
+  host.addEventListener('click', e => { const t = e.target.closest('[data-pt]'); if (!t) return;
+    const a = t.dataset.pt;
+    if (a === 'in') zoom(1 / 1.2); else if (a === 'out') zoom(1.2);
+    else if (a === 'undo' && hist.length) go({pic:hist.pop()}, true);
+    else if (a === 'home' && start && cur !== start){ hist = []; show(start, picIs360(start), {}); } });
   // regarder autour : glisser, molette, pincement
   const pts = new Map(); let pinch0 = 0, fov0 = fov, fz0 = 1;
-  host.addEventListener('pointerdown', e => { if (e.target.closest('.compass')) return; host.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); if (pts.size === 2){ const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); fov0 = fov; fz0 = fz; } host.classList.add('drag'); });
+  host.addEventListener('pointerdown', e => { if (e.target.closest('.compass,.pano-tools,.pano-arrow')) return; host.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); if (pts.size === 2){ const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); fov0 = fov; fz0 = fz; } host.classList.add('drag'); });
   host.addEventListener('pointermove', e => {
     const p = pts.get(e.pointerId); if (!p) return;
     if (pts.size === 2){ pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); const [a, b] = [...pts.values()]; const r = Math.hypot(a.x - b.x, a.y - b.y) / (pinch0 || 1); if (is360) fov = clamp(fov0 / r, 30, 110); else fz = clamp(fz0 * r, 1, 5); dirty = true; return; }
@@ -4063,10 +4220,25 @@ function createPano(host){
   });
   const up = e => { pts.delete(e.pointerId); if (!pts.size) host.classList.remove('drag'); };
   host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
-  host.addEventListener('wheel', e => { e.preventDefault(); if (is360) fov = clamp(fov * (e.deltaY > 0 ? 1.08 : 1 / 1.08), 30, 110); else { fz = clamp(fz * (e.deltaY > 0 ? 1 / 1.12 : 1.12), 1, 5); if (fz === 1){ fx = 0; fy = 0; } } dirty = true; }, {passive:false});
+  host.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.08 : 1 / 1.08); }, {passive:false});
   addEventListener('resize', () => { dirty = true; });
   raf = requestAnimationFrame(draw);
-  return {show, step, destroy(){ alive = false; cancelAnimationFrame(raf); try { gl && gl.getExtension('WEBGL_lose_context') && gl.getExtension('WEBGL_lose_context').loseContext(); } catch(e){} }};
+  return {
+    show:(f, pano) => show(f, pano, {reset:true}),
+    home(){ if (start){ hist = []; show(start, picIs360(start), {}); } },
+    key(k){ // renvoie true si la touche a servi
+      if (k === 'ArrowUp' || k === 'w' || k === 'z'){ const n = best(0); if (n){ go(n); } else if (CAN_MOVE && nbs.length) toast('Tourne-toi vers une flèche pour avancer.'); return true; }
+      if (k === 'ArrowDown' || k === 's'){ const n = best(180); if (n) go(n); return true; }
+      if (k === 'ArrowLeft' || k === 'q' || k === 'a'){ turn(-25); return true; }
+      if (k === 'ArrowRight' || k === 'd'){ turn(25); return true; }
+      if (k === 'Backspace' && hist.length){ go({pic:hist.pop()}, true); return true; }
+      if (k === 'r'){ this.home(); return true; }
+      if (k === '+' || k === '='){ zoom(1 / 1.2); return true; }
+      if (k === '-'){ zoom(1.2); return true; }
+      return false;
+    },
+    destroy(){ alive = false; cancelAnimationFrame(raf); try { gl && gl.getExtension('WEBGL_lose_context') && gl.getExtension('WEBGL_lose_context').loseContext(); } catch(e){} }
+  };
 }
 
 /* =====================================================================
@@ -4229,7 +4401,8 @@ async function startGame(id, daily = false, opt = {}){
     $('#stage').classList.add('explore');
     const ph = document.createElement('div'); ph.className = 'pano'; ph.id = 'pano'; $('#stage').prepend(ph);
     $('#maphost').classList.add('minimap');
-    EXP = createPano(ph);
+    EXP = createPano(ph, {move:DIFF[dk].move});
+    document.querySelector('.arena').classList.add('exp-mode');
   }
   G = {mode, dk, duel:opt.duel ? opt.duel.code : null, daily:daily ? dailyInfo().key : null, qs, i:0, raw:0, streak:0, maxStreak:0, hits:0, log:[], answered:true, t0:0, limit:0, raf:0, attempts:0, lastTick:0, map:null};
   $('#qt').textContent = qs.length;
@@ -4302,11 +4475,8 @@ function showQuestion(){
     setTimeout(() => m.reset(), 30);
     EXP.show(q.pic, q.pano);
     dock.innerHTML = `<div class="exp-dock">
-      ${d.move ? '<button class="btn glass" type="button" data-act="step" data-dir="prev" title="Reculer">‹ Reculer</button><button class="btn glass" type="button" data-act="step" data-dir="next" title="Avancer">Avancer ›</button>' : ''}
-      <button class="btn glass" type="button" data-act="look" title="Revenir au point de départ">Départ</button>
-      <span class="exp-sp"></span>
       <button class="btn skip glass" type="button" data-act="skip" title="Échap">Passer</button>
-      <button class="btn primary" type="button" data-act="guess" id="guessBtn" disabled>Place ton épingle</button></div>`;
+      <button class="btn primary" type="button" data-act="guess" id="guessBtn" disabled>Place ton épingle sur la carte</button></div>`;
     G.limit = d.tPhoto;
   } else if (mode.type === 'choice'){
     prompt.innerHTML = q.prompt;
@@ -4885,7 +5055,7 @@ document.addEventListener('click', e => {
   else if (a === 'choice') chooseFlag(b.dataset.k);
   else if (a === 'guess'){ if (G && G.guess && !G.answered) onPick(G.guess.ll, null, G.guess.sp); }
   else if (a === 'step'){ if (G && !G.answered && EXP) EXP.step(b.dataset.dir); }
-  else if (a === 'look'){ if (G && !G.answered && EXP){ const q = G.qs[G.i]; EXP.show(q.pic, q.pano); } }
+  else if (a === 'look'){ if (G && !G.answered && EXP) EXP.home(); }
   else if (a === 'share') doShare();
   else if (a === 'install') doInstall();
   else if (a === 'install-guide'){ e && e.preventDefault && e.preventDefault(); openInstallGuide(); }
@@ -4903,6 +5073,7 @@ document.addEventListener('keydown', e => {
   else if (!G.answered && G.mode.type === 'choice' && /^[1-4]$/.test(e.key) && !(e.target && e.target.closest && e.target.closest('input,textarea'))){ const b = document.querySelectorAll('.choice')[+e.key - 1]; if (b) chooseFlag(b.dataset.k); }
   else if (e.key === 'Enter' && G.mode.explore && G.guess && !(e.target && e.target.closest && e.target.closest('#chat'))){ e.preventDefault(); onPick(G.guess.ll, null, G.guess.sp); }
   else if (e.key === 'Escape' && !G.answered) skipTyped();
+  else if (G.mode.explore && !G.answered && EXP && !(e.target && e.target.closest && e.target.closest('input,textarea,select'))){ if (EXP.key(e.key.length === 1 ? e.key.toLowerCase() : e.key)) e.preventDefault(); }
 });
 
 (function sky(){
