@@ -1353,8 +1353,9 @@ h1,h2,h3,.brand,.q-prompt,.zt-txt b,.daily h2,.sec-head h2,.atlas-head h2{font-f
 .arena.exp-mode .exp-dock{flex-wrap:nowrap;gap:6px}
 .arena.exp-mode .exp-dock #guessBtn{flex:1;justify-content:center}
 .arena.exp-mode .exp-dock .skip{flex:none}
+@media (max-width:1050px){.hdg{display:none}.stage.explore .compass{display:grid}}
 @media (max-width:640px){
-  .hdg{display:none}.stage.explore .compass{display:grid;top:auto;bottom:140px;right:auto;left:16px;margin:0}
+  .stage.explore .compass{top:auto;bottom:140px;right:auto;left:16px;margin:0}
   .pano-tools{flex-direction:row;bottom:auto;top:auto;left:auto;right:10px;bottom:auto}
   .pano-tools{top:auto;bottom:calc(30vw + 132px)}
   .arena.exp-mode .dock{left:10px;right:10px;width:auto;bottom:10px}
