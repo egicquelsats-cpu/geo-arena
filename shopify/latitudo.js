@@ -1849,6 +1849,16 @@ function renderHome(){
     </div>
   </section>
 
+  ${LANG === 'fr' ? `<section class="hm-explore hm-cg">
+    <div class="hm-x-txt">
+      <h2>Culture générale</h2>
+      <p>Grands événements du monde, histoire de l’Europe et de la France, sciences : près de 300 questions en QCM, du niveau Facile à Expert, tirées au hasard.</p>
+    </div>
+    <div class="hm-x-btns">
+      <a class="hm-x" href="${(window.LAT_BASE || '/')}culture-generale/"><b>Jouer au quiz</b><small>10 questions · 4 niveaux</small></a>
+    </div>
+  </section>` : ''}
+
   <section class="hm-lib" id="modes">
     <div class="hm-lib-head">
       <h2>Tous les jeux</h2>
@@ -1873,7 +1883,7 @@ function renderHome(){
   <footer class="hm-foot">
     <div class="hm-lang">${langPickerHTML()}</div>
     <p>Cartes : Natural Earth via world-atlas, Highcharts Map Collection. Photos de rue : Panoramax. Les tracés sont simplifiés pour le jeu.</p>
-    ${SITE_MODE ? (window.LAT_SEO_LINKS ? '<div class="legal-links">' + window.LAT_SEO_LINKS.map(x => `<a href="${esc(x[0])}">${esc(x[1])}</a>`).join('') + '</div>' : '<div class="legal-links"><a href="/quiz-departements-francais.html">Quiz départements</a><a href="/quiz-regions-de-france.html">Quiz régions</a><a href="/quiz-pays-du-monde.html">Quiz pays</a><a href="/quiz-capitales-du-monde.html">Quiz capitales</a><a href="/quiz-drapeaux-du-monde.html">Quiz drapeaux</a><a href="/quiz-prefectures.html">Quiz préfectures</a></div>') + '<div class="legal-links"><a href="/mentions-legales.html">Mentions légales</a><a href="/confidentialite.html">Confidentialité et cookies</a><a href="#" data-act="consent">Choix publicitaires</a><a href="#" data-act="install-guide">Installer l’appli</a></div>' : ''}
+    ${SITE_MODE ? (window.LAT_SEO_LINKS ? '<div class="legal-links">' + window.LAT_SEO_LINKS.map(x => `<a href="${esc(x[0])}">${esc(x[1])}</a>`).join('') + '</div>' : '<div class="legal-links"><a href="/quiz-departements-francais.html">Quiz départements</a><a href="/quiz-regions-de-france.html">Quiz régions</a><a href="/quiz-pays-du-monde.html">Quiz pays</a><a href="/quiz-capitales-du-monde.html">Quiz capitales</a><a href="/quiz-drapeaux-du-monde.html">Quiz drapeaux</a><a href="/quiz-prefectures.html">Quiz préfectures</a><a href="/culture-generale/">Quiz culture générale</a></div>') + '<div class="legal-links"><a href="/mentions-legales.html">Mentions légales</a><a href="/confidentialite.html">Confidentialité et cookies</a><a href="#" data-act="consent">Choix publicitaires</a><a href="#" data-act="install-guide">Installer l’appli</a></div>' : ''}
   </footer>`;
   updateHomeBest();
   fillAds();
