@@ -5289,15 +5289,56 @@ renderProfChip();
 renderHome();
 initDB();
 initRoom();
+/* ---------- Pages (adresses) ----------
+   Chaque écran a sa propre adresse : actualiser la page ou utiliser « Précédent » ramène au bon endroit.
+   ?categorie=france|europe|monde|special · ?jeu=<mode> · ?defi · ?classement=<onglet> · ?progression · ?passeport */
+const ZONE_SLUG = {fr:'france', eu:'europe', monde:'monde', hs:'special'}, SLUG_ZONE = {france:'fr', europe:'eu', monde:'monde', special:'hs'};
+let ROUTING = false;
+function routeURL(params){
+  const u = new URLSearchParams();
+  for (const k in params) if (params[k] !== undefined && params[k] !== null) u.set(k, params[k]);
+  const qs = u.toString().replace(/=(?=&|$)/g, '');
+  return location.pathname + (qs ? '?' + qs : '');
+}
+function pushRoute(params, replace){
+  if (ROUTING || !history.pushState) return;
+  const url = routeURL(params);
+  if (url === location.pathname + location.search) return;
+  try { history[replace ? 'replaceState' : 'pushState']({lat:1}, '', url); } catch(e){}
+}
+function applyRoute(q){
+  const z = q.get('categorie');
+  if (q.has('defi')) return startGame(dailyInfo().mode.id, true);
+  const m = q.get('jeu') || q.get('mode');
+  if (m && modeById(m)) return startGame(m);
+  if (q.has('classement') || q.get('vue') === 'classement') return renderBoard(q.get('classement') || q.get('onglet') || 'general');
+  if (q.has('progression')) return renderCarnet();
+  if (q.has('passeport')) return renderPassport();
+  if (z && SLUG_ZONE[z]){ ATLAS_ZONE = SLUG_ZONE[z]; store.set('ga2-zone', ATLAS_ZONE); renderHome(); setTimeout(() => { const el = $('#modes'); if (el) el.scrollIntoView({block:'start'}); }, 60); return; }
+  renderHome();
+}
+{ // chaque vue annonce son adresse
+  const _home = renderHome, _game = startGame, _board = renderBoard, _carnet = renderCarnet, _pass = renderPassport;
+  renderHome = function(){ const was = VIEW; const r = _home.apply(this, arguments); if (was !== 'home') pushRoute({}); return r; };
+  startGame = function(id, daily, opt){ if (!(opt && opt.duel)) pushRoute(daily ? {defi:''} : {jeu:id}); return _game.apply(this, arguments); };
+  renderBoard = function(tab, scroll, live){ if (!live) pushRoute({classement: tab || 'general'}, VIEW === 'board'); return _board.apply(this, arguments); };
+  renderCarnet = function(){ pushRoute({progression:''}); return _carnet.apply(this, arguments); };
+  renderPassport = function(){ pushRoute({passeport:''}); return _pass.apply(this, arguments); };
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-act="zone"]'); if (b && ZONE_SLUG[b.dataset.v]) pushRoute({categorie: ZONE_SLUG[b.dataset.v]}, true); }, true);
+window.addEventListener('popstate', () => { ROUTING = true; try { closeModals(); } catch(e){} try { applyRoute(new URLSearchParams(location.search)); } finally { ROUTING = false; } });
 (() => {
   let q; try { q = new URLSearchParams(location.search); } catch(e){ return; }
-  const m = q.get('mode');
   if (q.has('installer')) setTimeout(openInstallGuide, 900);
-  if (q.get('duel')){ const dc = q.get('duel'); setTimeout(() => joinDuel(dc), 1200); }
-  if (q.has('defi')) startGame(dailyInfo().mode.id, true);
-  else if (m && modeById(m)) startGame(m);
-  else if (q.get('vue') === 'classement') renderBoard(q.get('onglet') || 'general');
-  if ([...q.keys()].length && history.replaceState) history.replaceState(null, '', location.pathname + location.hash);
+  if (q.get('duel')){ const dc = q.get('duel'); setTimeout(() => joinDuel(dc), 1200); return; }
+  const legacy = q.has('mode') || q.has('vue') || q.has('lang');
+  ROUTING = true; try { if ([...q.keys()].some(k => k !== 'installer' && k !== 'lang')) applyRoute(q); } finally { ROUTING = false; }
+  // anciennes adresses (?mode=, ?vue=) remplacées par les nouvelles
+  if (legacy && history.replaceState){
+    const m = q.get('mode');
+    const p = q.has('defi') ? {defi:''} : m && modeById(m) ? {jeu:m} : q.get('vue') === 'classement' ? {classement:q.get('onglet') || 'general'} : {};
+    history.replaceState({lat:1}, '', routeURL(p));
+  } else if (q.has('installer') && history.replaceState) history.replaceState({lat:1}, '', location.pathname);
 })();
 </script>
 </body>
