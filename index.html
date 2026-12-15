@@ -1027,7 +1027,7 @@ h1,h2,h3,.brand,.q-prompt,.zt-txt b,.daily h2,.sec-head h2,.atlas-head h2{font-f
 .glass,.panel,.qcard,.scard,.res,.how-item,.rw,.tablewrap,.carnet-stats,.ach,.rec,.xp-strip,.modal .box,.chat{background:#184538!important;border:1.5px solid rgba(255,255,255,.38)!important;border-radius:6px!important;box-shadow:6px 6px 0 rgba(11,38,32,.55)!important;backdrop-filter:none!important}
 .top::before{background:rgba(19,58,48,.92);border-bottom:1.5px solid rgba(255,255,255,.3);backdrop-filter:blur(8px)}
 .brand{display:flex;align-items:center;gap:10px;color:#fff}
-.brand .logo{width:40px;height:36px;color:#fff;overflow:visible}
+.brand .logo{width:42px;height:42px;overflow:visible}
 .brand .logo-eq{stroke-dasharray:40;stroke-dashoffset:0;transition:stroke-dashoffset .6s}
 .brand:hover .logo-eq{animation:eqdraw .8s ease}
 .brand:hover .logo-dot{animation:dotpulse .8s ease}
@@ -1455,12 +1455,7 @@ html:not([lang="fr"]) #app{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break
 <canvas id="sky" aria-hidden="true"></canvas><div class="aurora" aria-hidden="true"></div>
 <header class="top">
   <button class="brand" data-act="home" aria-label="Accueil Latitudo">
-    <svg class="logo" viewBox="0 0 44 40" aria-hidden="true">
-      <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="2.4"/>
-      <path d="M8.6 12.5 Q20 9.6 31.4 12.5 M8.6 27.5 Q20 30.4 31.4 27.5" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
-      <path class="logo-eq" d="M3 20 H39" stroke="#FF8A4C" stroke-width="3.4" stroke-linecap="round"/>
-      <circle class="logo-dot" cx="39" cy="20" r="3.4" fill="#FF8A4C"/>
-    </svg>
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="lghd"><circle cx="23" cy="24" r="13"/></clipPath></defs><g clip-path="url(#lghd)" fill="none" stroke="#7E9C8C" stroke-width="1.25" stroke-linecap="round"><ellipse cx="23" cy="24" rx="7" ry="14.2" transform="rotate(-12 23 24)"/><path d="M7.5 18.2 Q22 21.8 38.5 14.8"/><path d="M8 31.4 Q23 34.4 38.5 28"/></g><circle cx="23" cy="24" r="14" fill="none" stroke="#F4F0E6" stroke-width="2.2"/><path d="M7.2 22.2 C5.4 24.6 6.6 26.8 12.4 27.7 C20.5 29 30.2 27 38.9 22.7" fill="none" stroke="#F36B32" stroke-width="2.3" stroke-linecap="round"/><circle cx="41.1" cy="21.5" r="2.1" fill="none" stroke="#F36B32" stroke-width="1.9"/></svg>
     <span class="wordmark">Latitudo</span>
   </button>
   <nav class="nav">
