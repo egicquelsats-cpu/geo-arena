@@ -790,7 +790,7 @@ function untilMidnight(){
   const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3);
   return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`;
 }
-const SITE_URL = ((window.GEO_ARENA_CONFIG && window.GEO_ARENA_CONFIG.siteUrl) || 'https://latitudo.pages.dev/') + (LANG !== 'fr' ? LANG + '/' : '');
+const SITE_URL = ((window.GEO_ARENA_CONFIG && window.GEO_ARENA_CONFIG.siteUrl) || 'https://latitudo.fr/') + (LANG !== 'fr' ? LANG + '/' : '');
 
 function sanitizePlayer(v){
   if (!v || typeof v !== 'object') return null;
@@ -878,10 +878,10 @@ function openInstallGuide(){
   const share = '<svg class="ig-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v9h14v-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const plus = '<svg class="ig-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const tabs = {
-    iphone:{n:'iPhone', steps:[`Ouvre <b>latitudo.pages.dev</b> dans <b>Safari</b>.`, `Touche ${share} <b>Partager</b> (en bas de l’écran, ou dans le menu <b>···</b>).`, `Fais défiler et touche ${plus} <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.`]},
-    ipad:{n:'iPad', steps:[`Ouvre <b>latitudo.pages.dev</b> dans <b>Safari</b>.`, `Touche ${share} <b>Partager</b> en haut à droite.`, `Touche ${plus} <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.`]},
-    mac:{n:'Mac', steps:[`Ouvre <b>latitudo.pages.dev</b> dans <b>Safari</b> (macOS Sonoma ou plus récent).`, `Menu <b>Fichier</b> → <b>Ajouter au Dock</b> (ou ${share} Partager → Ajouter au Dock).`, `Clique sur <b>Ajouter</b> : Latitudo s’ouvre depuis le Dock, le Launchpad ou Spotlight, dans sa propre fenêtre.`]},
-    autre:{n:'Android et PC', steps:[`Ouvre <b>latitudo.pages.dev</b> dans <b>Chrome</b> ou <b>Edge</b>.`, `Touche <b>Installer l’appli</b> sur l’accueil, ou l’icône d’installation dans la barre d’adresse.`, `Sur Android, tu peux aussi passer par le menu <b>⋮</b> → <b>Ajouter à l’écran d’accueil</b>.`]}
+    iphone:{n:'iPhone', steps:[`Ouvre <b>latitudo.fr</b> dans <b>Safari</b>.`, `Touche ${share} <b>Partager</b> (en bas de l’écran, ou dans le menu <b>···</b>).`, `Fais défiler et touche ${plus} <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.`]},
+    ipad:{n:'iPad', steps:[`Ouvre <b>latitudo.fr</b> dans <b>Safari</b>.`, `Touche ${share} <b>Partager</b> en haut à droite.`, `Touche ${plus} <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.`]},
+    mac:{n:'Mac', steps:[`Ouvre <b>latitudo.fr</b> dans <b>Safari</b> (macOS Sonoma ou plus récent).`, `Menu <b>Fichier</b> → <b>Ajouter au Dock</b> (ou ${share} Partager → Ajouter au Dock).`, `Clique sur <b>Ajouter</b> : Latitudo s’ouvre depuis le Dock, le Launchpad ou Spotlight, dans sa propre fenêtre.`]},
+    autre:{n:'Android et PC', steps:[`Ouvre <b>latitudo.fr</b> dans <b>Chrome</b> ou <b>Edge</b>.`, `Touche <b>Installer l’appli</b> sur l’accueil, ou l’icône d’installation dans la barre d’adresse.`, `Sur Android, tu peux aussi passer par le menu <b>⋮</b> → <b>Ajouter à l’écran d’accueil</b>.`]}
   };
   const body = k => `<ol class="ig-steps">${tabs[k].steps.map((t, i) => `<li><span class="ig-n">${i + 1}</span><span>${t}</span></li>`).join('')}</ol>`;
   const w = duelModal(`<p class="duel-code-k">Installer l’appli</p><h2>Latitudo sur tous tes appareils</h2>
